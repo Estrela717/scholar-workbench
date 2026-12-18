@@ -126,7 +126,7 @@ function DraftShelf({items,read,remove,close}){
  </dialog>
 }
 
-export function WritingStudio({ready,notify,openSource,writingSeed,clearWritingSeed,backState,leaveCheck}){
+export function WritingStudio({ready,notify,openSource,writingSeed,clearWritingSeed,backState,leaveCheck,stats}){
  const initial=useRef(writingSeed||backState.current.write||{}).current;
  const [kind,choose]=useState(initial.kind||"outline"),[topic,fill]=useState(initial.topic||""),[ids,setIds]=useState(initial.docs||[]),
   [direction,setDirection]=useState(initial.idea_key?initial:null),[draft,show]=useState(initial.draft||null),[busy,start]=useState(false),
@@ -178,8 +178,13 @@ export function WritingStudio({ready,notify,openSource,writingSeed,clearWritingS
    if(!useOld)setIds([])
  }
  function sample(){
-   fill(config.sample);
-   const chosen=(config.papers||[]).map(name=>ready.find(d=>(d.arxiv_id||"").startsWith(name)||d.filename===name+".pdf")?.id).filter(Boolean);
+   const demo=stats?.review&&({
+     outline:{papers:["2023.emnlp-main.398","2024.naacl-long.20","2020.emnlp-main.550"]},
+     review:{sample:"从阅读理解到多跳检索，问答系统如何给出可信依据？",papers:["D16-1264","P18-2124","D18-1259","2020.emnlp-main.550","2023.emnlp-main.398"]},
+     future:{sample:"跨语言检索增强生成中，如何评估答案的依据和引用的完整性？",papers:["2023.emnlp-main.398","2024.naacl-long.20","2025.acl-long.1101"]},
+   })[kind];
+   fill(demo?.sample||config.sample);
+   const chosen=(demo?.papers||config.papers||[]).map(name=>ready.find(d=>(d.arxiv_id||"").startsWith(name)||d.filename===name+".pdf")?.id).filter(Boolean);
    setIds(chosen);setDirection(null);fail("")
  }
  async function generate(){

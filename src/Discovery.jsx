@@ -86,22 +86,22 @@ function ResultList({items,inspect,react,read,download,busy,review,active,setAct
  </>
 }
 
-function Subscriptions({tracking,mutate,busy,topic,setTopic}){
+function Subscriptions({tracking,mutate,busy,topic,setTopic,review}){
  const [interval,change]=useState(24);
  return <div className="subscription-panel">
    <form className="discovery-query" onSubmit={e=>{e.preventDefault();mutate("add",{topic,enabled:true,interval_hours:interval})}}>
     <BellPlus size={19}/><input required value={topic} minLength={2} maxLength={150} aria-label="追踪主题" placeholder="英文术语或分类，例如 cat:cs.CL" onChange={e=>setTopic(e.target.value)}/>
-    <select aria-label="刷新周期" value={interval} onChange={e=>change(+e.target.value)}>
-      {[1,6,12,24,72,168].map(n=><option value={n} key={n}>每 {n} 小时</option>)}</select>
+    {!review&&<select aria-label="刷新周期" value={interval} onChange={e=>change(+e.target.value)}>
+      {[1,6,12,24,72,168].map(n=><option value={n} key={n}>每 {n} 小时</option>)}</select>}
     <button className="button primary small" disabled={!!busy||topic.trim().length<2}>添加追踪</button>
    </form>
-   <div className="subscription-tools"><small>应用运行时按期从 arXiv 更新。主题会发往该服务，结果与偏好保留在本机。</small>
+   <div className="subscription-tools"><small>{review?"评审空间只支持手动刷新，主题会发给 arXiv。可在本机版设置定期更新。":"应用运行时按期从 arXiv 更新。主题会发往该服务，结果与偏好保留在本机。"}</small>
     <div><button className="text-button" disabled={!!busy||!tracking.topics.some(x=>x.enabled)} onClick={()=>mutate("refresh")}>
      <RefreshCw size={14} className={busy==="track"?"spin":""}/>立即刷新</button>
     <button className="text-button" disabled={!!busy||!tracking.results.some(x=>x.is_new)} onClick={()=>mutate("read")}><CheckCheck size={15}/>全部已读</button></div>
    </div>
    {tracking.topics.map(x=><div key={x.topic} className="subscription-topic">
-      <div><b>{x.topic}</b><small>{x.enabled?"每 "+x.interval_hours+" 小时":"已暂停"}　{pretty(x.last_run)}{x.error&&" · "+x.error}</small></div>
+      <div><b>{x.topic}</b><small>{x.enabled?review?"手动更新":"每 "+x.interval_hours+" 小时":"已暂停"}　{pretty(x.last_run)}{x.error&&" · "+x.error}</small></div>
       <div><button className="text-button" disabled={!!busy} onClick={()=>mutate("toggle",{topic:x.topic,enabled:!x.enabled,interval_hours:x.interval_hours})}>
         {x.enabled?<Pause size={14}/>:<Play size={14}/>}{x.enabled?"暂停":"继续"}</button>
       <button className="icon-btn" disabled={!!busy} aria-label={"删除订阅 "+x.topic} title="删除此追踪" onClick={()=>{if(window.confirm("移除主题及其追踪记录？已下载的论文仍会保留。"))mutate("remove",{topic:x.topic})}}><Trash2 size={15}/></button></div>
@@ -285,7 +285,7 @@ export function Discover({ready,active:current,discoverDoc,discoverQuery,backSta
     {k==="tracks"&&tracking.results.some(x=>x.is_new)&&<em>{tracking.results.filter(x=>x.is_new).length}</em>}</button>)}</div>
   </header>
   {view==="refs"?<ReferenceHunt {...{doc,setDoc,ready,search,read,notify,download,review,restore:resume}}/>:<>
-   {view==="tracks"?<Subscriptions {...{tracking,mutate,busy,topic,setTopic}}/>:<div className="discovery-entry">
+   {view==="tracks"?<Subscriptions {...{tracking,mutate,busy,topic,setTopic,review}}/>:<div className="discovery-entry">
     <form className="discovery-query" onSubmit={e=>{e.preventDefault();lookup(q,mode,true)}}>
      <Search size={19}/><input type="search" aria-label="检索主题或论文" placeholder="输入英文关键词、论文标题或 arXiv 编号" maxLength={300} value={q} onChange={e=>change(e.target.value)}/>
      <select aria-label="检索方式" value={mode} onChange={e=>switchMode(e.target.value)}>

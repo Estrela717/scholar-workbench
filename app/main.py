@@ -23,7 +23,7 @@ from . import tracking,formulas,catalog
 from .discovery import router as discovery_router
 from .drafts import router as draft_router
 from .citations import bibtex,reference
-from .review_access import protect
+from .review_access import protect,verify_library,review_sources
 from .run_api import Question, router as run_router
 from .reading import router as reading_router
 from .frontier import router as frontier_router
@@ -38,11 +38,18 @@ mimetypes.add_type('text/css','.css')
 @asynccontextmanager
 async def lifespan(app):
     from .db import recover_interrupted
-    if os.getenv('SCHOLAR_RECOVER_JOBS','1')!='0':
+    token=os.getenv('PUBLIC_REVIEW_TOKEN','')
+    if token:
+        if len(token)<24 or llm.API_BASE:
+            raise RuntimeError('Reviewer instances require local inference and a long random password')
+        verify_library()
+    elif os.getenv('SCHOLAR_RECOVER_JOBS','1')!='0':
         recover_interrupted()
+    catalog.install_samples()
     stop=threading.Event()
     worker=threading.Thread(target=tracking.loop,args=(stop,),daemon=True)
-    worker.start()
+    if not token:
+        worker.start()
     try:
         yield
     finally:
@@ -57,19 +64,6 @@ app.include_router(frontier_router)
 app.include_router(discovery_router)
 app.include_router(draft_router)
 app.include_router(visual_router)
-
-
-@app.middleware('http')
-async def local_origin_guard(request:Request,call_next):
-    origin=request.headers.get('origin','')
-    # Local-first application: do not allow another website to issue state-changing requests.
-    if request.method not in ('GET','HEAD','OPTIONS') and origin:
-        from urllib.parse import urlparse
-        allowed={'localhost','127.0.0.1'}
-        if os.environ.get('PUBLIC_REVIEW_TOKEN'):allowed.add(request.url.hostname)
-        if urlparse(origin).hostname not in allowed:
-            return JSONResponse({'detail':'不允许此来源访问本地服务'},status_code=403)
-    return await call_next(request)
 
 
 @app.exception_handler(llm.ModelUnavailable)
@@ -97,8 +91,19 @@ def status():
         chunks=db.execute('SELECT COUNT(*) FROM chunks').fetchone()[0]
         embedded=db.execute('SELECT COUNT(*) FROM chunks WHERE embedding IS NOT NULL').fetchone()[0]
         activity=[dict(r) for r in db.execute('SELECT * FROM activity ORDER BY id DESC LIMIT 8')]
-    return {'documents':count,'pages':pages,'chunks':chunks,'embedded':embedded,'model':llm.status(),'activity':activity,
-            'review':bool(os.environ.get('PUBLIC_REVIEW_TOKEN'))}
+    review=bool(os.environ.get('PUBLIC_REVIEW_TOKEN'))
+    model=llm.status()
+    if review:
+        model.pop("models",None)
+    return {'documents':count,'pages':pages,'chunks':chunks,'embedded':embedded,'model':model,
+            'activity':[] if review else activity,'review':review}
+
+
+@app.get('/api/review/sources')
+def review_catalog():
+    if not os.environ.get('PUBLIC_REVIEW_TOKEN'):
+        return []
+    return review_sources()
 
 
 @app.get('/api/documents')

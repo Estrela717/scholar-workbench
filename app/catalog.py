@@ -75,6 +75,21 @@ def store(papers,stamp=None,sample=False):
     return stamp
 
 
+def install_samples():
+    """Install the dated arXiv directory on first launch, preserving fresher network records."""
+    from .config import ROOT
+    path=ROOT/"docs"/"sample-catalog.json"
+    if not path.is_file():
+        return 0
+    data=json.loads(path.read_text(encoding="utf8"))
+    rows=[(d["id"],json.dumps(d,ensure_ascii=False),data["retrieved_at"]) for d in data["papers"]
+          if identifier(d["id"])==d["id"] and d["url"]=="https://arxiv.org/abs/"+d["id"]]
+    with connect() as db:
+        db.executemany("INSERT INTO catalog_papers(id,payload,retrieved_at,sample) VALUES(?,?,?,1) "
+                       "ON CONFLICT(id) DO UPDATE SET sample=1 WHERE sample=0",rows)
+    return len(rows)
+
+
 def lookup(key):
     with connect() as db:
         row=db.execute("SELECT payload FROM catalog_papers WHERE id=?",(key,)).fetchone()

@@ -275,6 +275,12 @@ function App() {
               <RefreshCw size={16} />
             </button>
             <button className="avatar-small" aria-label="工作台设置" onClick={()=>goto("settings")}>研</button>
+            {stats?.review&&<form action="/review/logout" method="post" onSubmit={e=>{
+              if(leaveCheck.current&&!leaveCheck.current()){e.preventDefault();return}
+              sessionStorage.removeItem("open-research");
+              sessionStorage.removeItem("reading-position");
+              localStorage.removeItem("scholar-research-space");
+            }}><button className="review-logout" type="submit" name="confirm" value="yes">退出评审</button></form>}
           </div>
         </header>
         <main

@@ -24,6 +24,17 @@ const examples=[
  ["读图核对","图 2 的左半部分，自下而上有哪些计算步骤？",["1706.03762v1"]],
 ];
 
+const reviewExamples=[
+ ["作者机构","这篇论文有哪些作者，他们的署名单位是什么？",["N19-1423"]],
+ ["预训练策略","BERT 的掩码语言模型随机选出多少比例的 token？被选中后如何替换？",["N19-1423"]],
+ ["无答案问题","SQuAD 2.0 如何构造无答案问题？与早期版本相比，模型需要具备什么新能力？",["D16-1264","P18-2124"]],
+ ["多跳问答","HotpotQA 如何利用 supporting facts 来评估模型回答的可解释性？",["D18-1259"]],
+ ["评估指标","ARES 评估检索增强生成时使用哪三个维度？",["2024.naacl-long.20"]],
+ ["引用评价","ALCE 从哪些维度评估带有出处的长文本回答？",["2023.emnlp-main.398"]],
+ ["归一化","LLaMA 使用哪种归一化，放在 Transformer 子层的哪个位置？",["2302.13971"]],
+ ["核查假设","BERT 论文报告了使用 NVIDIA H100 训练时的每小时电费吗？",["N19-1423"]],
+];
+
 function Trace({steps,live=false}){
   return <ol className="run-trace">{steps.map((s,i)=>{
     const running=live&&s.status==="running"&&i===steps.length-1;
@@ -169,7 +180,7 @@ function EvidenceRail({item,index,setIndex,openSource}){
 function restore(){
   try { return JSON.parse(sessionStorage.getItem("open-research")||"null") } catch{return null}
 }
-export function ResearchDesk({ready,notify,openSource,seed,consumeSeed}){
+export function ResearchDesk({ready,notify,openSource,seed,consumeSeed,stats}){
   const [item,setItem]=useState(null),[history,setHistory]=useState([]),[scope,setScope]=useState([]),
     [question,setQuestion]=useState(""),[mode,setMode]=useState("agent"),[network,setNetwork]=useState(false),
     [work,setWork]=useState(null),[index,setIndex]=useState(0),[showHistory,setShowHistory]=useState(false);
@@ -265,8 +276,8 @@ export function ResearchDesk({ready,notify,openSource,seed,consumeSeed}){
 
         {!showed?<div className="desk-examples"><h2>从一个问题开始</h2>
           <p>选择示例可自动匹配库中论文。提交前可修改问题和范围。</p>
-          <div>{examples.map(([type,q,ids])=>{
-            const matched=ids.map(id=>ready.find(p=>(p.arxiv_id?.startsWith(id)||p.filename?.toLowerCase()===id+'.pdf')&&!/scan|_img/i.test(p.filename))?.id).filter(Boolean);
+          <div>{(stats?.review?reviewExamples:examples).map(([type,q,ids])=>{
+            const matched=ids.map(id=>ready.find(p=>(p.arxiv_id?.startsWith(id)||p.filename?.toLowerCase()===id.toLowerCase()+'.pdf')&&!/scan|_img/i.test(p.filename))?.id).filter(Boolean);
             const complete=matched.length===ids.length;
             return <button key={q} onClick={()=>{setScope(complete?matched:scope);setQuestion(q);input.current?.focus()}}>
               <small>{type}{complete?" · 已匹配 "+matched.length+" 篇":""}<ArrowRight size={15}/></small><span>{q}</span>

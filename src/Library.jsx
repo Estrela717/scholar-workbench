@@ -2,6 +2,7 @@ import React,{useEffect,useState,useRef} from "react";
 import {ArrowUpRight,ArrowRight,BookOpen,Check,ChevronDown,ChevronRight,Database,Download,FileText,Files,FolderPlus,Layers,Loader2,MessagesSquare,Network,Plus,RefreshCw,Search,Star,Trash2,X} from "lucide-react";
 import {api,brief,label,post,version} from "./client";
 import {VersionInbox} from "./Versions";
+import {ReviewShelf} from "./ReviewShelf";
 
 const stateName={ready:"已就绪",queued:"等待解析",parsing:"解析中",indexing:"索引中",error:"解析失败",interrupted:"已中断"};
 const num=n=>n.toLocaleString("zh-CN");
@@ -90,7 +91,7 @@ export function PaperLibrary({docs,active,page,stats,openSource,notify,refresh,s
         {!review&&<button className="button primary" onClick={onImport}><Plus size={17}/>导入文献</button>}
       </div>
     </header>
-    {review&&<div className="review-hint">评审空间使用独立示例库。问答、阅读、图谱与绘图可直接体验，文件管理请在本地版操作。</div>}
+    {review&&<ReviewShelf {...{docs,openSource,notify}}/>}
     <ReadingQueue {...{docs,active,page,onAsk,openSource,setTab}}/>
     <VersionInbox {...{docs,pairs,setPairs,openSource,notify,review,setActive,increment,autoPair}}
       refresh={()=>{reload(n=>n+1);refresh()}}/>
