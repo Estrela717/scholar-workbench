@@ -8,7 +8,7 @@ import threading
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
-import pymupdf as fitz
+from . import render
 import httpx
 from fastapi import FastAPI, File, UploadFile, HTTPException, BackgroundTasks, Request
 from fastapi.responses import FileResponse, Response, JSONResponse
@@ -42,8 +42,11 @@ async def lifespan(app):
     stop=threading.Event()
     worker=threading.Thread(target=tracking.loop,args=(stop,),daemon=True)
     worker.start()
-    yield
-    stop.set()
+    try:
+        yield
+    finally:
+        stop.set()
+        render.shutdown()
 
 app=FastAPI(title='知研 · Scholar Workbench',version='2.0.0',lifespan=lifespan)
 app.middleware('http')(protect)
@@ -243,12 +246,7 @@ def page_details(doc_id:str,page:int,words:bool=False):
     sizes=item['metadata'].get('page_sizes',[])
     if page>len(sizes):
         raise HTTPException(409,'页面尚在解析，请稍后重试')
-    layer=[]
-    if words:
-        with fitz.open(FILES/f'{doc_id}.pdf') as pdf:
-            sheet=pdf[page-1]
-            if not sheet.rotation:
-                layer=[[*(round(v,2) for v in w[:4]),w[4]] for w in sheet.get_text("words")[:3500] if w[4].strip()]
+    layer=render.run(doc_id,page,"words") if words else []
     return {'page':page,'size':sizes[page-1],'chunks':chunks,'words':layer}
 
 
@@ -257,11 +255,7 @@ def page_image(doc_id:str,page:int):
     item=require_document(doc_id)
     if not 1<=page<=item['page_count']:
         raise HTTPException(404,'页码不存在')
-    with fitz.open(FILES/f'{doc_id}.pdf') as pdf:
-        sheet=pdf[page-1]
-        scale=min(1.75,2400/max(sheet.rect.width,sheet.rect.height,1))
-        pix=sheet.get_pixmap(matrix=fitz.Matrix(scale,scale),alpha=False)
-        content=pix.tobytes('png')
+    content=render.run(doc_id,page,"page")
     return Response(content,media_type='image/png',headers={'Cache-Control':'private,max-age=3600'})
 
 
@@ -271,11 +265,7 @@ def thumbnail(doc_id:str,page:int):
     item=require_document(doc_id)
     if not 1<=page<=item["page_count"]:
         raise HTTPException(404,"页面不存在")
-    with fitz.open(FILES/f'{doc_id}.pdf') as pdf:
-        sheet=pdf[page-1]
-        scale=min(1,360/max(sheet.rect.width,sheet.rect.height,1))
-        pix=sheet.get_pixmap(matrix=fitz.Matrix(scale,scale),alpha=False)
-        content=pix.tobytes("jpeg",jpg_quality=84)
+    content=render.run(doc_id,page,"thumbnail")
     return Response(content,media_type="image/jpeg",headers={"Cache-Control":"private,max-age=86400"})
 
 
@@ -286,17 +276,7 @@ def passage_crop(chunk_id:int):
         row=db.execute('SELECT doc_id,page,bbox FROM chunks WHERE id=?',(chunk_id,)).fetchone()
     if not row:
         raise HTTPException(404,'该段原文已移除')
-    try:
-        with fitz.open(FILES/f'{row["doc_id"]}.pdf') as pdf:
-            page=pdf[row["page"]-1]
-            box=fitz.Rect(json.loads(row["bbox"]))
-            clip=fitz.Rect(box.x0-7,box.y0-6,box.x1+7,box.y1+6) & page.rect
-            if clip.is_empty:
-                raise HTTPException(404,'原文区域不可用')
-            scale=min(3,1500/max(clip.width,clip.height))
-            png=page.get_pixmap(matrix=fitz.Matrix(scale,scale),clip=clip,alpha=False).tobytes('png')
-    except (FileNotFoundError,IndexError,ValueError) as exc:
-        raise HTTPException(404,'无法读取对应页面') from exc
+    png=render.run(row["doc_id"],row["page"],"passage",box=json.loads(row["bbox"]))
     return Response(png,media_type='image/png',headers={'Cache-Control':'private, max-age=3600'})
 
 

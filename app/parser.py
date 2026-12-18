@@ -3,6 +3,7 @@ from .versions import version_pair
 import json
 import re
 import threading
+from concurrent.futures import ThreadPoolExecutor
 import unicodedata
 from collections import Counter
 from pathlib import Path
@@ -12,7 +13,7 @@ from .config import FILES, EMBED_MODEL
 from .db import connect, document, record
 from . import llm,scan
 
-PARSE_LOCK = threading.Lock()
+_IMPORTS=ThreadPoolExecutor(max_workers=1,thread_name_prefix="pdf-import")
 OCR_LOCK = threading.Lock()
 _ocr = None
 
@@ -110,13 +111,12 @@ def update_document(doc_id, **values):
 
 
 def parse_document(doc_id):
-    # One CPU/OCR parsing job at a time, keeping large books bounded in memory.
-    with PARSE_LOCK:
-        try:
-            _parse_document(doc_id)
-        except Exception as error:
-            update_document(doc_id,status='error',error=f'{type(error).__name__}: {str(error)[:250]}')
-            record('error', f'文献解析失败：{doc_id}')
+    # Every fitz import happens on the same worker. Page views are separate processes.
+    try:
+        _IMPORTS.submit(_parse_document,doc_id).result()
+    except Exception as error:
+        update_document(doc_id,status='error',error=f'{type(error).__name__}: {str(error)[:250]}')
+        record('error', f'文献解析失败：{doc_id}')
 
 
 def _parse_document(doc_id):
@@ -127,69 +127,68 @@ def _parse_document(doc_id):
     with connect() as db:
         db.execute('DELETE FROM paper_references WHERE doc_id=?',(doc_id,))
         db.execute('DELETE FROM chunks WHERE doc_id=?',(doc_id,))
-    pdf = fitz.open(FILES / f'{doc_id}.pdf')
-    if pdf.needs_pass:
-        raise ValueError('文件已加密，请先提供可阅读的 PDF')
-    count = len(pdf)
-    update_document(doc_id,page_count=count)
-    heading, ordinal, reference_mode = '', 0, False
-    headings, warnings, page_sizes, first_blocks, first_text = [], [], [], [], ''
-    figures = []
-    for page_index in range(count):
-        page = pdf[page_index]
-        page_sizes.append([page.rect.width,page.rect.height])
-        blocks = page_blocks(page)
-        if any(b['kind']=='ocr' for b in blocks):
-            warnings.append(f'第 {page_index+1} 页使用 OCR，公式和表格结构需人工核对')
-        if not blocks:
-            warnings.append(f'第 {page_index+1} 页未识别到正文')
-        if page_index == 0:
-            first_blocks = blocks
-            first_text = '\n'.join(b['text'] for b in blocks)
-        sizes = [b['size'] for b in blocks if len(b['text'])>60]
-        normal_size = float(np.median(sizes)) if sizes else 10
-        entries = []
-        for block in blocks:
-            text = block['text']
-            compact = ' '.join(text.split())
-            kind = block['kind']
-            if len(compact)<180 and (block['size']>normal_size*1.16 or re.match(r'^\d+(?:\.\d+){0,2}\s+[A-Z\u4e00-\u9fff]',compact)
-                                      or compact.lower() in ('abstract','references','bibliography','conclusion','摘要','参考文献')):
-                kind='heading'
-                heading=compact
-                number=re.match(r'^(\d+(?:\.\d+){0,2})\b',compact)
-                level=min(3,1+number.group(1).count('.')) if number else 1
-                headings.append({'title':compact,'page':page_index+1,'bbox':block['bbox'],
-                                 'level':level, 'ordinal':ordinal})
-            if re.fullmatch(r'(?:\d+\.?\s+)?(?:references|bibliography|参考文献)[:：]?',compact,re.I):
-                reference_mode=True
-            elif kind=='heading' and re.match(r'^(?:appendi(?:x|ces)\b|[A-Z]\s+[A-Z]|附录)',compact):
-                reference_mode=False
-            elif re.match(r'^(Table|Figure|Fig\.|表\s*\d|图\s*\d)\s*\d*',compact,re.I):
-                kind='caption'
-            if reference_mode and kind!='heading':
-                kind='reference'
-            for part in split_text(text):
-                entries.append((doc_id,page_index+1,ordinal,part,json.dumps(block['bbox']),kind,heading))
-                ordinal+=1
-        with connect() as db:
-            db.executemany('INSERT INTO chunks(doc_id,page,ordinal,text,bbox,kind,heading) VALUES(?,?,?,?,?,?,?)',entries)
-        # Keep figure positions, not all decoded images, in metadata.
-        for image in page.get_image_info():
-            if len(figures)<300:
-                figures.append({'page':page_index+1,'bbox':list(image['bbox'])})
-        update_document(doc_id,progress=round((page_index+1)/max(count,1)*90),chunk_count=ordinal)
-    metadata = pdf.metadata or {}
-    outline = [{'title':t,'level':min(int(level),3),'page':p}
-               for level,t,p in pdf.get_toc() if 0 < p <= count and t.strip()]
-    if len(outline)>=3:
-        for h in outline:
-            anchor=next((x for x in headings if x['page']==h['page'] and
-                         re.sub(r'\W','',h['title']).lower() in re.sub(r'\W','',x['title']).lower()),None)
-            if anchor:
-                h.update(ordinal=anchor['ordinal'],bbox=anchor['bbox'])
-        headings=outline
-    pdf.close()
+    with fitz.open(FILES / f'{doc_id}.pdf') as pdf:
+        if pdf.needs_pass:
+            raise ValueError('文件已加密，请先提供可阅读的 PDF')
+        count = len(pdf)
+        update_document(doc_id,page_count=count)
+        heading, ordinal, reference_mode = '', 0, False
+        headings, warnings, page_sizes, first_blocks, first_text = [], [], [], [], ''
+        figures = []
+        for page_index in range(count):
+            page = pdf[page_index]
+            page_sizes.append([page.rect.width,page.rect.height])
+            blocks = page_blocks(page)
+            if any(b['kind']=='ocr' for b in blocks):
+                warnings.append(f'第 {page_index+1} 页使用 OCR，公式和表格结构需人工核对')
+            if not blocks:
+                warnings.append(f'第 {page_index+1} 页未识别到正文')
+            if page_index == 0:
+                first_blocks = blocks
+                first_text = '\n'.join(b['text'] for b in blocks)
+            sizes = [b['size'] for b in blocks if len(b['text'])>60]
+            normal_size = float(np.median(sizes)) if sizes else 10
+            entries = []
+            for block in blocks:
+                text = block['text']
+                compact = ' '.join(text.split())
+                kind = block['kind']
+                if len(compact)<180 and (block['size']>normal_size*1.16 or re.match(r'^\d+(?:\.\d+){0,2}\s+[A-Z\u4e00-\u9fff]',compact)
+                                          or compact.lower() in ('abstract','references','bibliography','conclusion','摘要','参考文献')):
+                    kind='heading'
+                    heading=compact
+                    number=re.match(r'^(\d+(?:\.\d+){0,2})\b',compact)
+                    level=min(3,1+number.group(1).count('.')) if number else 1
+                    headings.append({'title':compact,'page':page_index+1,'bbox':block['bbox'],
+                                     'level':level, 'ordinal':ordinal})
+                if re.fullmatch(r'(?:\d+\.?\s+)?(?:references|bibliography|参考文献)[:：]?',compact,re.I):
+                    reference_mode=True
+                elif kind=='heading' and re.match(r'^(?:appendi(?:x|ces)\b|[A-Z]\s+[A-Z]|附录)',compact):
+                    reference_mode=False
+                elif re.match(r'^(Table|Figure|Fig\.|表\s*\d|图\s*\d)\s*\d*',compact,re.I):
+                    kind='caption'
+                if reference_mode and kind!='heading':
+                    kind='reference'
+                for part in split_text(text):
+                    entries.append((doc_id,page_index+1,ordinal,part,json.dumps(block['bbox']),kind,heading))
+                    ordinal+=1
+            with connect() as db:
+                db.executemany('INSERT INTO chunks(doc_id,page,ordinal,text,bbox,kind,heading) VALUES(?,?,?,?,?,?,?)',entries)
+            # Keep figure positions, not all decoded images, in metadata.
+            for image in page.get_image_info():
+                if len(figures)<300:
+                    figures.append({'page':page_index+1,'bbox':list(image['bbox'])})
+            update_document(doc_id,progress=round((page_index+1)/max(count,1)*90),chunk_count=ordinal)
+        metadata = pdf.metadata or {}
+        outline = [{'title':t,'level':min(int(level),3),'page':p}
+                   for level,t,p in pdf.get_toc() if 0 < p <= count and t.strip()]
+        if len(outline)>=3:
+            for h in outline:
+                anchor=next((x for x in headings if x['page']==h['page'] and
+                             re.sub(r'\W','',h['title']).lower() in re.sub(r'\W','',x['title']).lower()),None)
+                if anchor:
+                    h.update(ordinal=anchor['ordinal'],bbox=anchor['bbox'])
+            headings=outline
     title_candidates = [b for b in first_blocks if len(' '.join(b['text'].split()))>12
                         and b['bbox'][1]<350 and b['bbox'][2]-b['bbox'][0]>80
                         and not re.match(r'^arxiv\s*:',b['text'],re.I)]

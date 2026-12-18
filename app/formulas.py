@@ -1,7 +1,7 @@
 import base64,os,re
 import httpx
-import pymupdf as fitz
-from .config import FILES,OLLAMA
+from . import render
+from .config import OLLAMA
 from .db import connect,now
 from .llm import MODEL_LOCK,ModelUnavailable,CONTEXT,_LOCAL_CLIENT
 
@@ -15,16 +15,14 @@ def transcribe(chunk_id):
         neighbors=db.execute('SELECT text,bbox FROM chunks WHERE doc_id=? AND page=?',(chunk['doc_id'],chunk['page'])).fetchall() if chunk else []
     if not chunk:raise ValueError('段落不存在')
     import json
-    with fitz.open(FILES/(chunk['doc_id']+'.pdf')) as pdf:
-        page=pdf[chunk['page']-1];box=fitz.Rect(json.loads(chunk['bbox']))
-        # Fractions and trailing factors are often separate PDF text blocks.
-        # Include nearby short blocks in the same vertical formula band.
-        band=(box.y0-6,box.y1+12)
-        for row in neighbors:
-            other=fitz.Rect(json.loads(row['bbox']))
-            if len(row['text'])<250 and other.y1>=band[0] and other.y0<=band[1]:box|=other
-        box=fitz.Rect(box.x0-8,box.y0-12,box.x1+8,box.y1+12)&page.rect
-        png=page.get_pixmap(matrix=fitz.Matrix(3,3),clip=box).tobytes('png')
+    # Fraction bars, subscripts and denominators may occupy separate text blocks.
+    box=json.loads(chunk["bbox"])
+    top,bottom=box[1]-6,box[3]+12
+    for row in neighbors:
+        a,b,c,d=json.loads(row["bbox"])
+        if len(row["text"])<250 and d>=top and b<=bottom:
+            box=[min(box[0],a),min(box[1],b),max(box[2],c),max(box[3],d)]
+    png=render.run(chunk["doc_id"],chunk["page"],"formula",box=box)
     with MODEL_LOCK:
         try:
             r=_LOCAL_CLIENT.post(OLLAMA+'/api/chat',json={'model':VISION_MODEL,'stream':False,
