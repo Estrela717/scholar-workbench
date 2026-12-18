@@ -26,6 +26,7 @@ import {
 import { api, brief, label, post, saveFile } from "./client";
 import { PaperPicker } from "./PaperPicker";
 import { FormulaCard } from "./research-tools";
+import { TableProof } from "./TableProof";
 import { VersionReview } from "./Versions";
 import "./reader.css";
 
@@ -354,7 +355,17 @@ function References({ detail, selected, onRef, onJump, onDiscover, onFollow }) {
   );
 }
 
-function PageStructures({ docId, page, notify, locate, review, onAsk }) {
+function PageStructures({
+  docId,
+  detail,
+  page,
+  notify,
+  locate,
+  review,
+  onAsk,
+  onWrite,
+}) {
+  const [checking, check] = useState(null);
   const [data, setData] = useState(null),
     [err, error] = useState("");
   const path = "/documents/" + docId + "/pages/" + page;
@@ -389,7 +400,16 @@ function PageStructures({ docId, page, notify, locate, review, onAsk }) {
     };
     saveFile(
       "page-" + page + "-table-" + index + ".csv",
-      "\uFEFF" + table.rows.map((r) => r.map(safe).join(",")).join("\r\n"),
+      "\uFEFF" +
+        table.rows
+          .map((r, n) =>
+            r
+              .map((v, j) =>
+                safe(table.uncertain_cells?.[n]?.[j] ? "[待复核] " + v : v),
+              )
+              .join(","),
+          )
+          .join("\r\n"),
       "text/csv;charset=utf-8",
     );
   }
@@ -404,7 +424,12 @@ function PageStructures({ docId, page, notify, locate, review, onAsk }) {
       {data.figures.map((fig, i) => (
         <article key={"f" + i}>
           <button className="text-button" onClick={() => locate(fig.bbox)}>
-            图像 {i + 1} · {fig.kind === "raster" ? "位图" : "矢量图候选"}{" "}
+            图像 {i + 1} ·{" "}
+            {fig.kind === "scan"
+              ? "扫描图候选"
+              : fig.kind === "raster"
+                ? "位图"
+                : "矢量图候选"}{" "}
             <ScanLine size={14} />
           </button>
           <a
@@ -423,8 +448,15 @@ function PageStructures({ docId, page, notify, locate, review, onAsk }) {
       {data.tables.map((table, i) => (
         <article key={"t" + i}>
           <button className="text-button" onClick={() => locate(table.bbox)}>
-            表 {i + 1} · {table.row_count} 行 {table.col_count} 列{" "}
-            {table.mode === "ocr_rows" ? "· OCR 候选" : ""}
+            {table.printed_number
+              ? "表 " + table.printed_number
+              : "本页表格 " + (i + 1)}{" "}
+            · {table.row_count} 行 {table.col_count} 列{" "}
+            {table.mode.startsWith("ocr")
+              ? "· OCR 候选"
+              : table.mode === "text_grid"
+                ? "· 按间距推断"
+                : ""}
             <ScanLine size={14} />
           </button>
           <img
@@ -432,26 +464,77 @@ function PageStructures({ docId, page, notify, locate, review, onAsk }) {
             src={"/api" + path + "/region/tables/" + i}
             alt={"原表 " + (i + 1)}
           />
+          {table.cell_boxes && (
+            <p className="table-note">
+              点单元格定位原文。空白可能来自合并单元格或识别遗漏。
+            </p>
+          )}
           <div className="reading-table">
             <table>
               <tbody>
                 {table.rows.map((r, n) => (
                   <tr key={n}>
-                    {r.map((v, j) => (
-                      <td key={j}>{v}</td>
-                    ))}
+                    {r.map((v, j) => {
+                      const bounds = table.cell_boxes?.[n]?.[j];
+                      const risk = table.uncertain_cells?.[n]?.[j];
+                      return (
+                        <td key={j}>
+                          {bounds && v ? (
+                            <button
+                              className={"cell-proof" + (risk ? " doubt" : "")}
+                              title={
+                                "定位第 " +
+                                (n + 1) +
+                                " 行、第 " +
+                                (j + 1) +
+                                " 列"
+                              }
+                              onClick={() => locate(bounds)}
+                            >
+                              {risk ? "待核对 · " : ""}
+                              {v}
+                            </button>
+                          ) : (
+                            v
+                          )}
+                        </td>
+                      );
+                    })}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <button
-            className="text-button"
-            onClick={() => exportTable(table, i + 1)}
-          >
-            <Download size={14} />
-            导出识别结果 CSV
-          </button>
+          <div className="button-row">
+            {table.col_count >= 2 &&
+              table.col_count <= 40 &&
+              table.rows.length > 1 && (
+                <button
+                  className="button secondary small"
+                  onClick={() => check(i)}
+                >
+                  核对并绘图
+                </button>
+              )}
+            <button
+              className="text-button"
+              onClick={() => exportTable(table, i + 1)}
+            >
+              <Download size={14} />
+              导出识别结果 CSV
+            </button>
+          </div>
+          {checking === i && (
+            <TableProof
+              table={table}
+              index={i}
+              doc={detail}
+              page={page}
+              url={"/api" + path + "/region/tables/" + i}
+              onClose={() => check(null)}
+              onWrite={onWrite}
+            />
+          )}
         </article>
       ))}
       {data.captions.map((c) => {
@@ -633,6 +716,7 @@ export function Reader({
   setTab,
   onAsk,
   onDiscover,
+  onWrite,
   prior,
 }) {
   const [detail, setDetail] = useState(null),
@@ -1537,7 +1621,10 @@ export function Reader({
                   )}
                   {view === "parts" && (
                     <PageStructures
+                      key={active + "-" + page}
                       docId={active}
+                      detail={detail}
+                      onWrite={onWrite}
                       page={page}
                       notify={notify}
                       review={review}

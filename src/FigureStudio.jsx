@@ -383,11 +383,25 @@ function Output({ f, notify }) {
   );
 }
 
-export function FigureStudio({ notify }) {
-  const [data, load] = useState(null),
-    [name, setName] = useState(""),
+export function FigureStudio({ notify, transfer, openSource }) {
+  const [data, load] = useState(transfer?.data || null),
+    [proof, attach] = useState(transfer?.log || null),
+    [name, setName] = useState(transfer?.title || ""),
     [busy, start] = useState(false),
-    [opt, update] = useState(base),
+    [opt, update] = useState(() =>
+      transfer
+        ? {
+            ...base,
+            type: "bar",
+            x: transfer.data.columns[0],
+            ys: transfer.data.columns.slice(1),
+            last: transfer.data.count,
+            title: (
+              transfer.data.columns.slice(1, 4).join("、") + " 对比"
+            ).slice(0, 90),
+          }
+        : base,
+    ),
     [error, fail] = useState("");
   const input = useRef(null),
     last = useRef(0);
@@ -412,6 +426,7 @@ export function FigureStudio({ notify }) {
         : "table";
       const z = d.numeric.find((k) => k !== x && k !== ys[0]) || "";
       load(d);
+      attach(null);
       setName(file.name);
       update({
         ...base,
@@ -433,18 +448,34 @@ export function FigureStudio({ notify }) {
   const demo = () =>
     read(new File([sample], "OCR-15页实测.csv", { type: "text/csv" }), true);
   useEffect(() => {
-    demo();
+    if (!transfer) demo();
     return () => {
       last.current++;
     };
   }, []);
   const current = useMemo(() => {
     try {
-      return { f: figure(data, opt) };
+      const f = figure(data, opt);
+      if (f && proof) {
+        const p = proof.source;
+        f.caption +=
+          "\n数据摘自 " +
+          p.title +
+          "，PDF 第 " +
+          p.page +
+          " 页" +
+          (p.printed_number ? "，表 " + p.printed_number : "") +
+          "。本次从原表选取 " +
+          proof.included.length +
+          " 行，修订 " +
+          proof.edits.length +
+          " 项。";
+      }
+      return { f };
     } catch (e) {
       return { problem: e.message };
     }
-  }, [data, opt]);
+  }, [data, opt, proof]);
   const polar = opt.type.startsWith("radar");
   function changeX(x) {
     const choices = data.numeric.filter((k) => k !== x);
@@ -510,6 +541,36 @@ export function FigureStudio({ notify }) {
             e.target.value = "";
           }}
         />
+        {proof && (
+          <div className="fig-origin">
+            <b>原表校对记录</b>
+            <div>{proof.source.title}</div>
+            <span>
+              原表选入 {proof.included.length} / {proof.input_rows} 行 · 修订{" "}
+              {proof.edits.length} 项
+            </span>
+            <div>
+              <button
+                className="text-button"
+                onClick={() =>
+                  saveFile(
+                    "table-proof.json",
+                    JSON.stringify(proof, null, 2),
+                    "application/json",
+                  )
+                }
+              >
+                下载校对记录
+              </button>
+              <button
+                className="text-button"
+                onClick={() => openSource(proof.source)}
+              >
+                查看原表所在页
+              </button>
+            </div>
+          </div>
+        )}
         <div className="fig-upload">
           <button
             className="button secondary small"

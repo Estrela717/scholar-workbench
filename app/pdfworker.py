@@ -7,6 +7,8 @@ import re
 
 import pymupdf as fitz
 
+from . import equations, page_layout
+
 
 def render(filename, page, operation, box=None, rows=None):
     try:
@@ -28,7 +30,7 @@ def render(filename, page, operation, box=None, rows=None):
                 "visual": (1850, 5, 4, 4),
                 "passage": (1500, 3, 7, 6),
                 "region": (1600, 3, 5, 5),
-                "formula": (2350, 3, 8, 12),
+                "formula": (2350, 3, 0, 0),
             }
             side, max_scale, dx, dy = limits[operation]
             clip = sheet.rect
@@ -122,7 +124,8 @@ def scan_tables(rows):
 def structures(current, rows):
     tables = []
     warnings = []
-    scan = any(r["kind"] == "ocr" for r in rows)
+    # Captions, references and headings may replace the original OCR kind.
+    scan = any(r["kind"] == "ocr" for r in rows) or (bool(rows) and not current.get_text("text").strip())
     try:
         detected = current.find_tables()
         for t in detected.tables[:12]:
@@ -138,21 +141,48 @@ def structures(current, rows):
                 )
     except Exception:
         warnings.append("表格自动解析未完成，请查看原图。")
-    if scan and not tables:
-        tables = scan_tables(rows)
-        warnings.append("图像页的表格按 OCR 位置聚合为候选行，单元格边界有待核对。")
-    figures = pictures(current, tables)
     captions = [
         {"id": r["id"], "text": r["text"], "bbox": json.loads(r["bbox"])}
         for r in rows
         if r["kind"] == "caption"
     ]
-    formulas = [
-        {"id": r["id"], "text": r["text"], "bbox": json.loads(r["bbox"])}
-        for r in rows
-        if len(r["text"]) < 700
-        and re.search(r"[∑∏∫√∂∇]|\b(?:softmax|Attention|MultiHead)\s*\(|[=≈≤≥].*[+−×/]", r["text"])
-    ]
+    estimates = []
+    try:
+        estimates, tables = page_layout.recover(current, rows, captions, scan, tables)
+    except Exception:
+        warnings.append("版面补充分析未完成，可在原页核对图表。")
+    if scan:
+        if not tables and not estimates:
+            tables = scan_tables(rows)
+        warnings.append("扫描页按图注、表线及 OCR 位置还原。请复核列对齐、小数点和上下标。")
+    if any(t["mode"] == "text_grid" for t in tables):
+        warnings.append("按原表间距推断行列。跨列标题与合并单元格须对照原图。")
+    # Page-local order is not a paper's printed table number. Match nearby,
+    # numbered title lines, preferring a preceding caption in the same column.
+    hits = []
+    for index, table in enumerate(tables):
+        x, y, r, b = table["bbox"]
+        for item in captions:
+            m = re.match(r"^\s*(?:Table|表)\s*(\d+(?:\.\d+)*)\s*[:.：]", item["text"], re.I)
+            if not m:
+                continue
+            left, top, right, bottom = item["bbox"]
+            if min(right, r) - max(left, x) <= 0:
+                continue
+            if bottom <= y + 4 and y - bottom < 70:
+                hits.append((max(0, y - bottom), index, item["id"], m[1]))
+            elif top >= b - 3 and top - b < 25:
+                hits.append((top - b + 22, index, item["id"], m[1]))
+    # A multi-line OCR caption may only cover the first line. Resolve matches
+    # across the entire page so a following caption cannot label two tables.
+    used = set()
+    for _, index, caption_id, number in sorted(hits):
+        if "caption_id" in tables[index] or caption_id in used:
+            continue
+        tables[index].update(caption_id=caption_id, printed_number=number)
+        used.add(caption_id)
+    figures = estimates or pictures(current, tables)
+    formulas = equations.candidates(rows, tables)
     return {
         "figures": figures,
         "tables": tables,

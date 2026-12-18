@@ -432,6 +432,75 @@ const scenarios = {
     await shot("graph-mobile", ".net-node");
   },
 
+  async tableProof() {
+    await page
+      .getByRole("searchbox", { name: "搜索文献" })
+      .fill("attention-v1-scan-local");
+    await page
+      .locator('.paper-title[title="attention-v1-scan-local.pdf"]')
+      .click();
+    await page.locator(".pdf-image").first().waitFor();
+    const field = page.getByLabel("跳转页码");
+    await field.fill("8");
+    await field.press("Enter");
+    await page.getByAltText("PDF 第 8 页").waitFor();
+    await button("图表公式").click();
+    const n = page.getByRole("button", { name: "28.4", exact: true });
+    await n.first().waitFor();
+    await n.first().click();
+    await page.locator(".area-highlight").first().waitFor();
+    await shot("cell-check", ".cell-proof.doubt");
+    await button("核对并绘图").click();
+    const modal = page.getByRole("dialog", { name: "核对表格并绘图" });
+    await modal.waitFor();
+    const rows = modal.locator("tbody tr");
+    const count = await rows.count();
+    assert.ok(count >= 11);
+    for (const [j, name] of ["Model", "EN-DE BLEU", "EN-FR BLEU"].entries()) {
+      await modal.getByLabel("列名 " + (j + 1), { exact: true }).fill(name);
+    }
+    await button("清空选择").click();
+    for (let j = count - 1; j <= count; j++)
+      await modal.getByLabel("绘制第 " + j + " 行", { exact: true }).check();
+    assert.equal(await button("带入绘图").isDisabled(), true);
+    const checked = modal.getByLabel("已核对选中行、单位与列名");
+    await checked.check();
+    const val = modal.getByLabel("第 " + count + " 行第 2 列", { exact: true });
+    assert.equal(await val.inputValue(), "28.4");
+    await val.fill("—");
+    assert.equal(await button("带入绘图").isDisabled(), true);
+    await val.fill("28.4");
+    assert.equal(await checked.isChecked(), false);
+    await checked.check();
+    await val.focus();
+    await shot("table-proof", ".tp-photo rect");
+    await button("带入绘图").click();
+    await page.locator("[data-figure=bar] .js-plotly-plot").first().waitFor();
+    await page.locator(".plot-loading").waitFor({ state: "detached" });
+    await shot("table-plot", ".fig-origin");
+    const file = page.waitForEvent("download");
+    await button("下载校对记录").click();
+    const info = JSON.parse(
+      await fs.readFile(await (await file).path(), "utf8"),
+    );
+    assert.deepEqual(info.included, [count - 1, count]);
+    assert.deepEqual(
+      info.excluded,
+      Array.from({ length: count - 2 }, (_, i) => i + 1),
+    );
+    assert.ok(/^[0-9a-f]{64}$/.test(info.source.sha256));
+    assert.equal(info.source.page, 8);
+    assert.deepEqual(
+      info.cells.map((row) => row.slice(1).map((c) => c.value)),
+      [
+        ["27.3", "38.1"],
+        ["28.4", "41.0"],
+      ],
+    );
+    assert.ok(info.cells.flat().every((c) => c.bbox?.length === 4));
+    await button("查看原表所在页").click();
+    await page.getByAltText("PDF 第 8 页").waitFor();
+  },
   async reader() {
     await page
       .getByRole("searchbox", { name: "搜索文献" })
@@ -473,7 +542,16 @@ const scenarios = {
     await goto(3);
     await button("图表公式").click();
     await page.locator(".formula-render").first().waitFor();
-    await page.locator(".formula-render").first().scrollIntoViewIfNeeded();
+    await page.locator(".formula-heading button").first().click();
+    await page.locator(".area-highlight").first().waitFor();
+    await page
+      .locator(".formula-editor")
+      .first()
+      .evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await page
+      .locator(".formula-source img")
+      .first()
+      .evaluate((e) => e.decode());
     await shot("math", ".formula-render");
     await goto(8);
     await button("图表公式").click();

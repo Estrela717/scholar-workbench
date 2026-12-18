@@ -545,6 +545,15 @@ async def csv_upload(file: UploadFile = File(...)):
         raise HTTPException(400, str(error)) from error
 
 
+@app.get("/api/formulas/{chunk_id}/image")
+def preview_formula(chunk_id: int):
+    try:
+        content = formulas.preview(chunk_id)
+    except ValueError as error:
+        raise HTTPException(404, str(error)) from error
+    return Response(content, media_type="image/png", headers={"Cache-Control": "private,max-age=3600"})
+
+
 @app.post("/api/formulas/{chunk_id}")
 def transcribe_formula(chunk_id: int):
     try:

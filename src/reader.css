@@ -531,6 +531,30 @@
 .reading-table tr:first-child {
   background: var(--soft);
 }
+.reading-table td:has(.cell-proof) {
+  padding: 0;
+}
+.reading-table .cell-proof {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  text-align: inherit;
+  padding: 6px 9px;
+  width: 100%;
+  min-height: 30px;
+}
+.reading-table .cell-proof:hover,
+.reading-table .cell-proof:focus {
+  background: #fff0c7;
+  color: #664817;
+  box-shadow: 0 0 0 1px #dfb35c inset;
+}
+.reader-structures .table-note {
+  font-size: 12px;
+  color: #516871;
+}
 .reader-structures .muted,
 .reader-structures .soft-warn {
   margin: 0 0 12px;
@@ -790,4 +814,62 @@
 .author-citation:focus-visible {
   color: #874a18;
   background: #fff3da;
+}
+
+.formula-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.formula-heading small,
+.formula-editor details,
+.formula-view small,
+.formula-status {
+  color: #536f75;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.formula-source {
+  display: grid;
+  place-items: center;
+  margin: 12px 0;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  cursor: zoom-in;
+}
+.formula-source img {
+  object-fit: contain;
+  max-width: 100%;
+  max-height: 170px;
+}
+.formula-view {
+  padding: 10px 15px 3px;
+  border-radius: 10px;
+  background: #f1f8f5;
+  margin: 12px 0;
+}
+.formula-view .katex-display {
+  margin: 0.45em 0 0.85em;
+}
+.formula-editor textarea {
+  padding: 12px;
+  width: 100%;
+  font:
+    13px/1.65 Consolas,
+    monospace;
+}
+.formula-editor details {
+  margin: 10px 0 -4px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.formula-editor details summary {
+  cursor: pointer;
+}
+.formula-status {
+  margin: 10px 0 0;
 }

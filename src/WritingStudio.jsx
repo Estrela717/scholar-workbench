@@ -686,7 +686,11 @@ export function WritingStudio({
         ))}
       </div>
       {kind === "chart" ? (
-        <FigureStudio notify={notify} />
+        <FigureStudio
+          notify={notify}
+          transfer={initial.transfer}
+          openSource={openSource}
+        />
       ) : (
         <div className="studio-layout">
           <aside className="writing-prompt">
