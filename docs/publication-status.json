@@ -1,0 +1,6 @@
+{
+  "statement": "知研省赛版本获本届 AI 大模型创新应用挑战赛省赛三等奖。此前源码曾在 GitHub 公开。除上述记录外，未报告其他发表、参赛或获奖记录。",
+  "repository": "https://github.com/Estrela717/scholar-workbench",
+  "basis": "国赛版延续同一参赛者的省赛作品，沿用本地优先架构。新增分步工具规划、细粒度出处核对、图文对读、版本差异、图谱演进与写作复核等功能。",
+  "branch": "national/2026-research-agent"
+}

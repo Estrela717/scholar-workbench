@@ -4,7 +4,9 @@
   "专业": "人工智能",
   "年级": "2025级",
   "组别": "A",
-  "指导教师": "无",
   "repository": "https://github.com/Estrela717/scholar-workbench",
-  "demo": "https://accountability-cambridge-household-adjustment.trycloudflare.com/review"
+  "赛道": "AI大模型创新应用挑战赛（个人赛）",
+  "阶段": "2026 全国总决赛",
+  "作品": "知研 · 科研文献工作台",
+  "分支": "national/2026-research-agent"
 }
