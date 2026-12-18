@@ -189,3 +189,29 @@ def test_author_year_anchors_require_unique_year_suffix_and_second_name(monkeypa
     reading.attach_citations("example", [chunk], words)
     assert all(w[5] == "1" for w in words[:-1])
     assert len(words[-1]) == 5
+
+
+def test_quoted_query_must_not_be_answered(monkeypatch):
+    def answer(*args, **kwargs):
+        return '{"translation":"法国的统治者是某人。"}'
+
+    monkeypatch.setattr(llm, "generate", answer)
+    with pytest.raises(ValueError):
+        language.translate("Input Question: Who was the ruler of France?")
+    assert language.suspicious("Input Question: Who is he?", "他是作家。")
+    assert not language.suspicious("Input Question: Who is he?", "他是谁？")
+    assert language.suspicious("What do you do?", "我是一个AI助手，你想了解什么？")
+
+
+def test_rights_dates_and_data_are_not_silently_rewritten():
+    assert language.copy_only("June 1–3, 2021. ©2021 Association for Computational Linguistics", "paragraph")
+    assert language.OPAQUE.findall("July 30 - August 4, 2017. Dec. 20, 2018") == [
+        "July 30 - August 4, 2017",
+        "Dec. 20, 2018",
+    ]
+    assert not language.same_numbers("July 30", "7月30日")
+    paragraph = "We investigate the connection between word order and model performance for this dataset."
+    assert language.suspicious(paragraph, paragraph)
+    assert not language.suspicious(paragraph, "我们分析该数据集中的语序与模型表现的关系。")
+    with pytest.raises(ValueError):
+        language.one("Retain ⟪KEEP001⟫ and $a=1$.", "zh")

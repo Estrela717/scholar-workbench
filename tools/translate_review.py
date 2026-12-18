@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from collections import Counter
@@ -77,7 +78,12 @@ def run(keys):
             retry = [
                 r
                 for r in cached
-                if r["model"] == language.REVIEW or not language.same_numbers(r["text"], r["translation"])
+                if r["model"] == language.REVIEW
+                or not language.same_numbers(r["text"], r["translation"])
+                or (
+                    r["model"] != language.ORIGINAL
+                    and (language.suspicious(r["text"], r["translation"]) or language.rights_line(r["text"]))
+                )
             ]
         for row in retry:
             language.translate_chunk(row["id"], force=True)
@@ -95,16 +101,27 @@ def run(keys):
             "counts": dict(Counter(s["model"] for s in result)),
             "chunks": len(result),
             "number_mismatches": sum(not language.same_numbers(s["text"], s["translation"]) for s in result),
+            "identical_to_input": sum(s["text"].strip() == s["translation"].strip() for s in result),
+            "marked_translation_without_han": sum(
+                s["model"] not in (language.ORIGINAL, language.REVIEW)
+                and not re.search(r"[\u3400-\u9fff]", s["translation"])
+                for s in result
+            ),
+            "unchecked_issues": sum(
+                s["model"] not in (language.ORIGINAL, language.REVIEW)
+                and (language.suspicious(s["text"], s["translation"]) or language.rights_line(s["text"]))
+                for s in result
+            ),
             "retry_candidates": len(retry),
             "elapsed_s": round(time.monotonic() - start, 2),
             "updated": now(),
         }
-        if current != p["chunk_count"] or key not in data or retry or "number_mismatches" not in data[key]:
+        if current != p["chunk_count"] or key not in data or retry or "unchecked_issues" not in data[key]:
             data[key] = record
             out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf8")
         print(key, record["counts"], record["elapsed_s"], flush=True)
-        if record["number_mismatches"]:
-            raise ValueError("Numeric validation failed for " + key)
+        if record["number_mismatches"] or record["unchecked_issues"]:
+            raise ValueError("Translation validation failed for " + key)
 
 
 if __name__ == "__main__":

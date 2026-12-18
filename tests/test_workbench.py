@@ -190,8 +190,12 @@ def test_translation_resume_uses_cached_chunks(monkeypatch, uploaded):
     calls = []
 
     def generate(*a, **k):
+        # Simulate a successful Chinese translation while retaining the exact
+        # numbers, punctuation and protected spans passed to the model.
+        import re
+
         calls.append(a)
-        return a[1]
+        return re.sub(r"(?<![A-Za-z])(?!(?:KEEP|http))[A-Za-z]{2,}\b", "内容", a[1])
 
     monkeypatch.setattr(llm, "generate", generate)
     assert client.post(f"/api/documents/{uploaded}/translation").status_code == 200
