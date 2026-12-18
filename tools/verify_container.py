@@ -1,4 +1,7 @@
-"""Minimal disposable end-to-end check for a loopback Docker Compose deployment."""
+"""End-to-end check for a disposable loopback Docker or Windows deployment.
+
+Imports two public inputs into the selected service. Use a test instance.
+"""
 
 import argparse
 import json
@@ -115,5 +118,8 @@ if __name__ == "__main__":
     cli.add_argument(
         "--formulas", action="store_true", help="Check both engines after installing the optional weights"
     )
+    cli.add_argument("--profile", choices=("container", "restore", "rerun"), default="container")
     options = cli.parse_args()
+    if options.profile != "container":
+        OUT = OUT.with_name(options.profile + "-check.json")
     run(options.port, options.formulas)

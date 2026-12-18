@@ -1,0 +1,8 @@
+# Replace the example name with the hostname controlled by the operator.
+# Keep this proxy on the same machine as the isolated review service.
+review.example.org {
+    reverse_proxy 127.0.0.1:8776 {
+        flush_interval 100ms
+    }
+    header Strict-Transport-Security "max-age=86400"
+}
