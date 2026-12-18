@@ -46,6 +46,12 @@ import {
   Menu,
 } from "lucide-react";
 import "./style.css";
+import "./national.css";
+import {PaperLibrary} from "./Library";
+import "./library.css";
+import {api, post, saveFile, label, brief} from "./client";
+import {ResearchDesk as QuestionSpace} from "./ResearchDesk";
+import {PaperPicker as DocSelector} from "./PaperPicker";
 import {
   FormulaCard,
   TrackingPanel,
@@ -53,27 +59,6 @@ import {
   AdvancedChart,
 } from "./research-tools.jsx";
 
-async function api(path, options = {}) {
-  const response = await fetch("/api" + path, options);
-  if (!response.ok) {
-    let message;
-    try {
-      message = (await response.json()).detail;
-    } catch {
-      message = response.statusText;
-    }
-    throw new Error(
-      typeof message === "string" ? message : JSON.stringify(message),
-    );
-  }
-  return response.json();
-}
-const post = (path, data) =>
-  api(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
 const labels = {
   library: "文献库",
   reader: "沉浸阅读",
@@ -82,15 +67,6 @@ const labels = {
   graph: "引用图谱",
   write: "写作工坊",
   settings: "工作台设置",
-};
-const modes = {
-  hybrid: "混合检索",
-  keyword: "关键词检索",
-  keyword_fallback: "关键词检索",
-  representative: "代表性段落",
-  extractive: "原文摘录",
-  citation_rejected: "引用待核验",
-  no_evidence: "暂无证据",
 };
 const nav = [
   ["library", Library],
@@ -110,20 +86,10 @@ const statusName = {
 };
 const short = (value, length = 70) =>
   value?.length > length ? value.slice(0, length) + "…" : value;
-function saveFile(name, text, type = "text/plain;charset=utf-8") {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 function App() {
   const [tab, setTab] = useState("library"),
     [docs, setDocs] = useState([]),
-    [stats, setStats] = useState(null),
-    [query, setQuery] = useState("");
+    [stats, setStats] = useState(null);
   const [active, setActive] = useState(null),
     [page, setPage] = useState(1),
     [highlight, setHighlight] = useState(null),
@@ -131,12 +97,19 @@ function App() {
     [uploading, setUploading] = useState(false),
     [uploadOpen, setUploadOpen] = useState(false),
     [mobile, setMobile] = useState(false);
-  const uploadRef = useRef();
+  const uploadRef = useRef(),autoPair=useRef(new Set());
+  const [graphScope,setGraphScope]=useState([]),[discoverDoc,setDiscoverDoc]=useState(null),[writingSeed,setWritingSeed]=useState(null);
+  const [prior,setPrior]=useState(null);
+  const goto=key=>{setMobile(false);setTab(key);window.scrollTo({top:0});};
+  useEffect(()=>{
+    if(tab==="reader"&&active&&page)sessionStorage.setItem("reading-position",JSON.stringify({active,page}));
+  },[tab,active,page]);
+  const [seed,setSeed]=useState(null);
   const notify = (message, error = false) =>
     setToast({ message, error, id: Date.now() });
   async function refresh() {
     try {
-      const d = await api("/documents");
+      const d = await api("/documents?compact=true");
       setDocs(d);
       setStats(await api("/status"));
     } catch (error) {
@@ -145,13 +118,19 @@ function App() {
   }
   useEffect(() => {
     refresh();
-    const timer = setInterval(() => {
-      api("/documents")
-        .then(setDocs)
-        .catch(() => {});
-    }, 3500);
-    return () => clearInterval(timer);
+    try {
+      const pos=JSON.parse(sessionStorage.getItem("reading-position"));
+      if(pos?.active&&pos.page>0){setActive(pos.active);setPage(pos.page)}
+    }catch{}
+    const timer=setInterval(()=>{if(!document.hidden)refresh()},30000);
+    return ()=>clearInterval(timer)
   }, []);
+  const processing=docs.some(d=>["queued","parsing","indexing"].includes(d.status));
+  useEffect(()=>{
+    if(!processing)return;
+    const t=setInterval(()=>{if(!document.hidden)api("/documents?compact=true").then(setDocs).catch(()=>{})},2600);
+    return ()=>clearInterval(t)
+  },[processing]);
   useEffect(() => {
     if (toast) {
       const timer = setTimeout(() => setToast(null), 6500);
@@ -159,12 +138,14 @@ function App() {
     }
   }, [toast]);
   function openSource(source) {
+    if(tab!=="reader")setPrior(tab);
     setActive(source.doc_id);
     setPage(source.page || 1);
     setHighlight(source.id || null);
-    setTab("reader");
+    goto("reader");
   }
   async function upload(files) {
+    if(uploading)return;
     setUploading(true);
     for (const file of Array.from(files)) {
       try {
@@ -176,17 +157,17 @@ function App() {
             ? "这份文件已在文献库中"
             : "已导入 " + file.name + "，正在后台解析",
         );
-        setActive(r.document.id);
+        if(!r.duplicate)autoPair.current.add(r.document.id);
+        setActive(r.document.id);setHighlight(null);setPage(1);
       } catch (e) {
         notify(e.message, true);
       }
     }
     setUploading(false);
     setUploadOpen(false);
-    refresh();
+    goto("library");refresh();
   }
-  const selected = docs.find((d) => d.id === active);
-  const ready = docs.filter((d) => d.status === "ready");
+  const ready = docs.filter((d) => d.status === "ready"||d.status==="indexing");
   const context = {
     docs,
     ready,
@@ -200,6 +181,14 @@ function App() {
     notify,
     refresh,
     stats,
+    setTab:goto,
+    seed,autoPair,prior,graphScope,discoverDoc,writingSeed,
+    clearWritingSeed:()=>setWritingSeed(null),
+    onGraph:scope=>{setGraphScope(scope);goto("graph")},
+    onDiscover:id=>{setDiscoverDoc(id);goto("discover")},
+    onWrite:value=>{setWritingSeed(value);goto("write")},
+    consumeSeed:()=>setSeed(null),
+    onAsk: (docs,query="")=>{if(docs.length>30)return notify("联合问答一次最多选择 30 篇文献",true);setSeed({docs,query});goto("ask")},
   };
   return (
     <div className="app-shell">
@@ -212,16 +201,13 @@ function App() {
             <strong>
               知研<span> WORKSPACE</span>
             </strong>
-            <small>让每个洞察，都有出处</small>
+            <small>科研文献工作台</small>
           </div>
         </div>
-        <button className="workspace-switch">
-          <span className="workspace-avatar">研</span>
-          <div>
-            <b>我的研究空间</b>
-            <small>本地工作台</small>
-          </div>
-          <ChevronDown size={15} />
+        <button className="workspace-switch" onClick={()=>goto("settings")} aria-label="工作空间设置">
+          <span className="workspace-avatar"><Database size={16}/></span>
+          <div><b>{stats?.review?"评审空间":"我的研究空间"}</b><small>{stats?.review?"独立示例库":"本地文献库"}</small></div>
+          <ChevronRight size={15}/>
         </button>
         <div className="nav-label">研究工作流</div>
         <nav>
@@ -230,8 +216,10 @@ function App() {
               key={key}
               className={tab === key ? "active" : ""}
               onClick={() => {
-                setTab(key);
-                setMobile(false);
+                if(key==="graph")setGraphScope([]);
+                if(key==="discover")setDiscoverDoc(null);
+                if(key==="reader")setPrior(null);
+                goto(key);
               }}
             >
               <Icon size={19} />
@@ -241,43 +229,30 @@ function App() {
             </button>
           ))}
         </nav>
-        <div className="sidebar-note">
-          <div className="orbit">
-            <Network size={30} />
-          </div>
-          <b>从一篇论文，到一个洞察</b>
-          <p>
-            连接文献、证据与灵感，
-            <br />
-            在自己的电脑上展开研究。
-          </p>
-          <span>
-            <ShieldCheck size={13} /> 文献默认保存在本机
-          </span>
-        </div>
         <div className="sidebar-bottom">
           <button
-            onClick={() => setTab("settings")}
+            onClick={() => goto("settings")}
             className={tab === "settings" ? "active" : ""}
           >
             <Settings size={18} />
             工作台设置
           </button>
           <div className="profile">
-            <div className="profile-avatar">R</div>
+            <div className="profile-avatar"><Layers size={17}/></div>
             <div>
-              <b>独立研究者</b>
-              <small>LOCAL WORKSPACE</small>
+              <b>知研 2.0</b>
+              <small>SCHOLAR WORKBENCH</small>
             </div>
-            <span className="online-dot" />
+            <span className={stats?.model?.available?"online-dot":"offline-dot"} />
           </div>
         </div>
       </aside>
+      {mobile&&<button className="menu-shade" aria-label="关闭侧栏" onClick={()=>setMobile(false)}/>}
       <div className="main-shell">
         <header className="topbar">
           <div className="breadcrumb">
             <button
-              className="mobile-menu icon-btn"
+              aria-label="导航菜单" className="mobile-menu icon-btn"
               onClick={() => setMobile(!mobile)}
             >
               <Menu size={20} />
@@ -293,152 +268,18 @@ function App() {
                   stats?.model.available ? "online-dot" : "offline-dot"
                 }
               />
-              {stats?.model.available ? "本地模型已连接" : "检查模型连接"}
+              {stats?.model.available ? stats.model.provider==="ollama"?"本地模型已连接":"模型服务已连接" : "检查模型连接"}
             </span>
             <button className="icon-btn" title="刷新状态" onClick={refresh}>
               <RefreshCw size={16} />
             </button>
-            <div className="avatar-small">研</div>
+            <button className="avatar-small" aria-label="工作台设置" onClick={()=>goto("settings")}>研</button>
           </div>
         </header>
         <main
           className={tab === "reader" ? "content reading-content" : "content"}
         >
-          {tab === "library" && (
-            <>
-              <div className="page-heading">
-                <div>
-                  <div className="eyebrow">YOUR RESEARCH, CONNECTED</div>
-                  <h1>把文献，变成知识。</h1>
-                  <p>收集值得读的论文，找到有据可循的答案。</p>
-                </div>
-                <button
-                  className="button primary"
-                  onClick={() => setUploadOpen(true)}
-                >
-                  <Plus size={18} />
-                  导入文献
-                </button>
-              </div>
-              <div className="welcome-grid">
-                <div className="research-banner">
-                  <div className="banner-copy">
-                    <span className="pill">LOCAL-FIRST RESEARCH</span>
-                    <h2>
-                      下一次发现，
-                      <br />
-                      从一个好问题开始。
-                    </h2>
-                    <p>跨文献检索与原文溯源，让研究思路连起来。</p>
-                    <button onClick={() => setTab("ask")}>
-                      开始文献问答 <ArrowRight size={16} />
-                    </button>
-                  </div>
-                  <div className="banner-art" aria-hidden="true">
-                    <div className="ring ring-one" />
-                    <div className="ring ring-two" />
-                    <div className="art-paper paper-back">
-                      <div />
-                      <div />
-                      <div />
-                    </div>
-                    <div className="art-paper paper-front">
-                      <span>
-                        <Quote size={21} />
-                      </span>
-                      <div />
-                      <div />
-                      <div className="art-chart">
-                        <i />
-                        <i />
-                        <i />
-                        <i />
-                        <i />
-                      </div>
-                      <b>
-                        EVERY INSIGHT.
-                        <br />A SOURCE.
-                      </b>
-                    </div>
-                    <div className="floating-node node-a">
-                      <Network size={19} />
-                    </div>
-                    <div className="floating-node node-b">
-                      <Sparkles size={18} />
-                    </div>
-                  </div>
-                </div>
-                <div className="stats-card">
-                  <div className="section-kicker">
-                    研究积累 <Database size={15} />
-                  </div>
-                  <div className="stat-main">
-                    <strong>{docs.length.toString().padStart(2, "0")}</strong>
-                    <span>篇文献已收集</span>
-                  </div>
-                  <div className="stat-row">
-                    <span>已解析页数</span>
-                    <b>{docs.reduce((a, d) => a + d.page_count, 0)}</b>
-                  </div>
-                  <div className="stat-row">
-                    <span>可检索内容块</span>
-                    <b>{docs.reduce((a, d) => a + d.chunk_count, 0)}</b>
-                  </div>
-                  <div className="stats-footer">
-                    <span className="online-dot" />
-                    数据仅存储在本地
-                  </div>
-                </div>
-              </div>
-              <div className="library-heading">
-                <div className="tab-underline">
-                  <b>
-                    全部文献 <span>{docs.length}</span>
-                  </b>
-                </div>
-                <div className="search-box">
-                  <Search size={16} />
-                  <input
-                    placeholder="搜索标题、作者或文件名"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                  />
-                  {query && (
-                    <button className="icon-btn" onClick={() => setQuery("")}>
-                      <X size={14} />
-                    </button>
-                  )}
-                </div>
-              </div>
-              <LibraryTable
-                {...context}
-                query={query}
-                onImport={() => setUploadOpen(true)}
-              />
-              <div className="quick-links">
-                <button onClick={() => setTab("discover")}>
-                  <div className="quick-icon sage">
-                    <Compass size={21} />
-                  </div>
-                  <div>
-                    <b>发现研究前沿</b>
-                    <p>检索 arXiv，连接新的研究线索</p>
-                  </div>
-                  <ArrowUpRight size={18} />
-                </button>
-                <button onClick={() => setTab("graph")}>
-                  <div className="quick-icon lavender">
-                    <Network size={21} />
-                  </div>
-                  <div>
-                    <b>看见文献间的联系</b>
-                    <p>从引用关系中识别关键论文</p>
-                  </div>
-                  <ArrowUpRight size={18} />
-                </button>
-              </div>
-            </>
-          )}
+          {tab==="library"&&<PaperLibrary {...context} onImport={()=>setUploadOpen(true)}/>}
           {tab === "reader" && <Reader {...context} />}
           {tab === "ask" && <QuestionSpace {...context} />}
           {tab === "discover" && <Discover {...context} />}
@@ -447,7 +288,7 @@ function App() {
           {tab === "settings" && <SettingsSpace {...context} />}
           <footer className="page-footer">
             <span>知研 · Scholar Workbench</span>
-            <span>阅读有方向 · 回答有依据</span>
+            <span>AI 生成内容请对照原文核实</span>
           </footer>
         </main>
       </div>
@@ -552,175 +393,6 @@ function Busy({ text = "正在处理，请稍候…" }) {
     </div>
   );
 }
-function LibraryTable({ docs, query, openSource, notify, refresh, onImport }) {
-  const filtered = docs.filter((d) =>
-    (d.title + " " + d.authors + " " + d.filename)
-      .toLowerCase()
-      .includes(query.toLowerCase()),
-  );
-  async function remove(d) {
-    if (!window.confirm("删除《" + d.title + "》及其本地解析数据？")) return;
-    try {
-      await api("/documents/" + d.id, { method: "DELETE" });
-      refresh();
-    } catch (e) {
-      notify(e.message, true);
-    }
-  }
-  return (
-    <div className="library-panel">
-      {!filtered.length ? (
-        <Empty
-          icon={Library}
-          title={docs.length ? "没有匹配的文献" : "你的研究，从第一篇文献开始"}
-          description={
-            docs.length
-              ? "换一个标题、作者或文件名试试。"
-              : "导入 PDF 后，即可阅读、检索和连接文献。"
-          }
-          action={
-            !docs.length && (
-              <button className="button secondary" onClick={onImport}>
-                <Plus size={16} />
-                导入第一篇文献
-              </button>
-            )
-          }
-        />
-      ) : (
-        <table className="document-table">
-          <thead>
-            <tr>
-              <th>文献信息</th>
-              <th>页数</th>
-              <th>处理状态</th>
-              <th>添加日期</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((d) => (
-              <tr key={d.id}>
-                <td>
-                  <div className="doc-cell">
-                    <div className="pdf-icon">
-                      <FileText size={22} />
-                      <span>PDF</span>
-                    </div>
-                    <button
-                      className="doc-title"
-                      onClick={() => openSource({ doc_id: d.id, page: 1 })}
-                    >
-                      <b>{d.title}</b>
-                      <small>
-                        {d.authors ? short(d.authors, 80) : d.filename}
-                      </small>
-                      {d.arxiv_id && (
-                        <span className="metadata-tag">arXiv:{d.arxiv_id}</span>
-                      )}
-                    </button>
-                  </div>
-                </td>
-                <td>{d.page_count || "—"}</td>
-                <td>
-                  <span className={"status-badge " + d.status}>
-                    {["queued", "parsing", "indexing"].includes(d.status) ? (
-                      <Loader2 className="spin" size={12} />
-                    ) : d.status === "ready" ? (
-                      <Check size={12} />
-                    ) : (
-                      <AlertCircle size={12} />
-                    )}{" "}
-                    {statusName[d.status] || d.status}
-                    {["parsing", "indexing"].includes(d.status) &&
-                      " " + d.progress + "%"}
-                  </span>
-                  {d.error && (
-                    <small className="row-error" title={d.error}>
-                      {short(d.error, 32)}
-                    </small>
-                  )}
-                </td>
-                <td>
-                  {new Date(d.created_at).toLocaleDateString("zh-CN", {
-                    month: "2-digit",
-                    day: "2-digit",
-                  })}
-                </td>
-                <td>
-                  <div className="row-actions">
-                    <button
-                      className={"icon-btn " + (d.starred ? "starred" : "")}
-                      title="收藏文献"
-                      onClick={async () => {
-                        await post("/documents/" + d.id + "/star", {});
-                        refresh();
-                      }}
-                    >
-                      <Star
-                        size={16}
-                        fill={d.starred ? "currentColor" : "none"}
-                      />
-                    </button>
-                    <button
-                      className="icon-btn"
-                      title="删除文献"
-                      onClick={() => remove(d)}
-                    >
-                      <Trash2 size={15} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </div>
-  );
-}
-
-function DocSelector({ docs, value, onChange, multiple = false }) {
-  return (
-    <div className="doc-selector">
-      {multiple ? (
-        <div className="doc-chips">
-          {docs.map((d) => (
-            <button
-              key={d.id}
-              className={value.includes(d.id) ? "selected" : ""}
-              onClick={() =>
-                onChange(
-                  value.includes(d.id)
-                    ? value.filter((x) => x !== d.id)
-                    : [...value, d.id],
-                )
-              }
-            >
-              {value.includes(d.id) ? (
-                <Check size={13} />
-              ) : (
-                <FileText size={13} />
-              )}{" "}
-              {short(d.title, 36)}
-            </button>
-          ))}
-          {!docs.length && <span className="muted">请先导入并解析文献</span>}
-        </div>
-      ) : (
-        <select value={value || ""} onChange={(e) => onChange(e.target.value)}>
-          <option value="">选择一篇文献</option>
-          {docs.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.title}
-            </option>
-          ))}
-        </select>
-      )}
-    </div>
-  );
-}
-
 function Reader({
   docs,
   active,
@@ -1514,212 +1186,6 @@ function Sources({ sources, openSource }) {
   );
 }
 
-function QuestionSpace({ ready, notify, openSource }) {
-  const [selected, setSelected] = useState([]),
-    [question, setQuestion] = useState(""),
-    [history, setHistory] = useState(() => {
-      try {
-        return JSON.parse(sessionStorage.getItem("scholar-chat") || "[]");
-      } catch {
-        return [];
-      }
-    }),
-    [busy, setBusy] = useState(false),
-    [searchOnly, setSearchOnly] = useState(false),
-    [agent, setAgent] = useState(false);
-  useEffect(() => {
-    sessionStorage.setItem("scholar-chat", JSON.stringify(history.slice(-12)));
-  }, [history]);
-  async function ask(text = question) {
-    if (!text.trim() || busy) return;
-    setBusy(true);
-    setQuestion("");
-    try {
-      const r = await post(searchOnly ? "/search" : "/ask", {
-        query: text,
-        doc_ids: selected,
-        agent,
-      });
-      setHistory((prev) => [...prev, { question: text, ...r }]);
-    } catch (e) {
-      notify(e.message, true);
-      setQuestion(text);
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <>
-      <PageTitle
-        eyebrow="ASK WITH EVIDENCE"
-        title="让答案，回到原文。"
-        description="对单篇或多篇文献提问，每条引用都能追溯。"
-      />
-      <div className="question-layout">
-        <div className="chat-column">
-          <div className="scope-panel">
-            <span className="field-label">
-              <Library size={15} />
-              检索范围{" "}
-              <small>
-                {selected.length
-                  ? "已选 " + selected.length + " 篇"
-                  : "全部已解析文献"}
-              </small>
-            </span>
-            <DocSelector
-              multiple
-              docs={ready}
-              value={selected}
-              onChange={setSelected}
-            />
-          </div>
-          <div className="chat-history">
-            {!history.length && !busy && (
-              <div className="chat-welcome">
-                <div className="ask-symbol">
-                  <Sparkles size={30} />
-                </div>
-                <h2>带着问题读文献。</h2>
-                <p>先检索，再生成。证据不足时，会明确告诉你。</p>
-                <div className="prompt-grid">
-                  {[
-                    "总结这篇论文的主要贡献",
-                    "论文使用了什么实验数据和评价指标？",
-                    "对比这些论文的方法与局限",
-                    "有哪些值得继续探索的研究方向？",
-                  ].map((q) => (
-                    <button key={q} onClick={() => setQuestion(q)}>
-                      {q}
-                      <ArrowUpRight size={14} />
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-            {history.map((h, i) => (
-              <div className="chat-turn" key={i}>
-                <div className="user-question">
-                  <span>你</span>
-                  <p>{h.question}</p>
-                </div>
-                <div className="assistant-answer">
-                  <div className="assistant-label">
-                    <span className="mini-brand">
-                      <Layers size={15} />
-                    </span>
-                    <b>知研</b>
-                    <em>{modes[h.mode] || h.mode}</em>
-                  </div>
-                  {h.answer ? (
-                    <AnswerText
-                      text={h.answer}
-                      sources={h.sources || []}
-                      onSource={openSource}
-                    />
-                  ) : (
-                    <p className="muted">以下为检索到的原文片段。</p>
-                  )}
-                  {h.trace && (
-                    <details className="trace">
-                      <summary>查看检索与校验记录</summary>
-                      {h.trace.map((t, j) => (
-                        <div key={j}>
-                          {t.status === "done" ? (
-                            <CheckCircle2 size={14} />
-                          ) : (
-                            <AlertCircle size={14} />
-                          )}
-                          <b>{t.tool}</b>
-                          <span>{t.detail}</span>
-                        </div>
-                      ))}
-                    </details>
-                  )}
-                  <Sources sources={h.sources || []} openSource={openSource} />
-                </div>
-              </div>
-            ))}
-            {busy && (
-              <Busy
-                text={
-                  searchOnly
-                    ? "正在检索原文…"
-                    : "本地模型正在处理，首次加载可能需要较长时间…"
-                }
-              />
-            )}
-          </div>
-          <form
-            className="composer"
-            onSubmit={(e) => {
-              e.preventDefault();
-              ask();
-            }}
-          >
-            <textarea
-              placeholder="输入你的研究问题，例如：这篇论文如何处理长距离依赖？"
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  ask();
-                }
-              }}
-            />
-            <div className="composer-bottom">
-              <label>
-                <input
-                  type="checkbox"
-                  checked={searchOnly}
-                  onChange={(e) => setSearchOnly(e.target.checked)}
-                />
-                仅检索原文
-              </label>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={agent}
-                  disabled={searchOnly}
-                  onChange={(e) => setAgent(e.target.checked)}
-                />
-                智能体工具调用
-              </label>
-              <span>Enter 发送 · Shift + Enter 换行</span>
-              <button
-                className="send-button"
-                disabled={busy || !question.trim() || !ready.length}
-              >
-                <Send size={17} />
-              </button>
-            </div>
-          </form>
-        </div>
-        <aside className="right-info">
-          <div className="info-card">
-            <ShieldCheck size={24} />
-            <h3>可核对的答案</h3>
-            <p>
-              回答中的数字角标连接到文献页码与原文段落。点击即可打开阅读器。
-            </p>
-            <div className="info-divider" />
-            <b>更好的提问方式</b>
-            <ul>
-              <li>指明具体指标或实验设置</li>
-              <li>选中两篇论文进行比较</li>
-              <li>先建立语义索引，改善中英跨语言检索</li>
-            </ul>
-            <small>
-              引用编号校验不等于事实核验。重要结论仍需回到原文确认。
-            </small>
-          </div>
-        </aside>
-      </div>
-    </>
-  );
-}
-
 function Discover({ notify, refresh }) {
   const [q, setQ] = useState(""),
     [results, setResults] = useState([]),
@@ -2344,7 +1810,7 @@ function SettingsSpace({ stats, docs, notify, refresh }) {
     <>
       <PageTitle
         eyebrow="A WORKSPACE OF YOUR OWN"
-        title="研究空间，由你掌控。"
+        title="工作台设置"
         description="检查本地模型、语义索引与数据状态。"
       />
       <div className="settings-grid">
@@ -2372,8 +1838,7 @@ function SettingsSpace({ stats, docs, notify, refresh }) {
             </span>
           </div>
           <p>
-            模型在本机运行。首次加载、长文翻译与复杂问答可能需要等待。原始文献保存在项目
-            data 目录。
+            {stats?.model?.provider==="compatible"?"使用兼容接口。所选证据与问题将发给配置的模型服务。":"生成和向量模型由 Ollama 提供。首次加载和长文翻译可能需要等待。"}
           </p>
           <button className="button secondary small" onClick={refresh}>
             <RefreshCw size={15} />
@@ -2394,7 +1859,7 @@ function SettingsSpace({ stats, docs, notify, refresh }) {
           </p>
           <div className="info-line">
             <CheckCircle2 size={16} />
-            当前服务仅监听 127.0.0.1
+            {stats?.review?"评审空间已启用登录保护":"检查访问范围请查看启动配置"}
           </div>
         </div>
       </div>
@@ -2419,7 +1884,7 @@ function SettingsSpace({ stats, docs, notify, refresh }) {
               </div>
               <button
                 className="button secondary small"
-                disabled={!!indexing || d.status !== "ready"}
+                disabled={!!indexing || d.status !== "ready" || stats?.review}
                 onClick={() => index(d)}
               >
                 {indexing === d.id || d.status === "indexing" ? (
