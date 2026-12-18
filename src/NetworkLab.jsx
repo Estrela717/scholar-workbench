@@ -192,7 +192,7 @@ function Frontier({scope,notify,openSource:read,onWrite,onDiscover,restore={}}){
       </div>:candidate&&<p className="muted">检索到相似文段，尚未确认是否解决了原问题。</p>}
       <div className="topic-actions">
        {candidate&&!check&&<button className="button primary small" disabled={running} onClick={()=>verify([candidate])}><ShieldCheck size={15}/>核查两段证据</button>}
-       <button className="button secondary small" onClick={()=>onWrite({kind:"future",docs:[row.origin.doc_id,...(candidate?[candidate.paper.doc_id]:[])],topic:check?.question||row.keywords.join(" ")})}><PenLine size={15}/>整理为研究提纲</button>
+       <button className="button secondary small" onClick={()=>onWrite({kind:"future",docs:[row.origin.doc_id,...(candidate?[candidate.paper.doc_id]:[])],topic:check?.question||row.keywords.join(" "),idea_key:row.key,pair_key:candidate?.key,idea_scope:scope})}><PenLine size={15}/>整理为研究提纲</button>
        <button className="text-button" onClick={()=>onDiscover(null,row.keywords.slice(0,3).join(" "))}>检索更新论文 <ArrowRight size={15}/></button>
       </div>
     </article>

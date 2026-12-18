@@ -236,9 +236,21 @@ def test_public_review_access_and_library_protection(monkeypatch):
 
 
 def test_note_edit_persists_without_mutating_sources():
+    from app.db import init_db
+    # Simulate the first launch against an existing provincial database.
     with connect() as db:
+        db.execute("DELETE FROM schema_revisions WHERE revision='drafts-v2'")
         db.execute("INSERT INTO notes(id,title,text,sources,created_at) VALUES('edit-test','title','old','[]','test')")
-    assert client.put('/api/notes/edit-test',json={'text':'revised'}).status_code==200
+    init_db()
+    previous=client.get('/api/notes/edit-test').json()
+    assert previous['kind']=='legacy' and previous['text']=='old'
+    update=client.put('/api/notes/edit-test',json={'revision':previous['revision'],'text':'revised'})
+    assert update.status_code==200
+    init_db()
+    saved=client.get('/api/notes/edit-test').json()
+    assert saved['revision']==2 and saved['text']=='revised' and saved['original']=='old'
+    assert saved['sources']==previous['sources']==[]
+    assert client.put('/api/notes/edit-test',json={'revision':1,'text':'lost edit'}).status_code==409
     with connect() as db:
         r=db.execute("SELECT * FROM notes WHERE id='edit-test'").fetchone()
-        assert r['text']=='revised' and r['sources']=='[]'
+        assert r['text']=='old' and r['sources']=='[]'

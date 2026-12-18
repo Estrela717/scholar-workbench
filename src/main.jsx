@@ -54,12 +54,7 @@ import {Discover} from "./Discovery";
 import "./library.css";
 import {api, post, saveFile, label, brief} from "./client";
 import {ResearchDesk as QuestionSpace} from "./ResearchDesk";
-import {PaperPicker as DocSelector} from "./PaperPicker";
-import {
-  FormulaCard,
-  Diagram,
-  AdvancedChart,
-} from "./research-tools.jsx";
+import {WritingStudio as WritingSpace} from "./WritingStudio";
 
 const labels = {
   library: "文献库",
@@ -102,7 +97,11 @@ function App() {
   const uploadRef = useRef(),autoPair=useRef(new Set()), backState=useRef({});
   const [graphScope,setGraphScope]=useState([]),[discoverDoc,setDiscoverDoc]=useState(null),[discoverQuery,setDiscoverQuery]=useState(""),[writingSeed,setWritingSeed]=useState(null);
   const [prior,setPrior]=useState(null);
-  const goto=key=>{setMobile(false);setTab(key);window.scrollTo({top:0});};
+  const leaveCheck=useRef(null);
+  const goto=key=>{
+    if(key!==tab&&leaveCheck.current&&!leaveCheck.current())return;
+    setMobile(false);setTab(key);window.scrollTo({top:0});
+  };
   useEffect(()=>{
     if(tab==="reader"&&active&&page)sessionStorage.setItem("reading-position",JSON.stringify({active,page}));
   },[tab,active,page]);
@@ -184,11 +183,11 @@ function App() {
     refresh,
     stats,
     setTab:goto,
-    seed,autoPair,prior,backState,graphScope,discoverDoc,discoverQuery,writingSeed,
+    seed,autoPair,prior,backState,graphScope,discoverDoc,discoverQuery,writingSeed,leaveCheck,
     clearWritingSeed:()=>setWritingSeed(null),
     onGraph:scope=>{delete backState.current.graph;setGraphScope(scope);goto("graph")},
     onDiscover:(id,query="")=>{delete backState.current.discover;setDiscoverDoc(id);setDiscoverQuery(query);goto("discover")},
-    onWrite:value=>{setWritingSeed(value);goto("write")},
+    onWrite:value=>{delete backState.current.write;setWritingSeed(value);goto("write")},
     consumeSeed:()=>setSeed(null),
     onAsk: (docs,query="")=>{if(docs.length>30)return notify("联合问答一次最多选择 30 篇文献",true);setSeed({docs,query});goto("ask")},
   };
@@ -363,18 +362,6 @@ function App() {
   );
 }
 
-function Empty({ icon: Icon = FileText, title, description, action }) {
-  return (
-    <div className="empty">
-      <div className="empty-icon">
-        <Icon size={30} />
-      </div>
-      <h3>{title}</h3>
-      <p>{description}</p>
-      {action}
-    </div>
-  );
-}
 function PageTitle({ eyebrow, title, description, children }) {
   return (
     <div className="page-heading">
@@ -387,271 +374,6 @@ function PageTitle({ eyebrow, title, description, children }) {
     </div>
   );
 }
-function Busy({ text = "正在处理，请稍候…" }) {
-  return (
-    <div className="busy">
-      <Loader2 size={20} className="spin" />
-      <span>{text}</span>
-    </div>
-  );
-}
-function AnswerText({ text, sources, onSource }) {
-  return (
-    <div className="answer-text">
-      {text.split("\n").map((line, i) => (
-        <p key={i}>
-          {line.split(/(\[\d+\])/g).map((part, j) => {
-            const match = part.match(/^\[(\d+)\]$/);
-            return match && sources[+match[1] - 1] ? (
-              <button
-                className="citation"
-                key={j}
-                onClick={() => onSource(sources[+match[1] - 1])}
-              >
-                {match[1]}
-              </button>
-            ) : (
-              <React.Fragment key={j}>
-                {part.replace(/^#{1,4}\s/, "").replace(/\*\*/g, "")}
-              </React.Fragment>
-            );
-          })}
-        </p>
-      ))}
-    </div>
-  );
-}
-function Sources({ sources, openSource }) {
-  return (
-    <div className="source-list">
-      {sources.map((s, i) => (
-        <button key={s.id || i} onClick={() => openSource(s)}>
-          <span className="source-number">{i + 1}</span>
-          <div>
-            <b>{short(s.title, 65)}</b>
-            <small>
-              第 {s.page} 页 · {short(s.text.replace(/\s+/g, " "), 90)}
-            </small>
-          </div>
-          <ArrowUpRight size={15} />
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function WritingSpace({ ready, notify, openSource }) {
-  const [mode, setMode] = useState("review"),
-    [topic, setTopic] = useState(""),
-    [selected, setSelected] = useState([]),
-    [output, setOutput] = useState(null),
-    [busy, setBusy] = useState(false),
-    [notes, setNotes] = useState([]);
-  useEffect(() => {
-    api("/notes")
-      .then(setNotes)
-      .catch(() => {});
-  }, []);
-  const choices = [
-    ["review", "文献综述"],
-    ["outline", "论文框架"],
-    ["future", "研究方向"],
-    ["diagram", "结构图代码"],
-    ["translate", "学术英译"],
-    ["chart", "数据可视化"],
-  ];
-  async function generate() {
-    setBusy(true);
-    try {
-      const r = await post("/write", { kind: mode, topic, doc_ids: selected });
-      setOutput(r);
-      setNotes(await api("/notes"));
-    } catch (e) {
-      notify(e.message, true);
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <>
-      <PageTitle
-        eyebrow="TURN EVIDENCE INTO IDEAS"
-        title="把研究，写下来。"
-        description="从有来源的综述，到清晰的图表，让思路成为可编辑的成果。"
-      />
-      <div className="writing-tabs">
-        {choices.map(([key, label]) => (
-          <button
-            key={key}
-            className={mode === key ? "active" : ""}
-            onClick={() => {
-              setMode(key);
-              setOutput(null);
-            }}
-          >
-            {key === "chart" ? (
-              <BarChart3 size={16} />
-            ) : key === "translate" ? (
-              <Languages size={16} />
-            ) : (
-              <PenLine size={16} />
-            )}{" "}
-            {label}
-          </button>
-        ))}
-      </div>
-      {mode === "chart" ? (
-        <AdvancedChart notify={notify} />
-      ) : (
-        <div className="writing-layout">
-          <div className="writing-input card">
-            <h3>{choices.find((x) => x[0] === mode)?.[1]}</h3>
-            <label className="field-label">
-              {mode === "translate" ? "待翻译的中文学术文本" : "写作主题与要求"}
-            </label>
-            <textarea
-              className="writing-textarea"
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-              placeholder={
-                mode === "translate"
-                  ? "粘贴摘要或正文；翻译忠实于输入，不补充研究结果。"
-                  : "例如：综述 Transformer 在序列建模中的核心改进，比较方法与局限。"
-              }
-            />
-            {mode !== "translate" && (
-              <>
-                <label className="field-label">
-                  选择参考文献 <small>不选则检索全部文献</small>
-                </label>
-                <DocSelector
-                  multiple
-                  docs={ready}
-                  value={selected}
-                  onChange={setSelected}
-                />
-              </>
-            )}
-            <button
-              className="button primary full-width"
-              disabled={
-                busy || !topic.trim() || (mode !== "translate" && !ready.length)
-              }
-              onClick={generate}
-            >
-              {busy ? (
-                <Loader2 size={16} className="spin" />
-              ) : (
-                <Sparkles size={16} />
-              )}{" "}
-              {busy ? "本地模型生成中…" : "生成草稿"}
-            </button>
-            <p className="helper-text">
-              生成内容是可编辑草稿。使用前请核对引用、事实与学术表述。
-            </p>
-            {notes.length > 0 && (
-              <div className="saved-notes">
-                <b>最近草稿</b>
-                {notes.slice(0, 5).map((n) => (
-                  <button
-                    key={n.id}
-                    onClick={() =>
-                      setOutput({
-                        id: n.id,
-                        text: n.text,
-                        sources: JSON.parse(n.sources),
-                        kind: "review",
-                      })
-                    }
-                  >
-                    <FileText size={14} />
-                    {short(n.title, 35)}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          <div className="writing-output card">
-            <div className="panel-top">
-              <span>工作草稿</span>
-              {output && (
-                <button
-                  className="text-button"
-                  onClick={() =>
-                    saveFile(
-                      "知研-" + mode + ".md",
-                      output.text +
-                        "\n\n" +
-                        (output.sources
-                          ?.map((s, i) => `[${i + 1}] ${s.title}, p.${s.page}`)
-                          .join("\n") || ""),
-                    )
-                  }
-                >
-                  <Download size={14} />
-                  导出 Markdown
-                </button>
-              )}
-            </div>
-            {busy ? (
-              <Busy text="正在基于文献证据组织草稿，请稍候…" />
-            ) : output ? (
-              <>
-                {mode === "diagram" && <Diagram text={output.text} />}
-                <details>
-                  <summary>编辑草稿 / 结构图代码</summary>
-                  <textarea
-                    aria-label="编辑草稿"
-                    className="writing-textarea"
-                    value={output.text}
-                    onChange={(e) =>
-                      setOutput({ ...output, text: e.target.value })
-                    }
-                  />
-                  {output.id && (
-                    <button
-                      className="button secondary"
-                      onClick={async () => {
-                        try {
-                          await api("/notes/" + output.id, {
-                            method: "PUT",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ text: output.text }),
-                          });
-                          notify("草稿已保存");
-                        } catch (e) {
-                          notify(e.message, true);
-                        }
-                      }}
-                    >
-                      保存草稿
-                    </button>
-                  )}
-                </details>
-                <AnswerText
-                  text={output.text}
-                  sources={output.sources || []}
-                  onSource={openSource}
-                />
-                <Sources
-                  sources={output.sources || []}
-                  openSource={openSource}
-                />
-              </>
-            ) : (
-              <Empty
-                icon={PenLine}
-                title="让想法有一个起点"
-                description="输入主题、选择文献，生成带原文依据的初稿。"
-              />
-            )}
-          </div>
-        </div>
-      )}
-    </>
-  );
-}
-
 function SettingsSpace({ stats, docs, notify, refresh }) {
   const [indexing, setIndexing] = useState(null);
   async function index(d) {

@@ -15,7 +15,7 @@ ISLAND=re.compile(
     r"https?://[^\s<>]+|[A-Za-z0-9_.+-]+@[A-Za-z0-9_.-]+\.[A-Za-z]{2,}|"
     r"\[\s*[\d\s,;–-]+\]|(?m:^[ \t]*(?:(?:async )?def \w+\(|(?:from \S+ )?import \S+|class \w+[:(]|"
     r"(?:if|for|while)\s+.+:|(?:return|print\()\s*.+|\w+\s*=\s*(?:np|torch|tf|jnp)\.).*$)|"
-    r"(?m:^[^\n]{0,95}[=≠≈∑∇∏≤≥√∫⊤][^\n]{0,92}$)"
+    r"(?m:^(?![^\n]*(?:\$|[\u3400-\u9fff]|[A-Za-z]{5,}\s+[A-Za-z]{4,}))[^\n]{0,95}[=≠≈∑∇∏≤≥√∫⊤][^\n]{0,92}$)"
 )
 DIGITS=re.compile(r"(?<![A-Za-z])\d+(?:[.,]\d+)*(?:[eE][+-]?\d+)?")
 _LOCKS=[threading.Lock() for _ in range(32)]
@@ -61,6 +61,9 @@ def one(text,target):
                           lambda m:m[0] if m[0].startswith("⟪") else hold(m),marked)
         body=llm.generate(prompt,marked,2300).strip()
         shell=re.sub(r"⟪KEEP\d{3,}⟫","",body)
+        if target=="en" and re.search(r"[\u3400-\u9fff]{3,}",shell):
+            prompt+="上次仍有中文正文未翻译，请逐段检查。"
+            continue
         ordered=re.findall(r"⟪KEEP\d{3,}⟫",marked)
         if re.findall(r"⟪KEEP\d{3,}⟫",body)==ordered and not re.search(
                 r"KEEP\d{2,}",shell) and Counter(DIGITS.findall(shell))==Counter(

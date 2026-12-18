@@ -30,6 +30,77 @@ async function shot(name,selector=""){
   console.log("View",name,width.join("/"));
 }
 const scenarios={
+ async figures(){
+   page.setDefaultTimeout(55000);
+   await nav("写作工坊");
+   await button("数据绘图").click();
+   await page.locator(".fig-kinds").waitFor();
+   for(const [id,text] of Object.entries({line:"折线图",bar:"柱状图",table:"数据表",radar:"雷达图",radar3d:"三维雷达图",scatter:"散点图",scatter3d:"三维散点图"})){
+     await button(text).click();
+     if(id==="table")await page.locator(".fig-table tbody tr").first().waitFor();
+     else {
+       await page.locator('[data-figure="'+id+'"] .js-plotly-plot').waitFor();
+       await page.locator(".plot-loading").waitFor({state:"detached",timeout:18000});
+     }
+     await page.evaluate(()=>window.scrollTo(0,0));
+     await shot("chart-"+id);
+     if(!await page.locator(".script-exports[open]").count())await page.locator(".script-exports summary").click();
+     await page.locator(".script-exports .export-tools").getByText("Mermaid",{exact:true}).click();
+     await button("预览 Mermaid").click();
+     await page.locator(".chart-preview img,.chart-preview [role=alert]").first().waitFor();
+     const error=await page.locator(".chart-preview [role=alert]").allTextContents();
+     if(error.length)errors.push([id,error]);
+     else{
+       const img=page.locator(".chart-preview img");
+       assert.ok(await img.evaluate(async el=>{await el.decode();return el.naturalWidth>50}));
+       await img.screenshot({path:path.join(out,"mermaid-"+id+".png")})
+     }
+     await button("收起预览").click();
+   }
+   await page.setViewportSize({width:390,height:844});
+   await button("折线图").click();
+   await page.locator(".fig-caption").scrollIntoViewIfNeeded();await shot("chart-mobile");
+ },
+ async writing(){
+   page.setDefaultTimeout(110000);
+   await nav("写作工坊");
+   async function sample(action,selector){
+     await button("填入示例").click();
+     await button(action).click();
+     await page.locator(selector+",.writing-studio [role=alert]").first().waitFor();
+     const error=await page.locator(".writing-studio [role=alert]").allTextContents();
+     assert.deepEqual(error,[]);
+   }
+   await sample("生成框架",".manuscript");await shot("writing",".draft-proof");
+   await button("编辑").click();
+   const field=page.getByLabel("编辑草稿");
+   await field.fill("手动核对原文。\n\n"+await field.inputValue());
+   await button("保存").click();
+   await button("恢复初稿").waitFor();
+   await page.locator(".draft-anchor").first().click();
+   await button("查看原页").click();
+   await page.locator(".pdf-image").waitFor();
+   await page.locator(".reader-return").click();
+   await page.locator(".manuscript",{hasText:"手动核对原文"}).waitFor();
+   page.once("dialog",d=>d.accept());
+   await button("恢复初稿").click();await page.locator(".draft-audit").waitFor();
+   await button("图谱综述").click();
+   await sample("生成综述",".manuscript");await shot("writing-review",".draft-proof");
+   await button("方法图").click();
+   await sample("生成方法图",".diagram-zoom img");await shot("writing-method");
+   const img=page.locator(".diagram-zoom img");
+   const src=await img.getAttribute("src");
+   await page.locator(".method-head").getByText("Graphviz",{exact:true}).click();
+   await page.waitForFunction(s=>document.querySelector(".diagram-zoom img")?.src!==s&&document.querySelector(".diagram-zoom img")?.naturalWidth>0,src);
+   await shot("writing-graphviz");
+   await page.getByLabel("修订结构图路径").fill("样本 → 解析 → 复核\n样本 → OCR → 复核");
+   await button("保存并重绘").click();await page.locator(".method-head h3",{hasText:"4 个节点 · 4 条连线"}).waitFor();
+   await button("学术英译").click();await sample("翻译为英文",".translation-copy");await shot("writing-en");
+   assert.match(await page.locator(".translation-copy").innerText(),/0\.85[\s\S]*\[11\]/);
+   await page.setViewportSize({width:390,height:844});await shot("writing-mobile");
+   await page.locator(".study-heading button",{hasText:"草稿记录"}).click();
+   await shot("drafts-mobile","dialog");
+ },
  async discover(){
    await nav("发现论文");
    await shot("discover",".paper-options>button");
@@ -140,6 +211,8 @@ try{
  const cases=process.argv.slice(2);
  for(const name of cases.length?cases:Object.keys(scenarios)){
    console.log("Start",name);
+   page.setDefaultTimeout(30000);
+   await page.setViewportSize({width:1536,height:960});
    await page.goto(root,{waitUntil:"domcontentloaded"});
    await page.locator(".shelf-row").first().waitFor();
    await scenarios[name]();

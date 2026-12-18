@@ -41,8 +41,8 @@ export function saveFile(name,text,type="text/plain;charset=utf-8") {
   setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 
-export async function streamAnswer(payload,signal,onEvent) {
-  const response=await fetch("/api/ask/stream",{
+export async function streamAnswer(payload,signal,onEvent,endpoint="/ask/stream") {
+  const response=await fetch("/api"+endpoint,{
     method:"POST",signal,headers:{"Content-Type":"application/json","X-Research-Space":space()},
     body:JSON.stringify(payload),
   });

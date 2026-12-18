@@ -31,13 +31,13 @@ textarea {
 }
 button {
   cursor: pointer;
+  background: transparent;
+  border: 0;
+  color: inherit;
 }
 button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-button {
-  border: 0;
 }
 a {
   color: inherit;

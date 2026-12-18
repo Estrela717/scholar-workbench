@@ -96,6 +96,12 @@ def init_db():
             id TEXT PRIMARY KEY, title TEXT NOT NULL, text TEXT NOT NULL,
             sources TEXT DEFAULT '[]', created_at TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS drafts (
+            owner TEXT NOT NULL, id TEXT NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL, text TEXT NOT NULL,
+            generated TEXT NOT NULL, payload TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+            revision INTEGER NOT NULL DEFAULT 1, PRIMARY KEY(owner,id)
+        );
+        CREATE INDEX IF NOT EXISTS drafts_recent ON drafts(owner,updated_at DESC);
         CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS catalog_papers (
             id TEXT PRIMARY KEY, payload TEXT NOT NULL, retrieved_at TEXT NOT NULL, sample INTEGER NOT NULL DEFAULT 0
@@ -147,6 +153,11 @@ def init_db():
             db.execute("INSERT OR IGNORE INTO subscriptions SELECT 'local',* FROM tracking_topics")
             db.execute("INSERT OR IGNORE INTO topic_papers SELECT 'local',* FROM discoveries WHERE topic IN (SELECT topic FROM tracking_topics)")
             db.execute("INSERT INTO schema_revisions VALUES('subscriptions-v2')")
+        if not db.execute("SELECT 1 FROM schema_revisions WHERE revision='drafts-v2'").fetchone():
+            db.execute("INSERT OR IGNORE INTO drafts SELECT 'local',id,'legacy',title,text,text,"
+                       "json_object('sources',json(CASE WHEN json_valid(sources) THEN sources ELSE '[]' END)),"
+                       "created_at,created_at,1 FROM notes")
+            db.execute("INSERT INTO schema_revisions VALUES('drafts-v2')")
 
 
 def recover_interrupted():

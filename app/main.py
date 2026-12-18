@@ -21,6 +21,8 @@ from . import llm,research,language
 from .jobs import translate_document
 from . import tracking,formulas,catalog
 from .discovery import router as discovery_router
+from .drafts import router as draft_router
+from .citations import bibtex,reference
 from .review_access import protect
 from .run_api import Question, router as run_router
 from .reading import router as reading_router
@@ -49,6 +51,7 @@ app.include_router(run_router)
 app.include_router(reading_router)
 app.include_router(frontier_router)
 app.include_router(discovery_router)
+app.include_router(draft_router)
 
 
 @app.middleware('http')
@@ -387,18 +390,8 @@ def cancel_translation(doc_id:str):
 def export_bibtex():
     with connect() as db:
         papers=db.execute("SELECT * FROM documents WHERE status='ready'").fetchall()
-    def escape(value):
-        return str(value).replace('\\','').replace('{','').replace('}','').replace('&',r'\&').replace('%',r'\%')
-    output=[]
-    for paper in papers:
-        key='paper'+(re.sub(r'[^a-zA-Z0-9]','',paper['arxiv_id']) or paper['id'][:8])
-        fields={'title':paper['title'],'author':paper['authors'].replace(', ',' and '),'year':paper['year']}
-        if paper['arxiv_id']:
-            fields.update(eprint=paper['arxiv_id'],archivePrefix='arXiv',url='https://arxiv.org/abs/'+paper['arxiv_id'])
-        if paper['doi']:
-            fields['doi']=paper['doi']
-        output.append('@misc{'+key+',\n'+',\n'.join('  '+k+' = {'+escape(v)+'}' for k,v in fields.items() if v)+'\n}')
-    return Response('\n\n'.join(output),media_type='text/plain;charset=utf-8',headers={'Content-Disposition':'attachment; filename="library.bib"'})
+    output=bibtex([reference(paper) for paper in papers])
+    return Response(output,media_type='text/plain;charset=utf-8',headers={'Content-Disposition':'attachment; filename="library.bib"'})
 
 
 @app.post('/api/translate')
@@ -444,31 +437,6 @@ def import_arxiv(request:ImportRequest,background_tasks:BackgroundTasks):
         raise HTTPException(502,'论文下载失败，请稍后重试或手动上传 PDF') from error
 
 
-class WritingRequest(BaseModel):
-    kind:str
-    topic:str=Field(min_length=1,max_length=12000)
-    doc_ids:list[str]=Field(default_factory=list,max_length=30)
-
-
-@app.post('/api/write')
-def write(request:WritingRequest):
-    try:
-        output=research.compose(request.kind,request.topic,request.doc_ids)
-    except ValueError as error:
-        raise HTTPException(400,str(error)) from error
-    note_id=uuid.uuid4().hex
-    with connect() as db:
-        db.execute('INSERT INTO notes(id,title,text,sources,created_at) VALUES(?,?,?,?,?)',
-                   (note_id,request.topic[:100],output['text'],json.dumps(output['sources'],ensure_ascii=False),now()))
-    return {**output,'id':note_id}
-
-
-@app.get('/api/notes')
-def notes():
-    with connect() as db:
-        return [dict(r) for r in db.execute('SELECT * FROM notes ORDER BY created_at DESC LIMIT 50')]
-
-
 @app.post('/api/csv')
 async def csv_upload(file:UploadFile=File(...)):
     try:
@@ -496,15 +464,6 @@ def edit_formula(chunk_id:int,request:FormulaEdit):
 def get_formula(chunk_id:int):
     with connect() as db:row=db.execute('SELECT * FROM formulas WHERE chunk_id=?',(chunk_id,)).fetchone()
     return dict(row) if row else None
-
-class NoteEdit(BaseModel):
-    text:str=Field(min_length=1,max_length=50000)
-
-@app.put('/api/notes/{note_id}')
-def edit_note(note_id:str,request:NoteEdit):
-    with connect() as db:
-        if not db.execute('UPDATE notes SET text=? WHERE id=?',(request.text,note_id)).rowcount:raise HTTPException(404,'草稿不存在')
-    return {'ok':True}
 
 if (ROOT/'dist').is_dir():
     app.mount('/',StaticFiles(directory=ROOT/'dist',html=True),name='frontend')

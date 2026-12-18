@@ -93,11 +93,16 @@ def answer(data: Question, request: Request):
 
 @router.post("/api/ask/stream")
 async def stream(data: Question, request: Request):
+    space=owner(request)
+    return stream_job(lambda send,stopped:agent.run(**data.model_dump(),owner=space,emit=send,cancelled=stopped))
+
+
+def stream_job(job):
+    """Bounded back pressure, cooperative cancellation and keepalives for local model tasks."""
     if not slots.acquire(blocking=False):
         raise HTTPException(429,"本地模型任务较多，请稍后再试")
     events=queue.Queue(maxsize=256)
     stopped=threading.Event()
-    space=owner(request)
     def send(event):
         while not stopped.is_set():
             try:
@@ -108,10 +113,13 @@ async def stream(data: Question, request: Request):
         raise InterruptedError()
     def worker():
         try:
-            result=agent.run(**data.model_dump(),owner=space,emit=send,cancelled=stopped)
+            result=job(send,stopped)
             send({"type":"result","result":result})
         except InterruptedError:
             pass
+        except ValueError as error:
+            if not stopped.is_set():
+                send({"type":"error","message":str(error)[:230]})
         except Exception:
             import logging
             logging.getLogger(__name__).exception("Research workflow failed")
