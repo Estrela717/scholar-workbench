@@ -1,11 +1,68 @@
-import { useState, useEffect, useMemo } from "react";
-import { typeset } from "./formula-preview";
+import { useState, useEffect, useMemo, useRef } from "react";
+import { differences, typeset } from "./formula-preview";
 import "katex/dist/katex.min.css";
 import { ScanLine, PencilLine, Download, Loader2 } from "lucide-react";
 import { api, post, saveFile } from "./client";
 
+function FormulaPreview({ html, model }) {
+  const container = useRef(null);
+  const [actual, setActual] = useState(false);
+  useEffect(() => {
+    const root = container.current;
+    let live = true;
+    function fit() {
+      if (!live || !root?.clientWidth) return;
+      const canvas = root.querySelector(".formula-render");
+      const rendered = canvas?.querySelector(".katex-html");
+      if (!rendered) return;
+      canvas.style.fontSize = "1em";
+      const width = rendered.getBoundingClientRect().width;
+      const ratio = Math.min(1, (canvas.clientWidth - 8) / Math.max(width, 1));
+      if (!actual && ratio < 1)
+        canvas.style.fontSize = Math.max(0.73, ratio) + "em";
+      root.dataset.zoom = actual || ratio < 1 ? "yes" : "no";
+      root.dataset.scroll =
+        canvas.querySelector(".katex-display")?.scrollWidth >
+        canvas.clientWidth + 1
+          ? "yes"
+          : "no";
+    }
+    const observer = new ResizeObserver(fit);
+    observer.observe(root);
+    document.fonts?.ready.then(fit);
+    fit();
+    return () => {
+      live = false;
+      observer.disconnect();
+    };
+  }, [actual, html]);
+  return (
+    <div className="formula-view" ref={container}>
+      <div className="formula-heading">
+        <small>LaTeX 预览{model ? " · " + model : ""}</small>
+        <button
+          className="text-button"
+          aria-pressed={actual}
+          onClick={() => setActual(!actual)}
+        >
+          {actual ? "适应栏宽" : "原尺寸"}
+        </button>
+      </div>
+      <div
+        className="formula-render"
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+      <small className="formula-pan">横向滚动可查看完整公式</small>
+    </div>
+  );
+}
+
 export function FormulaCard({ formula, locate, notify, review = false }) {
   const [latex, setLatex] = useState(""),
+    [options, setOptions] = useState([]),
+    [model, selectModel] = useState(""),
+    [compare, setCompare] = useState(false),
+    [draft, setDraft] = useState(null),
     [busy, setBusy] = useState(false),
     [loaded, setLoaded] = useState(false),
     [edited, edit] = useState(false),
@@ -19,7 +76,11 @@ export function FormulaCard({ formula, locate, notify, review = false }) {
     api(url)
       .then((r) => {
         if (live && r) {
+          setOptions(r.alternatives || [r]);
+          selectModel(r.model);
+          setCompare(!!r.can_compare);
           setLatex(r.latex);
+          if (!typeset(r.latex)) expand(true);
           setReviewed(!!r.reviewed);
         }
       })
@@ -34,13 +95,22 @@ export function FormulaCard({ formula, locate, notify, review = false }) {
     };
   }, [url]);
   const html = useMemo(() => typeset(latex), [latex]);
+  const differencesList = useMemo(() => differences(options), [options]);
+  function choose(item) {
+    setLatex(item.latex);
+    selectModel(item.model);
+    setReviewed(!!item.reviewed);
+    edit(item.model === "draft");
+    if (!typeset(item.latex)) expand(true);
+  }
   async function transcribe() {
     setBusy(true);
     try {
       const r = await post(url, {});
-      setLatex(r.latex);
-      setReviewed(!!r.reviewed);
-      edit(false);
+      setOptions(r.alternatives || [r]);
+      choose(r);
+      setCompare(!!r.can_compare);
+      if (r.warning) notify(r.warning, true);
       fail(false);
     } catch (e) {
       fail(true);
@@ -54,8 +124,10 @@ export function FormulaCard({ formula, locate, notify, review = false }) {
     setBusy(true);
     try {
       await post(url, { latex }, "PUT");
-      setReviewed(true);
-      edit(false);
+      const confirmed = { model: "user-reviewed", latex, reviewed: true };
+      setOptions([confirmed, ...options.filter((x) => !x.reviewed)]);
+      setDraft(null);
+      choose(confirmed);
       notify("已保存校对结果");
     } catch (e) {
       notify(e.message, true);
@@ -78,17 +150,43 @@ export function FormulaCard({ formula, locate, notify, review = false }) {
       <a className="formula-source" href={img} target="_blank" rel="noreferrer">
         <img loading="lazy" src={img} alt="公式原图，点击放大" />
       </a>
-      {html && (
-        <div className="formula-view">
-          <small>LaTeX 预览</small>
-          <div
-            className="formula-render"
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
+      {options.length > 0 && (
+        <div
+          className="formula-choices"
+          role="group"
+          aria-label="选择公式识别结果"
+        >
+          {[...options, ...(draft ? [draft] : [])].map((item) => (
+            <button
+              key={item.model}
+              type="button"
+              title={item.model}
+              aria-pressed={model === item.model}
+              onClick={() => choose(item)}
+              disabled={busy}
+            >
+              {item.reviewed
+                ? "我的校对"
+                : item.model === "draft"
+                  ? "未保存"
+                  : item.model.startsWith("Pix2Text")
+                    ? "公式专用"
+                    : "视觉大模型"}
+            </button>
+          ))}
         </div>
       )}
+      {differencesList.length > 0 && !reviewed && (
+        <p className="formula-difference" role="status">
+          两次识别的{differencesList.join("、")}有差异，请对照原图。
+        </p>
+      )}
+      {html && (
+        <FormulaPreview html={html} model={edited || reviewed ? "" : model} />
+      )}
       <div className="button-row">
-        {!latex && !edited && (
+        {!loaded && <small aria-live="polite">正在读取转写记录…</small>}
+        {loaded && (!latex || compare) && !edited && (
           <button
             className="button primary small"
             disabled={!loaded || busy}
@@ -99,6 +197,8 @@ export function FormulaCard({ formula, locate, notify, review = false }) {
                 <Loader2 size={14} className="spin" />
                 正在识别原图…
               </>
+            ) : latex ? (
+              "补充模型对照"
             ) : (
               "原图转 LaTeX"
             )}
@@ -134,6 +234,8 @@ export function FormulaCard({ formula, locate, notify, review = false }) {
             disabled={busy}
             onChange={(e) => {
               setLatex(e.target.value);
+              setDraft({ latex: e.target.value, model: "draft" });
+              selectModel("draft");
               setReviewed(false);
               edit(true);
             }}

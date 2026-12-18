@@ -31,7 +31,16 @@ if (existsSync(report)) {
     .papers.flatMap((paper) => paper.pages)
     .flatMap((page) => page.formula || [])
     .filter((row) => row.latex);
-  for (const row of cases) assert(typeset(row.latex), row.name);
+  let count = 0;
+  for (const row of cases) {
+    assert(typeset(row.latex), row.name);
+    for (const entry of row.alternatives || []) {
+      assert(typeset(entry.latex), row.name + " " + entry.model);
+      if (entry.sha256) assert.equal(entry.sha256, row.sha256);
+      count++;
+    }
+  }
+  console.log(count, "model outputs from verified input regions.");
   console.log(
     "Previewed",
     cases.length,

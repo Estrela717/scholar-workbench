@@ -432,6 +432,61 @@ const scenarios = {
     await shot("graph-mobile", ".net-node");
   },
 
+  async equationCompare() {
+    await page
+      .getByRole("searchbox", { name: "搜索文献" })
+      .fill("1706.03762v1");
+    await page.locator('.paper-title[title="1706.03762v1.pdf"]').click();
+    await page.locator(".pdf-image").first().waitFor();
+    const field = page.getByLabel("跳转页码");
+    await field.fill("4");
+    await field.press("Enter");
+    await page.getByAltText("PDF 第 4 页").waitFor();
+    await button("图表公式").click();
+    const card = page.locator(".formula-editor").first();
+    const compare = card.getByRole("button", { name: "补充模型对照" });
+    const fresh = card.getByRole("button", { name: "原图转 LaTeX" });
+    const specialist = card.getByRole("button", { name: "公式专用" });
+    await specialist.or(fresh).or(compare).first().waitFor();
+    if (await compare.isVisible()) await compare.click();
+    else if (await fresh.isVisible()) await fresh.click();
+    await specialist.waitFor({ timeout: 120000 });
+    await specialist.click();
+    const status = card.locator(".formula-difference");
+    await status.waitFor();
+    assert.match(await status.innerText(), /等号数量|下标/);
+    const source = card.locator(".formula-source img");
+    await source.evaluate((e) => e.decode());
+    await card.getByRole("button", { name: "定位原始公式" }).click();
+    await page.locator(".area-highlight").first().waitFor();
+    await card.evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await shot("equation-compare", ".formula-render");
+    const display = card.locator(".katex-display");
+    assert(await display.evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
+    const zoom = card.getByRole("button", { name: "原尺寸" });
+    if (await zoom.isVisible()) {
+      await zoom.click();
+      await card.getByRole("button", { name: "适应栏宽" }).click();
+    }
+    await card.getByRole("button", { name: "视觉大模型" }).click();
+    assert.match(
+      await card.locator(".formula-view .formula-heading small").innerText(),
+      /qwen/i,
+    );
+    await shot("equation-vision", ".formula-render");
+    await card.getByRole("button", { name: "查看与校对" }).click();
+    const edit = card.getByLabel("公式 LaTeX");
+    await edit.fill(String.raw`\frac{x}{y}`);
+    await specialist.click();
+    assert.match(await edit.inputValue(), /MultiHead/);
+    await card.getByRole("button", { name: "未保存" }).click();
+    assert.equal(await edit.inputValue(), String.raw`\frac{x}{y}`);
+    await edit.fill("\\input{test}");
+    assert.equal(await card.locator(".formula-render").count(), 0);
+    assert(
+      await card.getByRole("button", { name: "保存校对结果" }).isDisabled(),
+    );
+  },
   async tableProof() {
     await page
       .getByRole("searchbox", { name: "搜索文献" })

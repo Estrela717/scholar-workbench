@@ -37,15 +37,21 @@ def check_formula(client, doc, rows, page, transcribe):
         if transcribe:
             existing = checked(client.get(url))
             result = client.post(url, json={})
-            entry["from_cache"] = bool(existing)
+            entry["from_cache"] = bool(existing and not existing.get("can_compare"))
             if result.is_success:
                 response = checked(result)
                 entry["model"] = response["model"]
                 entry["latex"] = response["latex"]
+                entry["alternatives"] = [
+                    {k: alt.get(k) for k in ("model", "latex", "sha256")} for alt in response["alternatives"]
+                ]
+                for alt in entry["alternatives"]:
+                    if alt["sha256"]:
+                        assert alt["sha256"] == digest
                 if page == 3:
                     entry["attention_features"] = {
                         "softmax": "softmax" in response["latex"].lower(),
-                        "fraction": r"\frac" in response["latex"],
+                        "fraction": bool(re.search(r"\\[cdt]?frac", response["latex"])),
                         "root": r"\sqrt" in response["latex"],
                         "factor_after_root": "V" in response["latex"].split(r"\sqrt")[-1],
                     }

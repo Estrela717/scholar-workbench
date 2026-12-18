@@ -38,3 +38,38 @@ export function typeset(latex) {
     return null;
   }
 }
+
+// Compare only a few checkable features of KaTeX's MathML. Never mark a
+// transcription as verified just because two decoders agree.
+function fingerprint(latex) {
+  const html = typeset(latex);
+  if (!html) return null;
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const root = doc.querySelector("math semantics")?.firstElementChild;
+  if (!root) return null;
+  function sorted(parts) {
+    return parts
+      .map((p) => (p?.textContent || "").replace(/[\s\u2061-\u2064]/g, ""))
+      .sort()
+      .join(" | ");
+  }
+  const sub = [...root.querySelectorAll("msub,msubsup")];
+  const sup = [...root.querySelectorAll("msup,msubsup")];
+  return {
+    等号数量: (root.textContent.match(/=/g) || []).length,
+    下标: sorted(sub.map((p) => p.children[1])),
+    指数或上标: sorted(sup.map((p) => p.lastElementChild)),
+    根号: sorted([...root.querySelectorAll("msqrt,mroot")]),
+    分母: sorted(
+      [...root.querySelectorAll("mfrac")].map((p) => p.lastElementChild),
+    ),
+  };
+}
+
+export function differences(choices) {
+  const candidates = choices.filter((c) => !c.reviewed);
+  if (candidates.length !== 2) return [];
+  const [a, b] = candidates.map((r) => fingerprint(r.latex));
+  if (!a || !b) return ["排版语法"];
+  return Object.keys(a).filter((key) => a[key] !== b[key]);
+}

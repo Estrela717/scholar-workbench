@@ -138,6 +138,12 @@ def init_db():
             chunk_id INTEGER PRIMARY KEY REFERENCES chunks(id) ON DELETE CASCADE,
             latex TEXT NOT NULL, model TEXT NOT NULL, reviewed INTEGER DEFAULT 0, updated_at TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS formula_readings (
+            chunk_id INTEGER NOT NULL REFERENCES chunks(id) ON DELETE CASCADE,
+            model TEXT NOT NULL, crop TEXT NOT NULL, sha256 TEXT NOT NULL,
+            latex TEXT NOT NULL, updated_at TEXT NOT NULL,
+            PRIMARY KEY(chunk_id,model)
+        );
         CREATE TABLE IF NOT EXISTS activity (
             id INTEGER PRIMARY KEY, kind TEXT NOT NULL, message TEXT NOT NULL, created_at TEXT NOT NULL
         );

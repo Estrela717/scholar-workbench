@@ -873,3 +873,59 @@
 .formula-status {
   margin: 10px 0 0;
 }
+
+.formula-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.formula-choices button {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #cad9d4;
+  color: #365a55;
+}
+.formula-choices button[aria-pressed="true"] {
+  border-color: #197463;
+  background: #e6f4ee;
+  color: #10594d;
+}
+.formula-choices button:hover {
+  border-color: #197463;
+}
+.formula-difference {
+  color: #85480f;
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 10px 0;
+  padding: 8px 12px;
+  background: #fff5e0;
+  border-left: 3px solid #d98e1f;
+  border-radius: 4px;
+}
+.formula-render .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 4px;
+}
+
+.formula-view .formula-heading .text-button {
+  padding: 1px;
+  font-size: 12px;
+}
+.formula-view:not([data-zoom="yes"]) .formula-heading .text-button,
+.formula-view:not([data-scroll="yes"]) .formula-pan {
+  display: none;
+}
+.formula-view .formula-pan {
+  display: block;
+  padding: 0 0 6px;
+}
+.formula-render .katex-html {
+  display: inline-block;
+  width: max-content;
+}

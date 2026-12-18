@@ -580,9 +580,10 @@ def edit_formula(chunk_id: int, request: FormulaEdit):
 
 @app.get("/api/formulas/{chunk_id}")
 def get_formula(chunk_id: int):
-    with connect() as db:
-        row = db.execute("SELECT * FROM formulas WHERE chunk_id=?", (chunk_id,)).fetchone()
-    return dict(row) if row else None
+    try:
+        return formulas.current(chunk_id)
+    except ValueError as error:
+        raise HTTPException(404, str(error)) from error
 
 
 if (ROOT / "dist").is_dir():
