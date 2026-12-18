@@ -75,25 +75,40 @@ export async function streamAnswer(
     );
   }
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-  let pending = "";
+  let pending = "",
+    terminal = null,
+    complete = false;
   try {
     while (true) {
       const { done, value } = await reader.read();
-      if (done) break;
+      if (done) {
+        complete = true;
+        break;
+      }
       pending += value;
       let cut;
       while ((cut = pending.indexOf("\n")) >= 0) {
         const line = pending.slice(0, cut);
         pending = pending.slice(cut + 1);
         if (!line.trim()) continue;
+        if (terminal)
+          throw new Error("响应末尾出现额外记录，请重新核对本次生成。");
         const event = JSON.parse(line);
-        if (event.type === "error") throw new Error(event.message);
-        if (event.type === "result") return event.result;
+        if (event.type === "error" || event.type === "result") {
+          // Read through the normal end of the NDJSON response. Cancelling
+          // on the final line makes Edge report successful streams as aborted.
+          terminal = event;
+          continue;
+        }
         if (event.type !== "ping") onEvent(event);
       }
     }
+    if (terminal?.type === "error") throw new Error(terminal.message);
+    if (!pending.trim() && terminal && terminal.result != null)
+      return terminal.result;
     throw new Error("连接已中断，未将未完成的内容写入结论。");
   } finally {
-    await reader.cancel().catch(() => {});
+    if (!complete) await reader.cancel().catch(() => {});
+    reader.releaseLock();
   }
 }
