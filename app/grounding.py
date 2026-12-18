@@ -98,11 +98,11 @@ def coalesce(claims):
     seen=set()
     for c in claims:
         text=normalize(CITE.sub("",c["claim"]))
-        key=re.sub(r"\W+","",text)
+        key=(c.get("doc_id"),re.sub(r"\W+","",text))
         if key in seen:
             continue
         seen.add(key)
-        if c["status"]=="abstain" and any(r["status"]=="abstain" for r in kept):
+        if c["status"]=="abstain" and any(r["status"]=="abstain" and c.get("doc_id")==r.get("doc_id") for r in kept):
             continue
         kept.append(c)
     return kept

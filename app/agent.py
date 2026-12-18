@@ -10,7 +10,7 @@ from collections import defaultdict
 
 import httpx
 
-from . import grounding, llm, streaming, focus
+from . import grounding, llm, streaming, focus, frontmatter
 from .db import connect, now
 from .retrieval import FIELDS, retrieve, source, diversify
 
@@ -181,6 +181,11 @@ def evidence_text(query,scope,agent,allow_external,send,trace,history=""):
     if direct:
         send("bibliography","按参考文献编号找到了原始条目")
         return direct,"bibliography",extras
+    authors=frontmatter.authors_answer(query,scope)
+    if authors:
+        rows,claims=authors
+        send("byline",f"从首页 {len(rows)} 个署名区块提取作者，按标注与版面核对机构")
+        return rows,"byline",{**extras,"header_claims":claims}
     if history:
         requests.append((history+" "+query)[:800])
         send("memory","沿用本次研究的文献范围与前一个问题，结论重新检索")
@@ -270,7 +275,8 @@ def run(query, doc_ids=None, agent=True, *, emit=None, allow_external=False, own
         push({"type":"step","step":entry})
     sources,mode,extras=evidence_text(query,scope,agent,allow_external,send,trace,history)
     context,n=context_for(sources)
-    sources=sources[:n]
+    if mode!="byline":
+        sources=sources[:n]
     instructions = STRUCTURED if agent else PROMPT
     audit={"version":VERSION,"system_sha256":hashlib.sha256(instructions.encode()).hexdigest(),
            "context_sha256":hashlib.sha256(context.encode()).hexdigest(),"passes":0,"model":llm.MODEL}
@@ -285,6 +291,10 @@ def run(query, doc_ids=None, agent=True, *, emit=None, allow_external=False, own
     if not sources:
         return finish("没有检索到足以回答这个问题的原文。请检查文献范围、建立语义索引或换用原文术语。","no_evidence")
     push({"type":"sources","sources":sources})
+    if mode=="byline":
+        result["claims"]=result.pop("header_claims")
+        result["coverage"]=grounding.coverage(result["claims"],sources,scope)
+        return finish("\n".join(c["claim"] for c in result["claims"]),"byline",True)
     if mode=="bibliography":
         text=sources[0]["text"]
         return finish(re.sub(r"^\[(\d+)\]",r"原文条目 \1 ·",text)+" [1]","bibliography",True)

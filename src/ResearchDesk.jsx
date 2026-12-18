@@ -6,13 +6,14 @@ import { PaperPicker } from "./PaperPicker";
 const states={
   hybrid:"混合检索",keyword:"关键词检索",keyword_fallback:"关键词回退",representative:"摘要选段",
   extractive:"仅有原文",citation_rejected:"结论已撤回",no_evidence:"未命中",insufficient:"证据不足",
-  partial:"部分通过",bibliography:"原始书目",
+  partial:"部分通过",bibliography:"原始书目",byline:"首页署名",
 };
 const verdicts={
   wrong_paper:"引用错配",overclaim:"表述过强",anchored:"编号与数值已核对",supported:"原句匹配 · 模型支持",contradicted:"复核矛盾",invalid:"编号无效",mismatch:"数值不符",abstain:"保留意见",uncited:"未引用",uncertain:"证据不充分",
 };
 const actions={extract:"单篇核对",decompose:"问题拆分",compare:"逐篇对照",plan:"任务规划",guard:"结果校验",memory:"追问",search:"检索",repair:"补查",graph:"图谱",arxiv:"外部检索",coverage:"覆盖检查",synthesize:"综合",review:"语义复核",verify:"逐句核查",bibliography:"参考书目",model:"模型服务"};
 const examples=[
+ ["作者机构","列出本文所有作者及机构，不能确定的单位请明确标出。",["1706.03762v1"]],
  ["实验条件","Transformer 的 base 和 big 模型各用多少块 GPU、什么型号，分别训练了多久？",["1706.03762v1"]],
  ["跨文比较","对照这两篇论文，BERT 继承了 Transformer 的什么编码器结构？它如何学习双向上下文？",["1706.03762v1","1810.04805"]],
  ["模型演进","分别查找 GPT-1、GPT-2、GPT-3 报告的 context window 上下文长度和最大模型参数量，缺少的数字请标明。",["gpt-1","gpt-2","2005.14165"]],

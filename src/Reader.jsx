@@ -128,13 +128,18 @@ function PageStructures({docId,page,notify,locate,review}){
  </div>
 }
 
-function PaperInfo({detail,compare,onAsk,onDiscover}){
+function PaperInfo({detail,compare,onAsk,onDiscover,locate}){
  const m=detail.metadata||{};
  return <div className="paper-details">
    <h3>{label(detail)}</h3><p>{detail.authors||"没有识别到作者"}</p>
    <small>{detail.year}　{detail.arxiv_id||detail.doi||detail.filename}</small>
    <h4>机构及署名线索</h4>
-   {(m.affiliations||[]).length?m.affiliations.map((s,i)=><p key={i}>{s}</p>):<p>请核对原文首页。</p>}
+   {!!m.byline?.length&&<div className="byline-table">{m.byline.map(person=><div key={person.name}>
+     <button title="定位原文署名" onClick={()=>locate(person.anchors?.[0])}>{person.name}</button>
+     <button title="定位署名或机构" onClick={()=>locate(person.anchors?.at(-1))}>{person.affiliations.join(" / ")||"待核对"}</button>
+   </div>)}</div>}
+   {!!m.byline?.length&&<small>按明示的脚注符号、文本块或相邻栏位匹配。点击姓名或机构可核对首页。</small>}
+   {(m.affiliations||[]).length?<details><summary>首页机构原文</summary>{m.affiliations.map((s,i)=><p key={i}>{s}</p>)}</details>:<p>请核对原文首页。</p>}
    <h4>摘要</h4><p>{detail.abstract||"未单独识别出摘要。请在原文中核实。"}</p>
    <div className="detail-actions">
      <button className="button secondary small" onClick={()=>onAsk([detail.id])}><MessagesSquare size={14}/>针对本文提问</button>
@@ -458,7 +463,7 @@ export function Reader({ready,active,setActive,page,setPage,highlight,setHighlig
            {view==="parts"&&<PageStructures docId={active} page={page} notify={notify} review={review} locate={box=>{draw(box);focusSection("original");requestAnimationFrame(()=>locate(box))}}/>}
            {view==="refs"&&<References detail={detail} selected={focusRef} onRef={openRef} onJump={(p,id)=>jump(p,id)}
               onFollow={id=>{keepSpot();setActive(id);setPage(1);setHighlight(null);select(null);mode("text")}} onDiscover={onDiscover}/>}
-           {view==="meta"&&<PaperInfo detail={detail} compare={compare} onAsk={onAsk} onDiscover={onDiscover}/>}
+           {view==="meta"&&<PaperInfo detail={detail} compare={compare} onAsk={onAsk} onDiscover={onDiscover} locate={id=>{keepSpot();jump(1,id)}}/>}
          </div>
        </section>
      </div>

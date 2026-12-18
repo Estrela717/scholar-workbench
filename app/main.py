@@ -150,9 +150,11 @@ def detail(doc_id:str):
     with connect() as db:
         refs=[dict(r) for r in db.execute('SELECT * FROM paper_references WHERE doc_id=? ORDER BY id',(doc_id,))]
         indexed=db.execute('SELECT COUNT(*) FROM chunks WHERE doc_id=? AND embedding IS NOT NULL',(doc_id,)).fetchone()[0]
-        anchors={r['ordinal']:r['id'] for r in db.execute("SELECT ordinal,id FROM chunks WHERE doc_id=? AND kind='heading'",(doc_id,))}
+        anchors={r['ordinal']:r['id'] for r in db.execute("SELECT ordinal,id FROM chunks WHERE doc_id=? AND (kind='heading' OR page=1)",(doc_id,))}
     for h in item['metadata'].get('headings',[]):
         h['id']=anchors.get(h.get('ordinal'))
+    for a in item['metadata'].get('byline',[]):
+        a['anchors']=[anchors[x] for x in a.get('anchor_ordinals',[]) if x in anchors]
     return {**item,'references':refs,'duplicates':duplicates(doc_id),'indexed_chunks':indexed}
 
 

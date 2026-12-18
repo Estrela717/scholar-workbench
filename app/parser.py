@@ -199,35 +199,23 @@ def _parse_document(doc_id):
     title = metadata.get('title','').strip()
     if len(title)<10 or title.lower().endswith('.pdf'):
         title=' '.join(inferred_title.split())[:300]
-    authors=metadata.get('author','')[:500]
-    if not authors and title_parts:
-        title_bottom=max(b['bbox'][3] for b in title_parts)
-        abstract_y=min((b['bbox'][1] for b in first_blocks if b['text'].strip().lower()=='abstract'),default=350)
-        names=[]
-        for block in sorted(first_blocks,key=lambda b:(b['bbox'][1],b['bbox'][0])):
-            if block['bbox'][1]<title_bottom or block['bbox'][1]>=abstract_y:
-                continue
-            for line in block['text'].splitlines():
-                if re.search(r'@|arxiv|google|university|research|institute|laboratory|facebook|^\{|^\d',line,re.I):
-                    continue
-                clean=re.sub(r'[†‡∗⋆*0-9]+','',line).strip(' ,; ')
-                if 5<len(clean)<200 and len(clean.split())>=2:
-                    names.append(clean)
-        authors=', '.join(names)[:500]
+    from .frontmatter import header
+    info=header(doc_id,title,metadata.get("author") or "")
+    byline=info["byline"]
+    authors=", ".join(a["name"] for a in byline) or (metadata.get("author") or "")[:3000]
     arxiv_match=re.search(r'arXiv\s*[:\s]\s*(\d{4}\.\d{4,5})(v\d+)?',first_text,re.I)
     if not arxiv_match:
         arxiv_match=re.fullmatch(r'(\d{4}\.\d{4,5})(v\d+)?\.pdf',item['filename'],re.I)
     arxiv_id=''.join(x or '' for x in arxiv_match.groups()) if arxiv_match else ''
     doi_match=re.search(r'10\.\d{4,9}/[^\s<>]+',first_text)
-    abstract_match=re.search(r'\bAbstract\b\s*[:—-]?\s*(.{60,3000}?)(?:\n\s*1\s|\nIntroduction|\nKeywords|$)',first_text,re.S|re.I)
-    abstract=' '.join(abstract_match.group(1).split())[:2000] if abstract_match else ''
+    abstract=info["abstract"]
     year_match=re.search(r'\b(20[0-2]\d|19\d{2})\b(?!\.\d)',first_text)
     year=('20'+arxiv_id[:2]) if arxiv_id else (year_match.group(0) if year_match else '')
     update_document(doc_id,title=title,authors=authors,abstract=abstract,arxiv_id=arxiv_id,
                     doi=doi_match.group(0) if doi_match else '',year=year,
                     warnings=json.dumps(warnings,ensure_ascii=False),
                     metadata=json.dumps({'headings':headings,'page_sizes':page_sizes,'figures':figures,
-                        'affiliations':list(dict.fromkeys(line.strip() for line in first_text.splitlines() if re.search(r'University|Institute|Google|Research|Facebook|大学|研究院|学院',line,re.I) and len(line)<160))[:20]},ensure_ascii=False),
+                        'affiliations':info["affiliations"],'byline':byline},ensure_ascii=False),
                     progress=96)
     extract_references(doc_id)
     update_document(doc_id,status='ready',progress=100)
