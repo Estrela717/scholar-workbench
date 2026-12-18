@@ -12,7 +12,8 @@ GROUP = re.compile(r"\[(\d+(?:[,，、\s]+\d+)+)\]")
 UNKNOWN = re.compile(
     r"证据不足|没有足够|未能确认|无法确认|未找到|不足以|无法确定|"
     r"(?:未|没有)(?:在.{0,12}中)?(?:被|明确|具体|直接|清楚|详细){0,3}"
-    r"(?:报告|给出|提供|说明|提及|指出|涉及|限定|描述|量化|指定|列出|披露|阐明|标明)|"
+    r"(?:报告|给出|提供|说明|提及|指出|涉及|限定|描述|量化|指定|列出|披露|阐明|标明|讨论|阐述|详述)|"
+    r"(?:未|没有)(?:被)?(?:直接|明确)?(?:与.{1,20}对比|进行.{1,14}比较)|"
     r"not (?:explicitly |directly |clearly )?(?:found|reported|provided|stated|mentioned|specified)|insufficient",
     re.I,
 )
@@ -218,12 +219,14 @@ VERIFIER = (
 
 
 SCOPE_CHECK = (
-    " For a question, also check that the claim directly answers at least one requested part "
-    "for the right entity, attribute, population, split and experiment. "
-    "Use uncertain for merely related background, the wrong counted object, or a comparison without "
-    "the requested comparator. An omitted fact does not prove a negative or exclusivity. "
-    "Reject claims about what the whole paper omits based only on a passage. "
-    "Accept a relevant partial answer if this claim is directly supported."
+    " Required extra field 'relation' for each item. First classify the relation to the actual question "
+    "independently of whether the claim is true. Choose 'answer' only if the evidence directly supplies "
+    "a requested fact with the right subject, attribute, population, split and condition. "
+    "Choose 'background' for a definition instead of a type, a description instead of a number, "
+    "or general context. Choose 'missing' if the requested fact, comparator or condition is absent. "
+    "Do not infer exclusivity, language, a negative or a superlative from silence. "
+    "A valid answer to one part of a multi-part question or one side of a multi-paper comparison is sufficient. "
+    "For background or missing use uncertain and an empty quote."
 )
 
 
@@ -265,6 +268,14 @@ def review(claims, sources, question=""):
         },
         "required": ["items"],
     }
+    if question:
+        item = schema["properties"]["items"]["items"]
+        item["properties"] = {
+            "id": item["properties"]["id"],
+            "relation": {"enum": ["answer", "background", "missing"]},
+            **item["properties"],
+        }
+        item["required"].insert(1, "relation")
     answer = llm.json_object(
         llm.generate(
             VERIFIER + (SCOPE_CHECK if question else ""),
@@ -284,6 +295,10 @@ def review(claims, sources, question=""):
         ref = row.get("ref")
         quote = row.get("quote")
         verdict = row.get("verdict")
+        if question and row.get("relation") in ("background", "missing"):
+            c.update(status="uncertain", reason="原文仅提供相关背景，未直接回答所问的对象或条件")
+            checked += 1
+            continue
         if verdict == "uncertain":
             c.update(status="uncertain", reason="模型复核认为证据仍不充分")
             checked += 1
@@ -314,6 +329,15 @@ def review(claims, sources, question=""):
         )
         checked += 1
     return checked
+
+
+def guard_partial(claims):
+    """A self-reported gap cannot be filled by a merely locatable passage."""
+    if not any(c["status"] == "abstain" for c in claims):
+        return
+    for c in claims:
+        if c["status"] == "anchored" and not c.get("extraction"):
+            c.update(status="uncertain", reason="同一回答中存在证据缺口，本句也未能匹配直接引文")
 
 
 def public_claims(claims):

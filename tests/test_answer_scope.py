@@ -65,10 +65,47 @@ def test_scope_checked_in_second_pass(monkeypatch):
     claims = grounding.inspect_claims("作者训练了一个基线模型 [1]。", src)
 
     def review(prompt, text, *args, **kwargs):
-        assert "directly answers" in prompt
+        assert "relation" in kwargs["json_mode"]["properties"]["items"]["items"]["required"]
         assert json.loads(text)["question"] == question
         return '{"items":[{"id":1,"verdict":"uncertain","ref":1,"quote":""}]}'
 
     monkeypatch.setattr(llm, "generate", review)
     assert grounding.review(claims, src, question) == 1
     assert claims[0]["status"] == "uncertain"
+
+
+def test_topical_fact_fails_even_when_quote_matches(monkeypatch):
+    question = "How many test examples?"
+    src = [{"text": "Our baseline uses logistic regression."}]
+    claims = grounding.inspect_claims("基线使用逻辑回归 [1]。", src)
+
+    def reply(prompt, text, *a, json_mode):
+        props = json_mode["properties"]["items"]["items"]
+        assert "relation" in props["required"]
+        return json.dumps(
+            {
+                "items": [
+                    {
+                        "id": 1,
+                        "relation": "background",
+                        "ref": 1,
+                        "verdict": "supported",
+                        "quote": src[0]["text"],
+                    }
+                ]
+            }
+        )
+
+    monkeypatch.setattr(llm, "generate", reply)
+    assert grounding.review(claims, src, question) == 1
+    assert "claim" not in grounding.public_claims(claims)[0]
+    assert claims[0]["status"] == "uncertain"
+
+
+def test_mixed_answer_retains_only_proven_facts():
+    claims = [{"status": state} for state in ["supported", "anchored", "abstain"]]
+    grounding.guard_partial(claims)
+    assert [c["status"] for c in claims] == ["supported", "uncertain", "abstain"]
+    single = [{"status": "anchored"}]
+    grounding.guard_partial(single)
+    assert single[0]["status"] == "anchored"

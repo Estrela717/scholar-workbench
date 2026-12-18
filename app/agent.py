@@ -42,6 +42,7 @@ STRUCTURED = (
     PROMPT
     + """
 严格保留原文的限定词（例如 almost 译为几乎）。返回 JSON 对象 {"lines":["一句话 [1]。","另一句 [2]。"]}。
+若只找到背景资料，或摘录没有直接回答问题，返回 {"lines":["证据不足。"]}。不要在拒答前后罗列相关事实。
 每个元素只写一个不同的要点。引用放在句末。只需一条就写一条，同一条件不要重复。"""
 )
 
@@ -400,6 +401,9 @@ def run(
     audit = {
         "version": VERSION,
         "system_sha256": hashlib.sha256(instructions.encode()).hexdigest(),
+        "review_sha256": hashlib.sha256((grounding.VERIFIER + grounding.SCOPE_CHECK).encode()).hexdigest()
+        if agent
+        else None,
         "context_sha256": hashlib.sha256(context.encode()).hexdigest(),
         "passes": 0,
         "model": llm.MODEL,
@@ -500,6 +504,8 @@ def run(
                 send("review", f"完成 {count} 条语义判定，保留可定位的直接引文")
             except (llm.ModelUnavailable, ValueError, TypeError, KeyError):
                 send("review", "本轮语义复核未完成，保留引用和数值核对结果", "warning")
+        if agent and not compare:
+            grounding.guard_partial(claims)
 
         for c in claims:
             if c["status"] == "anchored":
@@ -519,6 +525,7 @@ def run(
             )
             send("coverage", f"仍有 {len(absent)} 篇没有被通过校验的结论引用", "warning")
         audit.setdefault("checks", []).append([c["status"] for c in claims])
+        audit["withheld_parts"] = sum(c["status"] == "abstain" for c in claims)
         if claims and all(c["status"] == "abstain" for c in claims):
             send("guard", "证据不足，停止生成肯定结论", "warning")
             return finish("现有证据不足以确定答案。请查看原文摘录，或扩大检索范围。", "insufficient")
@@ -552,6 +559,8 @@ def run(
         f"保留 {len(accepted)} 条有出处的论断，撤回 {len(rejected)} 条待核对内容",
         "warning" if rejected else "done",
     )
+    # "validated" describes the displayed assertions. A safely withheld field
+    # (e.g. a paper never reporting model size) is recorded separately.
     partial = bool(rejected or absent)
     if absent:
         kept.append(f"本次对照不完整，仍有 {len(absent)} 篇未获得可引用的结论。")
