@@ -97,6 +97,28 @@ def init_db():
             sources TEXT DEFAULT '[]', created_at TEXT NOT NULL
         );
         CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS catalog_papers (
+            id TEXT PRIMARY KEY, payload TEXT NOT NULL, retrieved_at TEXT NOT NULL, sample INTEGER NOT NULL DEFAULT 0
+        );
+        CREATE TABLE IF NOT EXISTS catalog_queries (
+            key TEXT PRIMARY KEY, results TEXT NOT NULL, fetched REAL NOT NULL, retrieved_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS repo_checks (
+            repo TEXT PRIMARY KEY, result TEXT NOT NULL, fetched REAL NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS preferences (
+            owner TEXT NOT NULL, arxiv_id TEXT NOT NULL, vote INTEGER NOT NULL CHECK(vote IN (-1,1)),
+            updated_at TEXT NOT NULL, PRIMARY KEY(owner,arxiv_id)
+        );
+        CREATE TABLE IF NOT EXISTS subscriptions (
+            owner TEXT NOT NULL, topic TEXT NOT NULL, enabled INTEGER DEFAULT 1, interval_hours INTEGER DEFAULT 24,
+            next_run REAL DEFAULT 0, last_run TEXT DEFAULT '', error TEXT DEFAULT '', PRIMARY KEY(owner,topic)
+        );
+        CREATE TABLE IF NOT EXISTS topic_papers (
+            owner TEXT NOT NULL, topic TEXT NOT NULL, arxiv_id TEXT NOT NULL, payload TEXT NOT NULL,
+            found_at TEXT NOT NULL, is_new INTEGER DEFAULT 1, PRIMARY KEY(owner,topic,arxiv_id),
+            FOREIGN KEY(owner,topic) REFERENCES subscriptions(owner,topic) ON DELETE CASCADE
+        );
         CREATE TABLE IF NOT EXISTS tracking_topics (
             topic TEXT PRIMARY KEY, enabled INTEGER DEFAULT 1, interval_hours INTEGER DEFAULT 24,
             next_run REAL DEFAULT 0, last_run TEXT DEFAULT '', error TEXT DEFAULT ''
@@ -121,6 +143,10 @@ def init_db():
         if not db.execute("SELECT 1 FROM schema_revisions WHERE revision='fts-v1'").fetchone():
             db.execute('INSERT OR REPLACE INTO passage_index(rowid,terms) SELECT id,fts_text(text) FROM chunks')
             db.execute("INSERT INTO schema_revisions VALUES('fts-v1')")
+        if not db.execute("SELECT 1 FROM schema_revisions WHERE revision='subscriptions-v2'").fetchone():
+            db.execute("INSERT OR IGNORE INTO subscriptions SELECT 'local',* FROM tracking_topics")
+            db.execute("INSERT OR IGNORE INTO topic_papers SELECT 'local',* FROM discoveries WHERE topic IN (SELECT topic FROM tracking_topics)")
+            db.execute("INSERT INTO schema_revisions VALUES('subscriptions-v2')")
 
 
 def recover_interrupted():

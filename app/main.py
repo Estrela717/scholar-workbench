@@ -19,7 +19,8 @@ from .db import connect,init_db,document,decode_document,now,record
 from .parser import parse_document,index_document,duplicates,link_references
 from . import llm,research,language
 from .jobs import translate_document
-from . import tracking,formulas
+from . import tracking,formulas,catalog
+from .discovery import router as discovery_router
 from .review_access import protect
 from .run_api import Question, router as run_router
 from .reading import router as reading_router
@@ -47,6 +48,7 @@ app.middleware('http')(protect)
 app.include_router(run_router)
 app.include_router(reading_router)
 app.include_router(frontier_router)
+app.include_router(discovery_router)
 
 
 @app.middleware('http')
@@ -422,56 +424,20 @@ def graph():
     return research.graph()
 
 
-@app.get('/api/discover')
-def discover(q:str,newest:bool=False):
-    try:
-        results=research.arxiv_search(q,newest=newest)
-        with connect() as db:
-            abstracts=' '.join(r['abstract']+' '+r['title'] for r in db.execute('SELECT abstract,title FROM documents'))
-        terms=set(research.tokens(abstracts))
-        for result in results:
-            other=set(research.tokens(result['title']+' '+result['abstract']))
-            result['relevance']=round(len(terms&other)/max(len(other),1),3)
-            result['code_mentioned']=bool(re.search(r'github.com|code (?:is|will be)|source code',result['abstract'],re.I))
-            result['code_urls']=re.findall(r'https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+',result['abstract'])
-            with connect() as db:
-                vote=db.execute('SELECT value FROM settings WHERE key=?',('feedback:'+result['id'],)).fetchone()
-            result['feedback']=json.loads(vote['value']) if vote else 0
-            result['recommendation_reason']=f"与本地库关键词重合 {result['relevance']:.1%}"+('；摘要包含代码线索，仓库可复现性仍需核查' if result['code_mentioned'] else '；摘要未发现代码线索')
-        results.sort(key=lambda r:(r['feedback'],r['relevance']+.08*int(r['code_mentioned'])),reverse=True)
-        return {'results':results,'source':'arXiv','recommendation':'与本地文献的关键词重合度，仅作辅助排序'}
-    except (httpx.HTTPError,ValueError) as error:
-        raise HTTPException(502,f'arXiv 暂时无法访问：{type(error).__name__}。请稍后重试。') from error
-
-
 class ImportRequest(BaseModel):
     arxiv_id:str=Field(max_length=80)
-
-class Feedback(BaseModel):
-    arxiv_id:str=Field(min_length=1,max_length=80)
-    vote:int=Field(ge=-1,le=1)
-
-@app.put('/api/discover/feedback')
-def save_feedback(request:Feedback):
-    with connect() as db:db.execute('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)',('feedback:'+request.arxiv_id,json.dumps(request.vote)))
-    return {'ok':True}
 
 
 @app.post('/api/discover/import')
 def import_arxiv(request:ImportRequest,background_tasks:BackgroundTasks):
-    identifier=request.arxiv_id
-    if not re.fullmatch(r'(?:\d{4}\.\d{4,5}|[a-z-]+/\d{7})(?:v\d+)?',identifier):
+    identifier=catalog.identifier(request.arxiv_id)
+    if not identifier:
         raise HTTPException(400,'不支持的 arXiv 编号')
-    url=f'https://arxiv.org/pdf/{identifier}'
     try:
-        content=bytearray()
-        with httpx.stream('GET',url,follow_redirects=True,timeout=90) as response:
-            response.raise_for_status()
-            for block in response.iter_bytes(65536):
-                content.extend(block)
-                if len(content)>60*1024*1024:
-                    raise HTTPException(413,'远程 PDF 超过 60MB')
-        return save_pdf(bytes(content),identifier.replace('/','_')+'.pdf',background_tasks,url)
+        content=catalog.fetch_pdf(identifier)
+        return save_pdf(content,identifier.replace('/','_')+'.pdf',background_tasks,"https://arxiv.org/pdf/"+identifier)
+    except ValueError as error:
+        raise HTTPException(400,str(error)) from error
     except httpx.HTTPError as error:
         raise HTTPException(502,'论文下载失败，请稍后重试或手动上传 PDF') from error
 
@@ -508,50 +474,6 @@ async def csv_upload(file:UploadFile=File(...)):
     except (ValueError,UnicodeDecodeError) as error:
         raise HTTPException(400,str(error)) from error
 
-
-@app.get('/api/settings')
-def settings():
-    with connect() as db:
-        return {r['key']:json.loads(r['value']) for r in db.execute('SELECT key,value FROM settings')}
-
-
-class InterestSettings(BaseModel):
-    interests:list[str]=Field(default_factory=list,max_length=12)
-
-
-@app.put('/api/settings/interests')
-def interests(request:InterestSettings):
-    if any(len(x)>150 for x in request.interests):
-        raise HTTPException(400,'研究兴趣名称过长')
-    with connect() as db:
-        db.execute('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)',('interests',json.dumps(request.interests)))
-    return {'ok':True}
-
-
-@app.get('/api/tracking')
-def tracked():return tracking.snapshot()
-
-class TrackRequest(BaseModel):
-    topic:str=Field(min_length=2,max_length=150)
-    enabled:bool=True
-    interval_hours:int=Field(default=24,ge=1,le=168)
-
-@app.put('/api/tracking')
-def set_tracking(request:TrackRequest):
-    with connect() as db:
-        db.execute('INSERT INTO tracking_topics(topic,enabled,interval_hours) VALUES(?,?,?) ON CONFLICT(topic) DO UPDATE SET enabled=excluded.enabled,interval_hours=excluded.interval_hours',
-            (request.topic.strip(),int(request.enabled),request.interval_hours))
-    return {'ok':True}
-
-@app.post('/api/tracking/refresh')
-def refresh_tracking(background_tasks:BackgroundTasks):
-    background_tasks.add_task(tracking.refresh_due,True)
-    return {'queued':True}
-
-@app.post('/api/tracking/read')
-def read_tracking():
-    with connect() as db:db.execute('UPDATE discoveries SET is_new=0')
-    return {'ok':True}
 
 @app.post('/api/formulas/{chunk_id}')
 def transcribe_formula(chunk_id:int):

@@ -30,6 +30,36 @@ async function shot(name,selector=""){
   console.log("View",name,width.join("/"));
 }
 const scenarios={
+ async discover(){
+   await nav("发现论文");
+   await shot("discover",".paper-options>button");
+   await button("有代码线索").click();
+   const card=page.locator(".paper-options>button",{hasText:"LoRA:"}).first();
+   await card.click();
+   await page.locator(".repo-grid").waitFor();
+   await shot("discover-source");
+   const positive=page.getByRole("button",{name:"感兴趣",exact:true}).last();
+   await positive.click();await page.locator(".preference-pair [aria-pressed=true]").waitFor();
+   await positive.click();
+   await page.locator(".preference-pair [aria-pressed=true]").waitFor({state:"detached"});
+   await button("沿引文查找").click();
+   const docs=await page.request.get(root+"/api/documents?compact=true").then(r=>r.json());
+   await page.getByLabel("当前文献").selectOption(docs.find(d=>d.arxiv_id==="1706.03762v1").id);
+   await page.locator(".hunt-refs article").first().waitFor();
+   await button("选择当前前五条可查书目").click();
+   assert.equal(await page.locator(".hunt-selected").count(),5);
+   await page.locator(".hunt-paper summary").first().click();
+   await shot("discovery-refs",".cite-context");
+   await page.locator(".hunt-grid .discovery-filter button").last().click();
+   await page.getByLabel("筛选参考文献").fill("[11]");
+   await page.locator(".ref-raw",{hasText:"Gradient flow"}).waitFor();
+   await page.setViewportSize({width:390,height:844});
+   await shot("discover-refs-mobile");
+   await button("检索与推荐").click();
+   await shot("discover-mobile",".paper-options");
+   await button("主题追踪").click();await shot("tracking-mobile");
+   await page.setViewportSize({width:1536,height:960});
+ },
  async graph(){
    await nav("引用图谱");
    await shot("network",".net-node");

@@ -52,30 +52,7 @@ def graph(doc_ids=None):
     return build(doc_ids)
 
 
-def arxiv_search(query, limit=8, newest=False):
-    if len(query)>300:
-        raise ValueError('检索词过长')
-    # Quote user terms rather than interpreting arbitrary arXiv search syntax.
-    cleaned=re.sub(r'["\\\x00-\x1f]',' ',query).strip()
-    response=httpx.get('https://export.arxiv.org/api/query',params={
-        'search_query':f'all:"{cleaned}"','start':0,'max_results':min(limit,20),
-        'sortBy':'submittedDate' if newest else 'relevance','sortOrder':'descending'},
-        headers={'User-Agent':'ScholarWorkbench/0.1 (local research tool)'},timeout=40,follow_redirects=True)
-    response.raise_for_status()
-    root=ET.fromstring(response.text)
-    ns={'a':'http://www.w3.org/2005/Atom'}
-    results=[]
-    for entry in root.findall('a:entry',ns):
-        url=entry.findtext('a:id','',ns)
-        identifier=url.rsplit('/abs/',1)[-1]
-        if not re.fullmatch(r'(?:\d{4}\.\d{4,5}|[a-z-]+/\d{7})(?:v\d+)?',identifier):
-            continue
-        results.append({'id':identifier,'title':' '.join(entry.findtext('a:title','',ns).split()),
-                        'abstract':' '.join(entry.findtext('a:summary','',ns).split()),
-                        'authors':', '.join(a.findtext('a:name','',ns) for a in entry.findall('a:author',ns)),
-                        'published':entry.findtext('a:published','',ns)[:10],
-                        'url':f'https://arxiv.org/abs/{identifier}','pdf_url':f'https://arxiv.org/pdf/{identifier}'})
-    return results
+from .catalog import arxiv_search
 
 
 def compose(kind,topic,doc_ids):
