@@ -25,6 +25,7 @@ artifacts/voice-natural/
 artifacts/national/
 output/
 data-national/
+data-evaluation/
 data-review/
 tmp/
 pdf/

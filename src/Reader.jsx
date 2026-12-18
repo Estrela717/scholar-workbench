@@ -30,14 +30,34 @@ function LinkedText({text,byLabel,open,active=true}){
   })
 }
 
+function CitedPassage({chunk,byLabel,allEntries,open}){
+  const base=chunk.text;
+  if(!chunk.citations?.length)return <LinkedText text={base} byLabel={byLabel} open={open} active={chunk.kind!=="reference"}/>;
+  const chars=Array.from(base);
+  let offset=0;
+  const parts=[];
+  for(const item of chunk.citations){
+    const ref=allEntries.get(item.label);
+    if(!ref||item.start<offset||chars.slice(item.start,item.end).join("")!==item.text)continue;
+    parts.push(chars.slice(offset,item.start).join(""));
+    parts.push(<button key={item.start} className="author-citation" title={brief(ref.text,160)}
+      aria-label={"查看引文 "+item.text.replace(/\s+/g," ")} onClick={e=>{e.stopPropagation();open(ref)}}>
+      {item.text.replace(/\s+/g," ")}
+    </button>);
+    offset=item.end;
+  }
+  parts.push(chars.slice(offset).join(""));
+  return parts;
+}
+
 const WordLayer=memo(function WordLayer({words,size}){
   const entries=useMemo(()=>{
     const ctx=document.createElement("canvas").getContext("2d");
     ctx.font="100px Georgia";
-    return words.map(([x,y,x1,y1,value],i)=>{
+    return words.map(([x,y,x1,y1,value,ref],i)=>{
       const h=Math.max(.1,y1-y),w=Math.max(.1,x1-x);
       const natural=Math.max(1,ctx.measureText(value).width);
-      return <span key={i} style={{left:x*100/size[0]+"%",top:y*100/size[1]+"%",fontSize:h*100/size[0]+"cqw",
+      return <span key={i} data-cite={ref} title={ref?"查看作者年份引文 · 书目 "+ref:undefined} style={{left:x*100/size[0]+"%",top:y*100/size[1]+"%",fontSize:h*100/size[0]+"cqw",
         transform:"scaleX("+(w*100/h/natural)+")"}}>{value} </span>
     })
   },[words,size]);
@@ -83,10 +103,10 @@ function References({detail,selected,onRef,onJump,onDiscover,onFollow}){
       <div><b>书目 {current.label} · 第 {current.page} 页</b><button className="icon-btn" aria-label="关闭书目详情" onClick={()=>onRef(null)}><X size={16}/></button></div>
       <p>{current.text}</p>
       {current.target_doc_id&&<button className="text-button" onClick={()=>onFollow(current.target_doc_id)}>打开库中被引论文 <ArrowUpRight size={15}/></button>}
-      <h4>正文中的引用位置 {calls?.items.length||""}</h4>
+      <h4>正文中的引用位置 {calls?.items.length||""}{calls?.style==="author-year"&&" · 作者与年份匹配"}</h4>
       {calls?calls.items.length?calls.items.map(c=><button key={c.id} className="mention" onClick={()=>onJump(c.page,c.id)}>
         <span>第 {c.page} 页　{brief(c.heading,34)}</span>{c.text}</button>):
-        <small>{calls.explicit?"未找到其他带该标号的正文段落。":"书目没有显式方括号标号，暂不推断反向位置。"}</small>:<Loader2 size={14} className="spin"/>}
+        <small>{calls.explicit?"未找到其他带该标号的正文段落。":calls.style==="ambiguous"?"未能唯一确定作者和年份，请人工核对。":"未定位到可靠的作者年份引用。"}</small>:<Loader2 size={14} className="spin"/>}
     </section>}
     <div className="ref-filter"><input value={filter} placeholder="查找作者、标号或篇名" onChange={e=>find(e.target.value)}/>
       <button className="button secondary small" onClick={()=>onDiscover(detail.id)}>沿引用检索</button></div>
@@ -187,6 +207,7 @@ export function Reader({ready,active,setActive,page,setPage,highlight,setHighlig
  const pagePath=base+"/pages/"+page;
  const review=Boolean(stats?.review);
  const byLabel=useMemo(()=>new Map(detail?.references?.filter(r=>r.text.trimStart().startsWith("["+r.label+"]")).map(r=>[r.label,r])||[]),[detail]);
+ const allEntries=useMemo(()=>new Map(detail?.references?.map(r=>[r.label,r])||[]),[detail]);
  const focus=highlight||anchor;
  function mode(key){changeView(key);focusSection("text");draw(null)}
  function jump(n,id=null,tab="text"){
@@ -382,6 +403,8 @@ export function Reader({ready,active,setActive,page,setPage,highlight,setHighlig
    const c=data.chunks.find(({bbox:b})=>b[0]-1<=x&&b[2]+1>=x&&b[1]-1<=y&&b[3]+1>=y);
    const word=data.words?.find(w=>w[0]-1<=x&&w[2]+1>=x&&w[1]-1<=y&&w[3]+1>=y);
    const key=word?.[4]?.match(/\[([\w+-]+)\]/)?.[1];
+   const linked=allEntries.get(e.target?.dataset?.cite||word?.[5]);
+   if(linked&&c?.kind!=="reference"){openRef(linked);return}
    if(key&&byLabel.get(key)&&c?.kind!=="reference"){openRef(byLabel.get(key));return}
    mark(c,true)
  }
@@ -459,7 +482,7 @@ export function Reader({ready,active,setActive,page,setPage,highlight,setHighlig
                  <button className="translate-chunk" disabled={!!waiting} onClick={e=>{e.stopPropagation();translate([c],!!c.translation)}}>
                    {waiting===c.id?<Loader2 size={13} className="spin"/>:<Languages size={13}/>}{c.translation?"重译":"翻译"}</button>
                </div>
-               <p className="passage-en"><LinkedText text={c.text} byLabel={byLabel} open={openRef} active={c.kind!=="reference"}/></p>
+               <p className="passage-en"><CitedPassage chunk={c} byLabel={byLabel} allEntries={allEntries} open={openRef}/></p>
                {c.translation&&c.translation!==c.text&&<p className="passage-zh"><LinkedText text={c.translation} byLabel={byLabel} open={openRef} active={c.kind!=="reference"}/></p>}
                {c.kind==="reference"&&detail.references.filter(r=>r.chunk_id===c.id).map(r=><button key={r.id} className="text-button" onClick={e=>{e.stopPropagation();openRef(r)}}>查看正文引用 <ArrowUpRight size={14}/></button>)}
              </article>)}

@@ -12,6 +12,7 @@ const page=await browser.newPage({viewport:{width:1536,height:960},reducedMotion
 const errors=[];
 const result={browser:browser.version(),cases:[],errors};
 page.on("pageerror",e=>errors.push(e.message));
+page.on("requestfailed",r=>console.log("request failed",r.method(),new URL(r.url()).pathname,r.failure()?.errorText));
 page.on("console",msg=>{if(msg.type()==="error"&&!msg.text().includes("favicon"))errors.push(msg.text().slice(0,240))});
 page.on("response",res=>{if(res.status()>=400) errors.push([res.status(),new URL(res.url()).pathname])});
 page.setDefaultTimeout(22000);
@@ -30,6 +31,56 @@ async function shot(name,selector=""){
   console.log("View",name,width.join("/"));
 }
 const scenarios={
+ async authors(){
+   await page.getByRole("searchbox",{name:"搜索文献"}).fill("1810.04805");
+   await page.locator('.paper-title[title="1810.04805v2.pdf"]').click();
+   const link=page.locator(".author-citation",{hasText:"Peters et al., 2018a"}).first();
+   await link.waitFor();await link.scrollIntoViewIfNeeded();
+   await shot("author-link");
+   await link.click();
+   const panel=page.locator(".ref-detail");
+   await panel.locator(".mention").first().waitFor();
+   await shot("author-reference");
+   assert.match(await panel.innerText(),/Deep contextualized word representations/i);
+   const markers=await panel.locator(".mention").count();
+   assert.ok(markers>=2);result.authorLinks=markers;
+   await button("返回引用处").click();
+   await page.getByAltText("PDF 第 1 页").waitFor();
+   await wait(530);
+   const word=page.locator('.select-layer span[data-cite="37"]',{hasText:"2018a"}).first();
+   await word.click();await panel.locator(".mention").first().waitFor();
+   assert.match(await panel.innerText(),/作者与年份匹配/);
+   await panel.locator(".mention").first().click();
+   await page.getByAltText("PDF 第 1 页").waitFor();
+   await page.setViewportSize({width:390,height:844});
+   await shot("author-link-mobile")
+ },
+ async folder(){
+   const folder=path.resolve(".cache","ui-folder");
+   await fs.mkdir(folder,{recursive:true});
+   const files=["1706.03762v7.pdf","1706.03762v1.pdf"];
+   const existing=await page.evaluate(()=>fetch("/api/documents?compact=true").then(r=>r.json()));
+   assert.ok(files.every(name=>existing.some(p=>p.filename===name)),"Load the public v1/v7 first");
+   for(const name of files)await fs.copyFile(path.join("data-national","samples",name),path.join(folder,name));
+   await fs.writeFile(path.join(folder,"notes.txt"),"non PDF excluded");
+   await button("导入文献").click();await shot("folder",".dropzone");
+   const selection=page.waitForEvent("filechooser");
+   await button("选择 PDF 文件夹").click();
+   await (await selection).setFiles(folder);
+   await page.locator(".toast",{hasText:"2 份 PDF"}).waitFor();
+   await shot("duplicate-toast");
+   await button("导入文献").click();
+   await page.locator('input[accept="application/pdf,.pdf"]').setInputFiles({name:"incomplete.pdf",mimeType:"application/pdf",buffer:Buffer.from("invalid")});
+   await page.locator(".upload-failures").waitFor();
+   await shot("folder-invalid");
+   const expected=errors.findIndex(e=>Array.isArray(e)&&e[0]===400&&e[1]==="/api/documents");
+   assert.ok(expected>=0);
+   errors.splice(expected,1);
+   const browserError=errors.findIndex(e=>typeof e==="string"&&e.includes("400 (Bad Request)"));
+   if(browserError>=0)errors.splice(browserError,1);
+   const after=await page.evaluate(()=>fetch("/api/documents?compact=true").then(r=>r.json()));
+   assert.equal(after.length,existing.length)
+ },
  async research(){
    page.setDefaultTimeout(155000);
    await nav("文献问答");

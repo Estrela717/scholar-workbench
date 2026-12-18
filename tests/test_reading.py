@@ -62,6 +62,21 @@ def test_translation_dropped_numbers_must_be_withdrawn(monkeypatch):
         language.translate("An experiment with 512 tokens.")
 
 
+def test_decimal_and_version_survive_retry_boundaries(monkeypatch):
+    original="Repeated measurements show 70.3% F1 on the v1.1 version."
+    for i in range(25,45):
+        parts=list(language.segments(original,i))
+        assert "".join(parts)==original
+        assert language.same_numbers(original," ".join(parts))
+    assert not language.same_numbers("v1.1 showed 70.3%", "v1.1 得分 70。3%")
+    assert not language.same_numbers("v1.1 showed 70.3%", "v2.1 得分 70.3%")
+    assert not language.same_numbers("loss -1.2", "损失 1.2")
+    assert not language.same_numbers("4 tokens", "4 个词元，得分 80")
+    assert language.same_numbers("loss -1.2%", "损失 −1.2％")
+    monkeypatch.setattr(llm,"generate",lambda _,s,m:s)
+    assert language.translate(original)==original
+
+
 def test_alphanumeric_references():
     refs=bib.entries_for([block(1,"[AAB+21] First Author and Coauthors."),block(2,"Other details of the same work.",88),
                            block(3,"[CD19] Second author. Article title.")])
@@ -83,3 +98,29 @@ def test_rank_accounts_for_isolated_nodes():
     g.add_edges_from([("a","c"),("b","c")]);g.add_node("d")
     ranks=network.page_rank(g)
     assert sum(ranks.values())==pytest.approx(1) and ranks["c"]>ranks["a"] and ranks["d"]>0
+
+
+def test_author_year_anchors_require_unique_year_suffix_and_second_name(monkeypatch):
+    from app import reading,triage
+    refs=[
+        {"label":"1","text":"Matthew Peters, Bert Carr, and Alice Pope. 2018a. Example paper one."},
+        {"label":"2","text":"Matthew Peters, Wan Lin, and Olly May. 2018b. Example paper two."},
+        {"label":"3","text":"Jane Wong and Joe Clark. 2021. Example paper three."},
+        {"label":"4","text":"L. Bell. 2017. Example paper four."},
+        {"label":"5","text":"N. Bell. 2017. Example paper five."},
+    ]
+    index=triage.surname_index(refs)
+    raw="📑 Peters et\nal. (2018b) used the method (Wong and Clark, 2021; Peters et al., 2018a)."
+    found=reading.cited_spans(raw,index)
+    assert [s["label"] for s in found]==["2","3","1"]
+    assert [s["text"] for s in found]==["Peters et\nal. (2018b)","Wong and Clark, 2021","Peters et al., 2018a"]
+    assert not reading.cited_spans("Peters et al., 2018; Wong and Chen, 2021; Bell (2017).",index)
+    assert not reading.cited_spans("Peters et al., 2018b55. The model used 2021 tokens.",index)
+    monkeypatch.setattr(reading,"_reference_index",lambda key:index)
+    chunk={"text":"Peters et al. (2018a)","kind":"paragraph","bbox":[5,5,104,25]}
+    words=[[i*20+6,7,i*20+24,20,part] for i,part in enumerate(chunk["text"].split())]
+    words.append([5,40,30,50,"Peters"])
+    reading.attach_citations("example",[chunk],words)
+    assert all(w[5]=="1" for w in words[:-1])
+    assert len(words[-1])==5
+

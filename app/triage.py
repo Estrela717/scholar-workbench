@@ -16,8 +16,8 @@ METHOD=re.compile(r"model|approach|method|architecture|experiment|baseline|resul
                   r"模型|方法|架构|实验|结果|训练|评估|分析|消融",re.I)
 SURVEY=re.compile(r"(?:related (?:work|literature)|background|introduction|previous work|相关工作|引言|研究背景|文献综述)",re.I)
 FAMILY=re.compile(r"(?<![\w.])([A-ZÀ-Þ][\wÀ-ž'’\-]{1,35})"
-                  r"(?:\s+et al[.]?|\s+(?:and|&)\s+[A-ZÀ-Þ][\w'’\-]+)?"
-                  r"\s*,?\s*[(]?\s*((?:19|20)\d{2}[a-z]?)(?![\w.]\d)")
+                  r"(?:\s+et\s+al[.]?|\s+(?:and|&)\s+[A-ZÀ-Þ][\w'’\-]+)?"
+                  r"(?:\s*,\s*|\s*[(]\s*|\s+)((?:19|20)\d{2}[a-z]?)(?!\w|[.]\d)")
 ARXIV_KEY=re.compile(r"(?i)(?:arxiv\s*:?\s*|abs/|pdf/)\s*("+catalog.ID+r")(?![\d.]\d)")
 
 
@@ -46,13 +46,38 @@ def author_key(text):
     year=bib.YEAR.search(full)
     if not year:
         return None
-    words=re.split(r",| and | & | et al[.]?",full[:year.start()])[0].strip().strip(".").split()
+    names=re.sub(r"(?<=[a-z])-\s+(?=[a-z])","",full[:year.start()]).strip(" (.,")
+    words=re.split(r",| and | & | et al[.]?",names)[0].strip().strip(".").split()
     if not words:
         return None
     name=words[-1].strip(".,")
     if len(name)<2 or len(name)>34:
         return None
     return name.casefold(),year[0]
+
+
+def surname_index(refs):
+    """Unsuffixed citations cannot disambiguate two same-year papers by the same first author."""
+    index=defaultdict(list)
+    for r in refs:
+        if name:=author_key(r["text"]):
+            block=bib.flat(r["text"])
+            index[name].append((r["label"],block[:bib.YEAR.search(block).start()].casefold()))
+    return {k:labels[0] for k,labels in index.items() if len(labels)==1}
+
+
+def surname_matches(text,index):
+    if not index or not bib.YEAR.search(text):
+        return
+    for match in FAMILY.finditer(text):
+        pair=index.get((match[1].casefold(),match[2]))
+        if pair is None:
+            continue
+        label,authors=pair
+        other=re.search(r"(?:\band|&)\s+([A-ZÀ-Þ][\w'’\-]+)",match[0])
+        if other and not re.search(r"(?<!\w)"+re.escape(other[1].casefold())+r"(?!\w)",authors):
+            continue
+        yield label,match
 
 
 def make_hit(row,m,count):
@@ -107,10 +132,7 @@ def _report(doc_id,source_title,ref_stamp,block_stamp,links):
     with connect() as db:
         refs=[dict(r) for r in db.execute("SELECT * FROM paper_references WHERE doc_id=? ORDER BY id LIMIT 3000",(doc_id,))]
         labels={r["label"] for r in refs if bib.ENTRY.match(r["text"])}
-        alphabetic=defaultdict(list)
-        for r in refs:
-            if name:=author_key(r["text"]):
-                alphabetic[name].append(r["label"])
+        alphabetic=surname_index(refs)
         contexts=defaultdict(list)
         for row in db.execute("SELECT id,doc_id,page,heading,text FROM chunks WHERE doc_id=? AND kind NOT IN "
                               "('reference','heading','formula') ORDER BY ordinal",(doc_id,)):
@@ -120,10 +142,8 @@ def _report(doc_id,source_title,ref_stamp,block_stamp,links):
                     for label in set(group)&labels:
                         contexts[label].append(make_hit(row,m,len(group)))
             if alphabetic:
-                for m in FAMILY.finditer(row["text"]):
-                    matches=alphabetic.get((m[1].casefold(),m[2]),[])
-                    if len(matches)==1:
-                        contexts[matches[0]].append(make_hit(row,m,1))
+                for label,m in surname_matches(row["text"],alphabetic):
+                    contexts[label].append(make_hit(row,m,1))
     output=[]
     for r in refs:
         hits=contexts.get(r["label"],[])

@@ -25,7 +25,7 @@ from .drafts import router as draft_router
 from .citations import bibtex,reference
 from .review_access import protect,verify_library,review_sources
 from .run_api import Question, router as run_router
-from .reading import router as reading_router
+from .reading import router as reading_router,attach_citations
 from .frontier import router as frontier_router
 from .visual import router as visual_router
 
@@ -121,24 +121,55 @@ def documents(compact:bool=False):
         return [decode_document(row) for row in db.execute('SELECT * FROM documents ORDER BY created_at DESC')]
 
 
-def save_pdf(content,filename,background,source_url=''):
-    if not content.startswith(b'%PDF-'):
-        raise HTTPException(400,'文件不是有效 PDF')
-    if len(content)>60*1024*1024:
-        raise HTTPException(413,'单个 PDF 最大 60MB')
-    digest=hashlib.sha256(content).hexdigest()
+MAX_PDF_BYTES=256*1024*1024
+PART_BYTES=1024*1024
+
+
+def save_pdf_stream(stream,filename,background,source_url=''):
+    """Copy and hash a bounded stream without keeping a book-sized bytes object in RAM."""
     filename=Path(filename.replace('\\','/')).name[:240] or 'untitled.pdf'
-    with connect() as db:
-        db.execute('BEGIN IMMEDIATE')
-        existing=db.execute('SELECT id,title FROM documents WHERE sha256=?',(digest,)).fetchone()
-        if existing:
-            return {'duplicate':True,'document':document(existing['id'])}
-        doc_id=uuid.uuid4().hex
-        db.execute('INSERT INTO documents(id,filename,title,sha256,created_at,source_url) VALUES(?,?,?,?,?,?)',
-                   (doc_id,filename,Path(filename).stem,digest,now(),source_url))
-        (FILES/f'{doc_id}.pdf').write_bytes(content)
+    doc_id=uuid.uuid4().hex
+    target=FILES/f'{doc_id}.pdf'
+    staging=FILES/f'.{doc_id}.part'
+    digest=hashlib.sha256()
+    total=0
+    installed=False
+    try:
+        with staging.open("xb") as output:
+            while True:
+                buf=stream.read(PART_BYTES)
+                if not buf:
+                    break
+                if not total and not buf.lstrip(b'\xef\xbb\xbf \n\r\t').startswith(b'%PDF-'):
+                    raise HTTPException(400,'文件不是有效 PDF')
+                total+=len(buf)
+                if total>MAX_PDF_BYTES:
+                    raise HTTPException(413,'单个 PDF 最大 256 MiB')
+                digest.update(buf)
+                output.write(buf)
+        if total<5:
+            raise HTTPException(400,'PDF 为空或不完整')
+        with connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            existing=db.execute('SELECT id FROM documents WHERE sha256=?',(digest.hexdigest(),)).fetchone()
+            if existing:
+                return {'duplicate':True,'document':document(existing['id'])}
+            db.execute('INSERT INTO documents(id,filename,title,sha256,created_at,source_url) VALUES(?,?,?,?,?,?)',
+                       (doc_id,filename,Path(filename).stem,digest.hexdigest(),now(),source_url))
+            staging.replace(target)
+            installed=True
+    except Exception:
+        if installed:
+            target.unlink(missing_ok=True)
+        raise
+    finally:
+        staging.unlink(missing_ok=True)
     background.add_task(ingest,doc_id)
     return {'duplicate':False,'document':document(doc_id)}
+
+
+def save_pdf(content,filename,background,source_url=''):
+    return save_pdf_stream(io.BytesIO(content),filename,background,source_url)
 
 
 def ingest(doc_id):
@@ -152,9 +183,10 @@ def ingest(doc_id):
 
 
 @app.post('/api/documents')
-async def upload(background_tasks:BackgroundTasks,file:UploadFile=File(...)):
-    data=await file.read(60*1024*1024+1)
-    return save_pdf(data,file.filename or 'untitled.pdf',background_tasks)
+def upload(background_tasks:BackgroundTasks,file:UploadFile=File(...)):
+    if file.size and file.size>MAX_PDF_BYTES:
+        raise HTTPException(413,'单个 PDF 最大 256 MiB')
+    return save_pdf_stream(file.file,file.filename or 'untitled.pdf',background_tasks)
 
 
 @app.get('/api/documents/{doc_id}')
@@ -253,7 +285,8 @@ def page_details(doc_id:str,page:int,words:bool=False):
     sizes=item['metadata'].get('page_sizes',[])
     if page>len(sizes):
         raise HTTPException(409,'页面尚在解析，请稍后重试')
-    layer=render.run(doc_id,page,"words") if words else []
+    layer=list(render.run(doc_id,page,"words")) if words else []
+    attach_citations(doc_id,chunks,layer)
     return {'page':page,'size':sizes[page-1],'chunks':chunks,'words':layer}
 
 

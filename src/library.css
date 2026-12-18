@@ -162,3 +162,11 @@
 .review-logout{font-size:13px;color:#2e6167;background:none;white-space:nowrap}
 .review-logout:hover{text-decoration:underline}
 
+
+button.dropzone{width:100%;font:inherit}
+button.dropzone span{max-width:100%;overflow-wrap:anywhere}
+button.dropzone progress{accent-color:#136b5d}
+.folder-input{width:100%;justify-content:center;margin-top:12px}
+.upload-failures{background:#fff5e8;color:#774b14;padding:12px 16px;margin-top:14px;font-size:13px;max-height:150px;overflow:auto;overflow-wrap:anywhere;line-height:1.8}
+.modal-backdrop .modal{max-height:96dvh;overflow:auto}
+

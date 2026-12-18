@@ -17,10 +17,18 @@ ISLAND=re.compile(
     r"(?:if|for|while)\s+.+:|(?:return|print\()\s*.+|\w+\s*=\s*(?:np|torch|tf|jnp)\.).*$)|"
     r"(?m:^(?![^\n]*(?:\$|[\u3400-\u9fff]|[A-Za-z]{5,}\s+[A-Za-z]{4,}))[^\n]{0,95}[=≠≈∑∇∏≤≥√∫⊤][^\n]{0,92}$)"
 )
-DIGITS=re.compile(r"(?<![A-Za-z])\d+(?:[.,]\d+)*(?:[eE][+-]?\d+)?")
+# Include model/version suffixes such as GPT-2 and v1.1. Never cut a decimal
+# at its period, even when the model retries a long paragraph in smaller pieces.
+DIGITS=re.compile(r"[+−-]?\d+(?:[.,]\d+)*(?:[eE][+-]?\d+)?[%％]?")
 _LOCKS=[threading.Lock() for _ in range(32)]
 ORIGINAL="original/verbatim"
 REVIEW="original/review"
+
+
+def same_numbers(a,b):
+    def literals(text):
+        return Counter(x.replace("％","%").replace("−","-") for x in DIGITS.findall(text))
+    return literals(a)==literals(b)
 
 
 def copy_only(text,kind=""):
@@ -57,7 +65,7 @@ def one(text,target):
     for attempt in range(2):
         if attempt:
             # A second pass protects every literal quantity as well as the math spans.
-            marked=re.sub(r"⟪KEEP\d{3,}⟫|\d+(?:[,.]\d+)*(?:[eE][-+]?\d+)?%?",
+            marked=re.sub(r"⟪KEEP\d{3,}⟫|"+DIGITS.pattern,
                           lambda m:m[0] if m[0].startswith("⟪") else hold(m),marked)
         body=llm.generate(prompt,marked,2300).strip()
         shell=re.sub(r"⟪KEEP\d{3,}⟫","",body)
@@ -70,7 +78,7 @@ def one(text,target):
                     DIGITS.findall(re.sub(r"⟪KEEP\d{3,}⟫","",marked))):
             for i,orig in enumerate(islands,1):
                 body=body.replace(f"⟪KEEP{i:03}⟫",orig)
-            if not Counter(DIGITS.findall(text))-Counter(DIGITS.findall(body)):
+            if same_numbers(text,body):
                 return body
         prompt+="上次译文中的数字或保留标记不齐全，逐一原样复制所有数字和保留标记。"
     raise ValueError("译文未通过数字与占位符核对，请缩短选段后重试。")
@@ -78,11 +86,11 @@ def one(text,target):
 
 def segments(text,limit=1400):
     """Split prose only, never split a fenced block or an inline expression."""
-    protected=[m.span() for m in ISLAND.finditer(text)]
+    protected=[m.span() for m in re.finditer(ISLAND.pattern+'|'+DIGITS.pattern,text)]
     last=0
     while len(text)-last>limit:
         stop=last+limit
-        candidates=[m.end()+last for m in re.finditer(r"(?:\n+|[.?!。！？]\s*)",text[last:stop])]
+        candidates=[m.end() for m in re.compile(r"\n+|[。！？?!]\s*|\.(?!\d)\s*").finditer(text,last,stop)]
         pos=candidates[-1] if candidates and candidates[-1]-last>limit*.4 else stop
         for a,b in protected:
             if a<pos<b:
@@ -106,19 +114,22 @@ def translate(text,target="zh"):
             if len(spans)<2:
                 raise
             out.append(" ".join(one(piece,target) for piece in spans if piece.strip()))
-    return "\n\n".join(out)
+    result="\n\n".join(out)
+    if not same_numbers(text,result):
+        raise ValueError("分段拼接后的数字不一致，已保留原文。")
+    return result
 
 
 def translate_chunk(chunk_id,force=False):
     with _LOCKS[int(chunk_id)%len(_LOCKS)]:
         with connect() as db:
             cached=db.execute("SELECT text,model FROM translations WHERE chunk_id=?",(chunk_id,)).fetchone()
-            if cached and not force:
-                return {**dict(cached),"cached":True}
             row=db.execute("SELECT text,kind FROM chunks WHERE id=?",(chunk_id,)).fetchone()
         if not row:
             raise LookupError("段落不存在")
         text=row["text"]
+        if cached and not force and same_numbers(text,cached["text"]):
+            return {**dict(cached),"cached":True}
         if copy_only(text,row["kind"]) and not force:
             output,model=text,ORIGINAL
         else:

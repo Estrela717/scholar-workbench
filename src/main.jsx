@@ -94,7 +94,8 @@ function App() {
     [uploading, setUploading] = useState(false),
     [uploadOpen, setUploadOpen] = useState(false),
     [mobile, setMobile] = useState(false);
-  const uploadRef = useRef(),autoPair=useRef(new Set()), backState=useRef({});
+  const uploadRef = useRef(),folderRef=useRef(),autoPair=useRef(new Set()), backState=useRef({});
+  const [batch,setBatch]=useState(null);
   const [graphScope,setGraphScope]=useState([]),[discoverDoc,setDiscoverDoc]=useState(null),[discoverQuery,setDiscoverQuery]=useState(""),[writingSeed,setWritingSeed]=useState(null);
   const [prior,setPrior]=useState(null);
   const leaveCheck=useRef(null);
@@ -145,27 +146,34 @@ function App() {
     setHighlight(source.id || null);
     goto("reader");
   }
-  async function upload(files) {
-    if(uploading)return;
+  async function upload(files,folder=false) {
+    if(uploading||stats?.review)return;
+    const list=Array.from(files).filter(f=>/\.pdf$/i.test(f.name)||f.type==="application/pdf");
+    if(!list.length)return notify("没有找到 PDF 文件。",true);
+    if(folder)list.sort((a,b)=>b.name.localeCompare(a.name,"en",{numeric:true}));
+    const report={added:0,existing:0,errors:[],total:list.length,done:0};
     setUploading(true);
-    for (const file of Array.from(files)) {
+    for (const file of list) {
+      setBatch({...report,current:file.name});
       try {
+        if(file.size>256*1024*1024)throw new Error("超过 256 MiB");
         const body = new FormData();
-        body.append("file", file);
+        body.append("file", file, file.name);
         const r = await api("/documents", { method: "POST", body });
-        notify(
-          r.duplicate
-            ? "这份文件已在文献库中"
-            : "已导入 " + file.name + "，正在后台解析",
-        );
+        if(r.duplicate)report.existing++;else report.added++;
         if(!r.duplicate)autoPair.current.add(r.document.id);
         setActive(r.document.id);setHighlight(null);setPage(1);
       } catch (e) {
-        notify(e.message, true);
+        report.errors.push(file.name+" · "+(e.message==="Failed to fetch"?"读取中断，请确认文件未被移动且服务仍在运行。":e.message));
       }
+      report.done++;
     }
     setUploading(false);
-    setUploadOpen(false);
+    if(report.errors.length)setBatch({...report,current:null});
+    else {
+      setBatch(null);setUploadOpen(false);
+      notify(report.added?"已加入 "+report.added+" 份文档，正在后台解析"+(report.existing?"，跳过 "+report.existing+" 份相同文件":""):"文献库中已有相同的 "+report.existing+" 份 PDF");
+    }
     goto("library");refresh();
   }
   const ready = docs.filter((d) => d.status === "ready"||d.status==="indexing");
@@ -300,20 +308,26 @@ function App() {
         </main>
       </div>
       <input
+        ref={folderRef}
+        type="file" multiple webkitdirectory="" hidden
+        onChange={async e=>{const el=e.currentTarget;if(el.files.length)await upload(el.files,true);el.value=""}}
+      />
+      <input
         ref={uploadRef}
         type="file"
         accept="application/pdf,.pdf"
         multiple
         hidden
-        onChange={(e) => {
-          upload(e.target.files);
-          e.target.value = "";
+        onChange={async (e) => {
+          const el=e.currentTarget;
+          await upload(el.files);
+          el.value = "";
         }}
       />
       {uploadOpen && (
         <div
           className="modal-backdrop"
-          onClick={() => !uploading && setUploadOpen(false)}
+          onClick={() => {if(!uploading){setBatch(null);setUploadOpen(false)}}}
         >
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-title">
@@ -321,7 +335,8 @@ function App() {
               <button
                 className="icon-btn"
                 disabled={uploading}
-                onClick={() => setUploadOpen(false)}
+                aria-label="关闭导入窗口"
+                onClick={() => {setBatch(null);setUploadOpen(false)}}
               >
                 <X />
               </button>
@@ -329,7 +344,7 @@ function App() {
             <p className="muted">
               支持论文、扫描件与长篇文档。文件保存在你的电脑上。
             </p>
-            <div
+            <button type="button" disabled={uploading}
               className="dropzone"
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
@@ -344,10 +359,14 @@ function App() {
                 <Upload size={35} />
               )}
               <b>
-                {uploading ? "正在导入文献…" : "拖放 PDF 到这里，或点击选择"}
+                {uploading ? "导入进度 "+(batch?.done||0)+" / "+(batch?.total||0) : "拖放 PDF 到这里，或点击选择"}
               </b>
-              <span>支持批量上传 · 单个文件最大 60 MB</span>
-            </div>
+              <span>{batch?.current?brief(batch.current,56):"支持批量选择 · 单个文件最大 256 MiB"}</span>
+              {uploading&&<progress value={batch?.done||0} max={batch?.total||1}/>}
+            </button>
+            {!uploading&&<button className="button secondary folder-input" onClick={()=>folderRef.current.click()}><FolderOpen size={16}/>选择 PDF 文件夹</button>}
+            {!uploading&&!!batch?.errors?.length&&<div role="alert" className="upload-failures"><b>接收 {batch.added} 份，跳过 {batch.existing} 份重复文件，{batch.errors.length} 份未接收</b>
+              {batch.errors.map((error,i)=><p key={i}>{error}</p>)}</div>}
             <div className="info-line">
               <ShieldCheck size={16} />
               原文位置会随解析保留，回答可以直接回溯证据。

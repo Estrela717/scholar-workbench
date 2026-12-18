@@ -45,8 +45,9 @@ def run(keys):
             print(key,"start",current,p["chunk_count"],flush=True)
             jobs.translate_document(p["id"])
         with connect() as db:
-            retry=db.execute("SELECT c.id FROM chunks c JOIN translations t ON t.chunk_id=c.id WHERE c.doc_id=? AND t.model=?",
-                             (p["id"],language.REVIEW)).fetchall()
+            cached=db.execute("SELECT c.id,c.text,t.model,t.text AS translation FROM chunks c JOIN translations t "
+                             "ON t.chunk_id=c.id WHERE c.doc_id=?",(p["id"],)).fetchall()
+            retry=[r for r in cached if r["model"]==language.REVIEW or not language.same_numbers(r["text"],r["translation"])]
         for row in retry:
             language.translate_chunk(row["id"],force=True)
         with connect() as db:
@@ -56,13 +57,13 @@ def run(keys):
             raise RuntimeError("Translation interrupted for "+key)
         record={"pages":p["page_count"],"touched_pages":len({s["page"] for s in result}),
                 "counts":dict(Counter(s["model"] for s in result)),"chunks":len(result),
-                "missing_numerals":sum(bool(Counter(language.DIGITS.findall(s["text"]))-Counter(language.DIGITS.findall(s["translation"]))) for s in result),
+                "number_mismatches":sum(not language.same_numbers(s["text"],s["translation"]) for s in result),
                 "retry_candidates":len(retry),"elapsed_s":round(time.monotonic()-start,2),"updated":now()}
-        if current!=p["chunk_count"] or key not in data or retry:
+        if current!=p["chunk_count"] or key not in data or retry or "number_mismatches" not in data[key]:
             data[key]=record
             out.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf8")
         print(key,record["counts"],record["elapsed_s"],flush=True)
-        if record["missing_numerals"]:
+        if record["number_mismatches"]:
             raise ValueError("Numeric validation failed for "+key)
 
 if __name__=="__main__":

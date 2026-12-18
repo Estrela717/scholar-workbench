@@ -131,3 +131,9 @@
 .byline-table button{font-size:13px;text-align:left;color:#345963;overflow-wrap:anywhere;line-height:1.4}
 .byline-table button:first-child{font-weight:620;color:var(--teal)}
 .byline-table button:hover{text-decoration:underline}.paper-details summary{cursor:pointer;color:var(--teal);font-size:13px;margin:12px 0}
+
+.select-layer span[data-cite]{cursor:pointer}
+.select-layer span[data-cite]:hover{outline:1px solid #19726199;background:#5cb79538;border-radius:2px}
+.author-citation{font:inherit;display:inline;text-align:left;cursor:pointer;color:#0e6554;border-radius:3px;background:#ebf6f2;text-decoration:underline;text-decoration-color:#87b7ac;text-underline-offset:3px}
+.author-citation:hover,.author-citation:focus-visible{color:#874a18;background:#fff3da}
+
