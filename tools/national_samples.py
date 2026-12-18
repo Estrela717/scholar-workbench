@@ -1,12 +1,13 @@
 """Rebuild the public reading corpus from its source URLs. No user files are copied."""
+
 import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import time
+from pathlib import Path
 from xml.etree import ElementTree
 
 import pymupdf
@@ -38,20 +39,47 @@ def catalog(xml):
         }
     if set(entries) != set(SEEDS):
         raise ValueError("Incomplete arXiv metadata")
-    docs = [entries[SEEDS[0]], {**entries[SEEDS[0]], "id": "1706.03762v1",
-             "url": "https://arxiv.org/pdf/1706.03762v1"}]
+    docs = [
+        entries[SEEDS[0]],
+        {**entries[SEEDS[0]], "id": "1706.03762v1", "url": "https://arxiv.org/pdf/1706.03762v1"},
+    ]
     docs.extend(entries[k] for k in SEEDS[1:])
-    docs.extend([
-        {"id": "gpt-1", "year": "2018", "title": "Improving Language Understanding by Generative Pre-Training",
-         "authors": ["Alec Radford", "Karthik Narasimhan", "Tim Salimans", "Ilya Sutskever"],
-         "url": "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf"},
-        {"id": "gpt-2", "year": "2019", "title": "Language Models are Unsupervised Multitask Learners",
-         "authors": ["Alec Radford", "Jeffrey Wu", "Rewon Child", "David Luan", "Dario Amodei", "Ilya Sutskever"],
-         "url": "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf"},
-        {"id": "UnderstandingDeepLearning_02_09_26_C", "year": "2023", "title": "Understanding Deep Learning",
-         "authors": ["Simon J. D. Prince"], "url": "https://github.com/udlbook/udlbook/releases/download/v5.0.3/UnderstandingDeepLearning_02_09_26_C.pdf"},
-    ])
-    META.write_text(json.dumps({"metadata_api": API, "papers": docs}, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    docs.extend(
+        [
+            {
+                "id": "gpt-1",
+                "year": "2018",
+                "title": "Improving Language Understanding by Generative Pre-Training",
+                "authors": ["Alec Radford", "Karthik Narasimhan", "Tim Salimans", "Ilya Sutskever"],
+                "url": "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf",
+            },
+            {
+                "id": "gpt-2",
+                "year": "2019",
+                "title": "Language Models are Unsupervised Multitask Learners",
+                "authors": [
+                    "Alec Radford",
+                    "Jeffrey Wu",
+                    "Rewon Child",
+                    "David Luan",
+                    "Dario Amodei",
+                    "Ilya Sutskever",
+                ],
+                "url": "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf",
+            },
+            {
+                "id": "UnderstandingDeepLearning_02_09_26_C",
+                "year": "2023",
+                "title": "Understanding Deep Learning",
+                "authors": ["Simon J. D. Prince"],
+                "url": "https://github.com/udlbook/udlbook/releases/download/v5.0.3/UnderstandingDeepLearning_02_09_26_C.pdf",
+            },
+        ]
+    )
+    META.write_text(
+        json.dumps({"metadata_api": API, "papers": docs}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
 
 def download(only=None):
@@ -63,35 +91,67 @@ def download(only=None):
         target = SAMPLES / (key + ".pdf")
         if only and key not in only:
             continue
-        legacy = {"UnderstandingDeepLearning_02_09_26_C":"UnderstandingDeepLearning",
-                  "1810.04805v2":"1810.04805", "2005.11401v4":"2005.11401"}.get(key, key)
+        legacy = {
+            "UnderstandingDeepLearning_02_09_26_C": "UnderstandingDeepLearning",
+            "1810.04805v2": "1810.04805",
+            "2005.11401v4": "2005.11401",
+        }.get(key, key)
         cached = ROOT / "data" / "samples" / (legacy + ".pdf")
         try:
             if not target.exists():
                 if cached.is_file():
                     shutil.copyfile(cached, target)
                 else:
-                    time.sleep(max(0, 3.2 - (time.monotonic()-previous)))
+                    time.sleep(max(0, 3.2 - (time.monotonic() - previous)))
                     previous = time.monotonic()
                     partial = target.with_suffix(".transfer")
-                    subprocess.run(["curl.exe" if os.name == "nt" else "curl", "-L", "--fail",
-                                    "--max-time", "2400", "--connect-timeout", "35", "--speed-limit", "256",
-                                    "--speed-time", "130", "--retry", "2", "--retry-delay", "8", "--continue-at", "-",
-                                    "-sS", "-A", "ScholarWorkbench/1.0 (public benchmark)", paper["url"],
-                                    "-o", str(partial)], check=True)
+                    subprocess.run(
+                        [
+                            "curl.exe" if os.name == "nt" else "curl",
+                            "-L",
+                            "--fail",
+                            "--max-time",
+                            "2400",
+                            "--connect-timeout",
+                            "35",
+                            "--speed-limit",
+                            "256",
+                            "--speed-time",
+                            "130",
+                            "--retry",
+                            "2",
+                            "--retry-delay",
+                            "8",
+                            "--continue-at",
+                            "-",
+                            "-sS",
+                            "-A",
+                            "ScholarWorkbench/1.0 (public benchmark)",
+                            paper["url"],
+                            "-o",
+                            str(partial),
+                        ],
+                        check=True,
+                    )
                     with pymupdf.open(partial, filetype="pdf") as doc:
                         if not len(doc) or not doc.is_pdf or doc.is_repaired:
                             raise ValueError("Not a PDF")
                     partial.replace(target)
             with pymupdf.open(target) as doc:
-                rows.append({"id":key, "pages":len(doc), "bytes":target.stat().st_size,
-                             "sha256":hashlib.sha256(target.read_bytes()).hexdigest()})
-            print("Ready",key,rows[-1]["pages"],flush=True)
+                rows.append(
+                    {
+                        "id": key,
+                        "pages": len(doc),
+                        "bytes": target.stat().st_size,
+                        "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+                    }
+                )
+            print("Ready", key, rows[-1]["pages"], flush=True)
         except Exception as exc:
             print("Failed", key, str(exc), flush=True)
     if not only:
-        (SAMPLES.parent / "sources.json").write_text(json.dumps(rows, indent=2),encoding="utf-8")
-    if len(rows) != (len(only) if only else len(SEEDS)+4):
+        (SAMPLES.parent / "sources.json").write_text(json.dumps(rows, indent=2), encoding="utf-8")
+    if len(rows) != (len(only) if only else len(SEEDS) + 4):
         raise SystemExit("Some source PDFs are missing. Rerun to retry.")
 
 
@@ -100,11 +160,15 @@ def scan():
     source = SAMPLES / "1706.03762v1.pdf"
     with pymupdf.open(source) as pdf, pymupdf.open() as result:
         for page in pdf:
-            pix = page.get_pixmap(matrix=pymupdf.Matrix(2,2), alpha=False)
+            pix = page.get_pixmap(matrix=pymupdf.Matrix(2, 2), alpha=False)
             target = result.new_page(width=page.rect.width, height=page.rect.height)
             target.insert_image(target.rect, stream=pix.tobytes("jpeg", jpg_quality=92))
-        result.set_metadata({"title": "Attention Is All You Need (rasterized OCR test)",
-                             "subject": "Public v1 rasterized locally at 144 dpi. Not an official test file."})
+        result.set_metadata(
+            {
+                "title": "Attention Is All You Need (rasterized OCR test)",
+                "subject": "Public v1 rasterized locally at 144 dpi. Not an official test file.",
+            }
+        )
         result.save(SAMPLES / "attention-v1-scan-local.pdf", deflate=True)
 
 

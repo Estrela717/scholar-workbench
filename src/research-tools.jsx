@@ -1,11 +1,12 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 
-import {api,post,saveFile as download} from "./client";
-const request=(path,data,method)=>data===undefined?api(path):post(path,data,method);
+import { api, post, saveFile as download } from "./client";
+const request = (path, data, method) =>
+  data === undefined ? api(path) : post(path, data, method);
 
-export function FormulaCard({ formula, locate, notify, review=false }) {
+export function FormulaCard({ formula, locate, notify, review = false }) {
   const [latex, setLatex] = useState(""),
     [busy, setBusy] = useState(false),
     [reviewed, setReviewed] = useState(false);
@@ -116,4 +117,3 @@ export function FormulaCard({ formula, locate, notify, review=false }) {
     </div>
   );
 }
-

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BookOpen,
@@ -8,53 +8,29 @@ import {
   Network,
   PenLine,
   Settings,
-  Plus,
-  Search,
-  ArrowUpRight,
-  ArrowRight,
-  ChevronLeft,
   ChevronRight,
-  ChevronDown,
   Upload,
-  FileText,
-  Star,
-  MoreHorizontal,
-  Check,
   CheckCircle2,
   AlertCircle,
   Loader2,
   X,
-  Trash2,
-  Download,
-  ExternalLink,
-  Quote,
-  Sparkles,
-  Send,
-  Languages,
-  PanelLeftClose,
   RefreshCw,
-  Link2,
-  BarChart3,
   Database,
   FolderOpen,
-  Clock,
-  Command,
   Layers,
-  ScanText,
   ShieldCheck,
-  Copy,
   Menu,
 } from "lucide-react";
 import "./style.css";
 import "./national.css";
-import {PaperLibrary} from "./Library";
-import {Reader} from "./Reader";
-import {NetworkLab as GraphSpace} from "./NetworkLab";
-import {Discover} from "./Discovery";
+import { PaperLibrary } from "./Library";
+import { Reader } from "./Reader";
+import { NetworkLab as GraphSpace } from "./NetworkLab";
+import { Discover } from "./Discovery";
 import "./library.css";
-import {api, post, saveFile, label, brief} from "./client";
-import {ResearchDesk as QuestionSpace} from "./ResearchDesk";
-import {WritingStudio as WritingSpace} from "./WritingStudio";
+import { api, post, brief } from "./client";
+import { ResearchDesk as QuestionSpace } from "./ResearchDesk";
+import { WritingStudio as WritingSpace } from "./WritingStudio";
 
 const labels = {
   library: "文献库",
@@ -94,19 +70,31 @@ function App() {
     [uploading, setUploading] = useState(false),
     [uploadOpen, setUploadOpen] = useState(false),
     [mobile, setMobile] = useState(false);
-  const uploadRef = useRef(),folderRef=useRef(),autoPair=useRef(new Set()), backState=useRef({});
-  const [batch,setBatch]=useState(null);
-  const [graphScope,setGraphScope]=useState([]),[discoverDoc,setDiscoverDoc]=useState(null),[discoverQuery,setDiscoverQuery]=useState(""),[writingSeed,setWritingSeed]=useState(null);
-  const [prior,setPrior]=useState(null);
-  const leaveCheck=useRef(null);
-  const goto=key=>{
-    if(key!==tab&&leaveCheck.current&&!leaveCheck.current())return;
-    setMobile(false);setTab(key);window.scrollTo({top:0});
+  const uploadRef = useRef(),
+    folderRef = useRef(),
+    autoPair = useRef(new Set()),
+    backState = useRef({});
+  const [batch, setBatch] = useState(null);
+  const [graphScope, setGraphScope] = useState([]),
+    [discoverDoc, setDiscoverDoc] = useState(null),
+    [discoverQuery, setDiscoverQuery] = useState(""),
+    [writingSeed, setWritingSeed] = useState(null);
+  const [prior, setPrior] = useState(null);
+  const leaveCheck = useRef(null);
+  const goto = (key) => {
+    if (key !== tab && leaveCheck.current && !leaveCheck.current()) return;
+    setMobile(false);
+    setTab(key);
+    window.scrollTo({ top: 0 });
   };
-  useEffect(()=>{
-    if(tab==="reader"&&active&&page)sessionStorage.setItem("reading-position",JSON.stringify({active,page}));
-  },[tab,active,page]);
-  const [seed,setSeed]=useState(null);
+  useEffect(() => {
+    if (tab === "reader" && active && page)
+      sessionStorage.setItem(
+        "reading-position",
+        JSON.stringify({ active, page }),
+      );
+  }, [tab, active, page]);
+  const [seed, setSeed] = useState(null);
   const notify = (message, error = false) =>
     setToast({ message, error, id: Date.now() });
   async function refresh() {
@@ -121,18 +109,30 @@ function App() {
   useEffect(() => {
     refresh();
     try {
-      const pos=JSON.parse(sessionStorage.getItem("reading-position"));
-      if(pos?.active&&pos.page>0){setActive(pos.active);setPage(pos.page)}
-    }catch{}
-    const timer=setInterval(()=>{if(!document.hidden)refresh()},30000);
-    return ()=>clearInterval(timer)
+      const pos = JSON.parse(sessionStorage.getItem("reading-position"));
+      if (pos?.active && pos.page > 0) {
+        setActive(pos.active);
+        setPage(pos.page);
+      }
+    } catch {}
+    const timer = setInterval(() => {
+      if (!document.hidden) refresh();
+    }, 30000);
+    return () => clearInterval(timer);
   }, []);
-  const processing=docs.some(d=>["queued","parsing","indexing"].includes(d.status));
-  useEffect(()=>{
-    if(!processing)return;
-    const t=setInterval(()=>{if(!document.hidden)api("/documents?compact=true").then(setDocs).catch(()=>{})},2600);
-    return ()=>clearInterval(t)
-  },[processing]);
+  const processing = docs.some((d) =>
+    ["queued", "parsing", "indexing"].includes(d.status),
+  );
+  useEffect(() => {
+    if (!processing) return;
+    const t = setInterval(() => {
+      if (!document.hidden)
+        api("/documents?compact=true")
+          .then(setDocs)
+          .catch(() => {});
+    }, 2600);
+    return () => clearInterval(t);
+  }, [processing]);
   useEffect(() => {
     if (toast) {
       const timer = setTimeout(() => setToast(null), 6500);
@@ -140,43 +140,76 @@ function App() {
     }
   }, [toast]);
   function openSource(source) {
-    if(tab!=="reader")setPrior(tab);
+    if (tab !== "reader") setPrior(tab);
     setActive(source.doc_id);
     setPage(source.page || 1);
     setHighlight(source.id || null);
     goto("reader");
   }
-  async function upload(files,folder=false) {
-    if(uploading||stats?.review)return;
-    const list=Array.from(files).filter(f=>/\.pdf$/i.test(f.name)||f.type==="application/pdf");
-    if(!list.length)return notify("没有找到 PDF 文件。",true);
-    if(folder)list.sort((a,b)=>b.name.localeCompare(a.name,"en",{numeric:true}));
-    const report={added:0,existing:0,errors:[],total:list.length,done:0};
+  async function upload(files, folder = false) {
+    if (uploading || stats?.review) return;
+    const list = Array.from(files).filter(
+      (f) => /\.pdf$/i.test(f.name) || f.type === "application/pdf",
+    );
+    if (!list.length) return notify("没有找到 PDF 文件。", true);
+    if (folder)
+      list.sort((a, b) =>
+        b.name.localeCompare(a.name, "en", { numeric: true }),
+      );
+    const report = {
+      added: 0,
+      existing: 0,
+      errors: [],
+      total: list.length,
+      done: 0,
+    };
     setUploading(true);
     for (const file of list) {
-      setBatch({...report,current:file.name});
+      setBatch({ ...report, current: file.name });
       try {
-        if(file.size>256*1024*1024)throw new Error("超过 256 MiB");
+        if (file.size > 256 * 1024 * 1024) throw new Error("超过 256 MiB");
         const body = new FormData();
         body.append("file", file, file.name);
         const r = await api("/documents", { method: "POST", body });
-        if(r.duplicate)report.existing++;else report.added++;
-        if(!r.duplicate)autoPair.current.add(r.document.id);
-        setActive(r.document.id);setHighlight(null);setPage(1);
+        if (r.duplicate) report.existing++;
+        else report.added++;
+        if (!r.duplicate) autoPair.current.add(r.document.id);
+        setActive(r.document.id);
+        setHighlight(null);
+        setPage(1);
       } catch (e) {
-        report.errors.push(file.name+" · "+(e.message==="Failed to fetch"?"读取中断，请确认文件未被移动且服务仍在运行。":e.message));
+        report.errors.push(
+          file.name +
+            " · " +
+            (e.message === "Failed to fetch"
+              ? "读取中断，请确认文件未被移动且服务仍在运行。"
+              : e.message),
+        );
       }
       report.done++;
     }
     setUploading(false);
-    if(report.errors.length)setBatch({...report,current:null});
+    if (report.errors.length) setBatch({ ...report, current: null });
     else {
-      setBatch(null);setUploadOpen(false);
-      notify(report.added?"已加入 "+report.added+" 份文档，正在后台解析"+(report.existing?"，跳过 "+report.existing+" 份相同文件":""):"文献库中已有相同的 "+report.existing+" 份 PDF");
+      setBatch(null);
+      setUploadOpen(false);
+      notify(
+        report.added
+          ? "已加入 " +
+              report.added +
+              " 份文档，正在后台解析" +
+              (report.existing
+                ? "，跳过 " + report.existing + " 份相同文件"
+                : "")
+          : "文献库中已有相同的 " + report.existing + " 份 PDF",
+      );
     }
-    goto("library");refresh();
+    goto("library");
+    refresh();
   }
-  const ready = docs.filter((d) => d.status === "ready"||d.status==="indexing");
+  const ready = docs.filter(
+    (d) => d.status === "ready" || d.status === "indexing",
+  );
   const context = {
     docs,
     ready,
@@ -190,14 +223,40 @@ function App() {
     notify,
     refresh,
     stats,
-    setTab:goto,
-    seed,autoPair,prior,backState,graphScope,discoverDoc,discoverQuery,writingSeed,leaveCheck,
-    clearWritingSeed:()=>setWritingSeed(null),
-    onGraph:scope=>{delete backState.current.graph;setGraphScope(scope);goto("graph")},
-    onDiscover:(id,query="")=>{delete backState.current.discover;setDiscoverDoc(id);setDiscoverQuery(query);goto("discover")},
-    onWrite:value=>{delete backState.current.write;setWritingSeed(value);goto("write")},
-    consumeSeed:()=>setSeed(null),
-    onAsk: (docs,query="")=>{if(docs.length>30)return notify("联合问答一次最多选择 30 篇文献",true);setSeed({docs,query});goto("ask")},
+    setTab: goto,
+    seed,
+    autoPair,
+    prior,
+    backState,
+    graphScope,
+    discoverDoc,
+    discoverQuery,
+    writingSeed,
+    leaveCheck,
+    clearWritingSeed: () => setWritingSeed(null),
+    onGraph: (scope) => {
+      delete backState.current.graph;
+      setGraphScope(scope);
+      goto("graph");
+    },
+    onDiscover: (id, query = "") => {
+      delete backState.current.discover;
+      setDiscoverDoc(id);
+      setDiscoverQuery(query);
+      goto("discover");
+    },
+    onWrite: (value) => {
+      delete backState.current.write;
+      setWritingSeed(value);
+      goto("write");
+    },
+    consumeSeed: () => setSeed(null),
+    onAsk: (docs, query = "") => {
+      if (docs.length > 30)
+        return notify("联合问答一次最多选择 30 篇文献", true);
+      setSeed({ docs, query });
+      goto("ask");
+    },
   };
   return (
     <div className="app-shell">
@@ -213,10 +272,19 @@ function App() {
             <small>科研文献工作台</small>
           </div>
         </div>
-        <button className="workspace-switch" onClick={()=>goto("settings")} aria-label="工作空间设置">
-          <span className="workspace-avatar"><Database size={16}/></span>
-          <div><b>{stats?.review?"评审空间":"我的研究空间"}</b><small>{stats?.review?"独立示例库":"本地文献库"}</small></div>
-          <ChevronRight size={15}/>
+        <button
+          className="workspace-switch"
+          onClick={() => goto("settings")}
+          aria-label="工作空间设置"
+        >
+          <span className="workspace-avatar">
+            <Database size={16} />
+          </span>
+          <div>
+            <b>{stats?.review ? "评审空间" : "我的研究空间"}</b>
+            <small>{stats?.review ? "独立示例库" : "本地文献库"}</small>
+          </div>
+          <ChevronRight size={15} />
         </button>
         <div className="nav-label">研究工作流</div>
         <nav>
@@ -225,9 +293,13 @@ function App() {
               key={key}
               className={tab === key ? "active" : ""}
               onClick={() => {
-                if(key==="graph")setGraphScope([]);
-                delete backState.current[key];if(key==="discover"){setDiscoverDoc(null);setDiscoverQuery("")}
-                if(key==="reader")setPrior(null);
+                if (key === "graph") setGraphScope([]);
+                delete backState.current[key];
+                if (key === "discover") {
+                  setDiscoverDoc(null);
+                  setDiscoverQuery("");
+                }
+                if (key === "reader") setPrior(null);
                 goto(key);
               }}
             >
@@ -247,21 +319,32 @@ function App() {
             工作台设置
           </button>
           <div className="profile">
-            <div className="profile-avatar"><Layers size={17}/></div>
+            <div className="profile-avatar">
+              <Layers size={17} />
+            </div>
             <div>
               <b>知研 2.0</b>
               <small>SCHOLAR WORKBENCH</small>
             </div>
-            <span className={stats?.model?.available?"online-dot":"offline-dot"} />
+            <span
+              className={stats?.model?.available ? "online-dot" : "offline-dot"}
+            />
           </div>
         </div>
       </aside>
-      {mobile&&<button className="menu-shade" aria-label="关闭侧栏" onClick={()=>setMobile(false)}/>}
+      {mobile && (
+        <button
+          className="menu-shade"
+          aria-label="关闭侧栏"
+          onClick={() => setMobile(false)}
+        />
+      )}
       <div className="main-shell">
         <header className="topbar">
           <div className="breadcrumb">
             <button
-              aria-label="导航菜单" className="mobile-menu icon-btn"
+              aria-label="导航菜单"
+              className="mobile-menu icon-btn"
               onClick={() => setMobile(!mobile)}
             >
               <Menu size={20} />
@@ -277,24 +360,54 @@ function App() {
                   stats?.model.available ? "online-dot" : "offline-dot"
                 }
               />
-              {stats?.model.available ? stats.model.provider==="ollama"?"本地模型已连接":"模型服务已连接" : "检查模型连接"}
+              {stats?.model.available
+                ? stats.model.provider === "ollama"
+                  ? "本地模型已连接"
+                  : "模型服务已连接"
+                : "检查模型连接"}
             </span>
             <button className="icon-btn" title="刷新状态" onClick={refresh}>
               <RefreshCw size={16} />
             </button>
-            <button className="avatar-small" aria-label="工作台设置" onClick={()=>goto("settings")}>研</button>
-            {stats?.review&&<form action="/review/logout" method="post" onSubmit={e=>{
-              if(leaveCheck.current&&!leaveCheck.current()){e.preventDefault();return}
-              sessionStorage.removeItem("open-research");
-              sessionStorage.removeItem("reading-position");
-              localStorage.removeItem("scholar-research-space");
-            }}><button className="review-logout" type="submit" name="confirm" value="yes">退出评审</button></form>}
+            <button
+              className="avatar-small"
+              aria-label="工作台设置"
+              onClick={() => goto("settings")}
+            >
+              研
+            </button>
+            {stats?.review && (
+              <form
+                action="/review/logout"
+                method="post"
+                onSubmit={(e) => {
+                  if (leaveCheck.current && !leaveCheck.current()) {
+                    e.preventDefault();
+                    return;
+                  }
+                  sessionStorage.removeItem("open-research");
+                  sessionStorage.removeItem("reading-position");
+                  localStorage.removeItem("scholar-research-space");
+                }}
+              >
+                <button
+                  className="review-logout"
+                  type="submit"
+                  name="confirm"
+                  value="yes"
+                >
+                  退出评审
+                </button>
+              </form>
+            )}
           </div>
         </header>
         <main
           className={tab === "reader" ? "content reading-content" : "content"}
         >
-          {tab==="library"&&<PaperLibrary {...context} onImport={()=>setUploadOpen(true)}/>}
+          {tab === "library" && (
+            <PaperLibrary {...context} onImport={() => setUploadOpen(true)} />
+          )}
           {tab === "reader" && <Reader {...context} />}
           {tab === "ask" && <QuestionSpace {...context} />}
           {tab === "discover" && <Discover {...context} />}
@@ -309,8 +422,15 @@ function App() {
       </div>
       <input
         ref={folderRef}
-        type="file" multiple webkitdirectory="" hidden
-        onChange={async e=>{const el=e.currentTarget;if(el.files.length)await upload(el.files,true);el.value=""}}
+        type="file"
+        multiple
+        webkitdirectory=""
+        hidden
+        onChange={async (e) => {
+          const el = e.currentTarget;
+          if (el.files.length) await upload(el.files, true);
+          el.value = "";
+        }}
       />
       <input
         ref={uploadRef}
@@ -319,7 +439,7 @@ function App() {
         multiple
         hidden
         onChange={async (e) => {
-          const el=e.currentTarget;
+          const el = e.currentTarget;
           await upload(el.files);
           el.value = "";
         }}
@@ -327,7 +447,12 @@ function App() {
       {uploadOpen && (
         <div
           className="modal-backdrop"
-          onClick={() => {if(!uploading){setBatch(null);setUploadOpen(false)}}}
+          onClick={() => {
+            if (!uploading) {
+              setBatch(null);
+              setUploadOpen(false);
+            }
+          }}
         >
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-title">
@@ -336,7 +461,10 @@ function App() {
                 className="icon-btn"
                 disabled={uploading}
                 aria-label="关闭导入窗口"
-                onClick={() => {setBatch(null);setUploadOpen(false)}}
+                onClick={() => {
+                  setBatch(null);
+                  setUploadOpen(false);
+                }}
               >
                 <X />
               </button>
@@ -344,7 +472,9 @@ function App() {
             <p className="muted">
               支持论文、扫描件与长篇文档。文件保存在你的电脑上。
             </p>
-            <button type="button" disabled={uploading}
+            <button
+              type="button"
+              disabled={uploading}
               className="dropzone"
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
@@ -359,14 +489,42 @@ function App() {
                 <Upload size={35} />
               )}
               <b>
-                {uploading ? "导入进度 "+(batch?.done||0)+" / "+(batch?.total||0) : "拖放 PDF 到这里，或点击选择"}
+                {uploading
+                  ? "导入进度 " +
+                    (batch?.done || 0) +
+                    " / " +
+                    (batch?.total || 0)
+                  : "拖放 PDF 到这里，或点击选择"}
               </b>
-              <span>{batch?.current?brief(batch.current,56):"支持批量选择 · 单个文件最大 256 MiB"}</span>
-              {uploading&&<progress value={batch?.done||0} max={batch?.total||1}/>}
+              <span>
+                {batch?.current
+                  ? brief(batch.current, 56)
+                  : "支持批量选择 · 单个文件最大 256 MiB"}
+              </span>
+              {uploading && (
+                <progress value={batch?.done || 0} max={batch?.total || 1} />
+              )}
             </button>
-            {!uploading&&<button className="button secondary folder-input" onClick={()=>folderRef.current.click()}><FolderOpen size={16}/>选择 PDF 文件夹</button>}
-            {!uploading&&!!batch?.errors?.length&&<div role="alert" className="upload-failures"><b>接收 {batch.added} 份，跳过 {batch.existing} 份重复文件，{batch.errors.length} 份未接收</b>
-              {batch.errors.map((error,i)=><p key={i}>{error}</p>)}</div>}
+            {!uploading && (
+              <button
+                className="button secondary folder-input"
+                onClick={() => folderRef.current.click()}
+              >
+                <FolderOpen size={16} />
+                选择 PDF 文件夹
+              </button>
+            )}
+            {!uploading && !!batch?.errors?.length && (
+              <div role="alert" className="upload-failures">
+                <b>
+                  接收 {batch.added} 份，跳过 {batch.existing} 份重复文件，
+                  {batch.errors.length} 份未接收
+                </b>
+                {batch.errors.map((error, i) => (
+                  <p key={i}>{error}</p>
+                ))}
+              </div>
+            )}
             <div className="info-line">
               <ShieldCheck size={16} />
               原文位置会随解析保留，回答可以直接回溯证据。
@@ -445,7 +603,9 @@ function SettingsSpace({ stats, docs, notify, refresh }) {
             </span>
           </div>
           <p>
-            {stats?.model?.provider==="compatible"?"使用兼容接口。所选证据与问题将发给配置的模型服务。":"生成和向量模型由 Ollama 提供。首次加载和长文翻译可能需要等待。"}
+            {stats?.model?.provider === "compatible"
+              ? "使用兼容接口。所选证据与问题将发给配置的模型服务。"
+              : "生成和向量模型由 Ollama 提供。首次加载和长文翻译可能需要等待。"}
           </p>
           <button className="button secondary small" onClick={refresh}>
             <RefreshCw size={15} />
@@ -466,7 +626,9 @@ function SettingsSpace({ stats, docs, notify, refresh }) {
           </p>
           <div className="info-line">
             <CheckCircle2 size={16} />
-            {stats?.review?"评审空间已启用登录保护":"检查访问范围请查看启动配置"}
+            {stats?.review
+              ? "评审空间已启用登录保护"
+              : "检查访问范围请查看启动配置"}
           </div>
         </div>
       </div>

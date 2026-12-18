@@ -4,22 +4,23 @@ import sqlite3
 import unicodedata
 from contextlib import contextmanager
 from datetime import datetime, timezone
+
 from .config import DATA
 
 
 def index_terms(text):
     """FTS5 unicode61 treats a whole Chinese sentence as a token. Add bigrams at write time."""
-    text = unicodedata.normalize('NFKC', text).casefold()
-    sequences = re.findall(r'[\u3400-\u9fff]+|[^\W_]+', text)
+    text = unicodedata.normalize("NFKC", text).casefold()
+    sequences = re.findall(r"[\u3400-\u9fff]+|[^\W_]+", text)
     for part in sequences:
-        if '\u3400' <= part[0] <= '\u9fff' and len(part) > 1:
-            yield from (part[i:i+2] for i in range(len(part)-1))
+        if "\u3400" <= part[0] <= "\u9fff" and len(part) > 1:
+            yield from (part[i : i + 2] for i in range(len(part) - 1))
         else:
             yield part
 
 
 def fts_text(text):
-    return ' '.join(index_terms(text or ''))
+    return " ".join(index_terms(text or ""))
 
 
 def now():
@@ -28,10 +29,10 @@ def now():
 
 @contextmanager
 def connect():
-    connection = sqlite3.connect(DATA / 'library.sqlite3', timeout=30)
+    connection = sqlite3.connect(DATA / "library.sqlite3", timeout=30)
     connection.row_factory = sqlite3.Row
-    connection.create_function('fts_text', 1, fts_text, deterministic=True)
-    connection.execute('PRAGMA foreign_keys=ON')
+    connection.create_function("fts_text", 1, fts_text, deterministic=True)
+    connection.execute("PRAGMA foreign_keys=ON")
     try:
         yield connection
         connection.commit()
@@ -44,7 +45,7 @@ def connect():
 
 def init_db():
     with connect() as db:
-        db.executescript('''
+        db.executescript("""
         PRAGMA journal_mode=WAL;
         CREATE TABLE IF NOT EXISTS documents (
             id TEXT PRIMARY KEY, filename TEXT NOT NULL, title TEXT NOT NULL,
@@ -145,42 +146,54 @@ def init_db():
             status TEXT NOT NULL, completed INTEGER DEFAULT 0, total INTEGER DEFAULT 0,
             error TEXT DEFAULT '', updated_at TEXT NOT NULL
         );
-        ''')
+        """)
         if not db.execute("SELECT 1 FROM schema_revisions WHERE revision='fts-v1'").fetchone():
-            db.execute('INSERT OR REPLACE INTO passage_index(rowid,terms) SELECT id,fts_text(text) FROM chunks')
+            db.execute(
+                "INSERT OR REPLACE INTO passage_index(rowid,terms) SELECT id,fts_text(text) FROM chunks"
+            )
             db.execute("INSERT INTO schema_revisions VALUES('fts-v1')")
         if not db.execute("SELECT 1 FROM schema_revisions WHERE revision='subscriptions-v2'").fetchone():
             db.execute("INSERT OR IGNORE INTO subscriptions SELECT 'local',* FROM tracking_topics")
-            db.execute("INSERT OR IGNORE INTO topic_papers SELECT 'local',* FROM discoveries WHERE topic IN (SELECT topic FROM tracking_topics)")
+            db.execute(
+                "INSERT OR IGNORE INTO topic_papers SELECT 'local',* FROM discoveries WHERE topic IN (SELECT topic FROM tracking_topics)"
+            )
             db.execute("INSERT INTO schema_revisions VALUES('subscriptions-v2')")
         if not db.execute("SELECT 1 FROM schema_revisions WHERE revision='drafts-v2'").fetchone():
-            db.execute("INSERT OR IGNORE INTO drafts SELECT 'local',id,'legacy',title,text,text,"
-                       "json_object('sources',json(CASE WHEN json_valid(sources) THEN sources ELSE '[]' END)),"
-                       "created_at,created_at,1 FROM notes")
+            db.execute(
+                "INSERT OR IGNORE INTO drafts SELECT 'local',id,'legacy',title,text,text,"
+                "json_object('sources',json(CASE WHEN json_valid(sources) THEN sources ELSE '[]' END)),"
+                "created_at,created_at,1 FROM notes"
+            )
             db.execute("INSERT INTO schema_revisions VALUES('drafts-v2')")
 
 
 def recover_interrupted():
     """Only the serving process recovers leases. CLI imports must not cancel other jobs."""
     with connect() as db:
-        db.execute("UPDATE documents SET status='interrupted',error='上次解析被中断，请重新解析' WHERE status IN ('queued','parsing')")
-        db.execute("UPDATE documents SET status='ready',error='上次索引被中断，已保留已有向量，可继续索引' WHERE status='indexing'")
-        db.execute("UPDATE translation_jobs SET status='interrupted',error='服务重启，已完成译文仍保留，可继续' WHERE status IN ('running','queued')")
+        db.execute(
+            "UPDATE documents SET status='interrupted',error='上次解析被中断，请重新解析' WHERE status IN ('queued','parsing')"
+        )
+        db.execute(
+            "UPDATE documents SET status='ready',error='上次索引被中断，已保留已有向量，可继续索引' WHERE status='indexing'"
+        )
+        db.execute(
+            "UPDATE translation_jobs SET status='interrupted',error='服务重启，已完成译文仍保留，可继续' WHERE status IN ('running','queued')"
+        )
 
 
 def record(kind, message):
     with connect() as db:
-        db.execute('INSERT INTO activity(kind,message,created_at) VALUES(?,?,?)', (kind, message, now()))
+        db.execute("INSERT INTO activity(kind,message,created_at) VALUES(?,?,?)", (kind, message, now()))
 
 
 def document(doc_id):
     with connect() as db:
-        row = db.execute('SELECT * FROM documents WHERE id=?', (doc_id,)).fetchone()
+        row = db.execute("SELECT * FROM documents WHERE id=?", (doc_id,)).fetchone()
     return decode_document(row) if row else None
 
 
 def decode_document(row):
     result = dict(row)
-    for key in ('metadata', 'warnings'):
+    for key in ("metadata", "warnings"):
         result[key] = json.loads(result[key])
     return result

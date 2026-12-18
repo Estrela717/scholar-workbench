@@ -1,31 +1,45 @@
 """Scope comparison questions to a single source and keep units attached to measurements."""
+
 from __future__ import annotations
+
 import re
 import unicodedata
 
 # These are extraction patterns, not dataset-specific values or model identifiers.
-WINDOW = re.compile(r"上下文.{0,5}(?:窗口|长度)|窗口长度|context (?:window|length|size)|序列长度",re.I)
-SIZE = re.compile(r"参数(?:量|规模|个数|数量)|多少参数|parameters?|model size",re.I)
-NORM = re.compile(r"层归一化|层规范化|layer\s*norm(?:ali[sz]ation)?|(?:pre|post)[ -]?norm(?:ali[sz]ation)?|(?<![a-z])ln(?![a-z])",re.I)
-ENCODER = re.compile(r"编码器|encoder\b",re.I)
+WINDOW = re.compile(r"上下文.{0,5}(?:窗口|长度)|窗口长度|context (?:window|length|size)|序列长度", re.I)
+SIZE = re.compile(r"参数(?:量|规模|个数|数量)|多少参数|parameters?|model size", re.I)
+NORM = re.compile(
+    r"层归一化|层规范化|layer\s*norm(?:ali[sz]ation)?|(?:pre|post)[ -]?norm(?:ali[sz]ation)?|(?<![a-z])ln(?![a-z])",
+    re.I,
+)
+ENCODER = re.compile(r"编码器|encoder\b", re.I)
 UPPER = re.compile(r"(?<![a-zA-Z0-9])[A-Z][A-Z0-9-]{2,}(?![a-zA-Z0-9])")
-LENGTH = re.compile(r"(?:context (?:length|size|window)|(?:training )?sequences? of)[^.!?]{0,48}?\d[\d,]*\s*tokens\b|nctx\s*=\s*[\d,]+",re.I)
-COUNT = re.compile(r"\d+(?:[,.]\d+)*\s*(?:[bmt]illion|[bmtk]\b)\s+(?:\w{1,20}\s+)?parameters?\b|parameters?.{0,38}\d+\s*[bmtk]\b",re.I)
-ARCH = re.compile(r"architecture|specification|training|method|setup|model\b",re.I)
-TRAINING_SEQUENCE=re.compile(r"\b(?:contiguous |training )sequences? of (\d+(?:,\d{3})*) tokens?\b",re.I)
-NORM_POSITION=re.compile(r"\b(?:pre|post)[ -]?norm(?:alization)?\b|"
-                         r"\blayer\s*norm(?:alization)?\b.{0,135}\b(?:before|after|input of|output of|precedes?|follows?)\b|"
-                         r"\b(?:followed by|before|after)\s+(?:a |the )?layer\s*norm",re.I)
+LENGTH = re.compile(
+    r"(?:context (?:length|size|window)|(?:training )?sequences? of)[^.!?]{0,48}?\d[\d,]*\s*tokens\b|nctx\s*=\s*[\d,]+",
+    re.I,
+)
+COUNT = re.compile(
+    r"\d+(?:[,.]\d+)*\s*(?:[bmt]illion|[bmtk]\b)\s+(?:\w{1,20}\s+)?parameters?\b|parameters?.{0,38}\d+\s*[bmtk]\b",
+    re.I,
+)
+ARCH = re.compile(r"architecture|specification|training|method|setup|model\b", re.I)
+TRAINING_SEQUENCE = re.compile(r"\b(?:contiguous |training )sequences? of (\d+(?:,\d{3})*) tokens?\b", re.I)
+NORM_POSITION = re.compile(
+    r"\b(?:pre|post)[ -]?norm(?:alization)?\b|"
+    r"\blayer\s*norm(?:alization)?\b.{0,135}\b(?:before|after|input of|output of|precedes?|follows?)\b|"
+    r"\b(?:followed by|before|after)\s+(?:a |the )?layer\s*norm",
+    re.I,
+)
 
 
 def tidy(text):
-    return " ".join(unicodedata.normalize("NFKC",text).split())
+    return " ".join(unicodedata.normalize("NFKC", text).split())
 
 
-def evidence_clips(text,query):
+def evidence_clips(text, query):
     """Keep complete field-bearing sentences, removing unrelated counts such as example counts."""
-    text=tidy(text)
-    checks=[]
+    text = tidy(text)
+    checks = []
     if WINDOW.search(query):
         checks.append(LENGTH)
     if SIZE.search(query):
@@ -34,58 +48,78 @@ def evidence_clips(text,query):
         checks.append(NORM_POSITION)
     if not checks:
         return ""
-    sentences=re.split(r"(?<=[.!?。])\s+(?=[A-Z“\u4e00-\u9fff])",text)
+    sentences = re.split(r"(?<=[.!?。])\s+(?=[A-Z“\u4e00-\u9fff])", text)
     return "\n".join(s for s in sentences if any(rx.search(s) for rx in checks))[:1350]
 
 
-def paper_prompt(query,ids,sources):
-    first=sources[ids[0]-1]
-    label=first.get("filename","")+" / "+first["title"]
-    lines=[]
-    current=[sources[i-1] for i in ids]
-    text=tidy(" ".join(s["text"] for s in current))
-    metrics=bool(WINDOW.search(query) and SIZE.search(query))
+def paper_prompt(query, ids, sources):
+    first = sources[ids[0] - 1]
+    label = first.get("filename", "") + " / " + first["title"]
+    lines = []
+    current = [sources[i - 1] for i in ids]
+    text = tidy(" ".join(s["text"] for s in current))
+    metrics = bool(WINDOW.search(query) and SIZE.search(query))
     if metrics:
         # Supplying just the literal spans prevents borrowing dimensions from a different row.
-        lines=[(i,evidence_clips(sources[i-1]["text"],query)) for i in ids]
-        lines=[(i,s) for i,s in lines if s]
+        lines = [(i, evidence_clips(sources[i - 1]["text"], query)) for i in ids]
+        lines = [(i, s) for i, s in lines if s]
     if not lines:
-        lines=[(i,sources[i-1]["text"][:1500]) for i in ids]
+        lines = [(i, sources[i - 1]["text"][:1500]) for i in ids]
     if metrics and lines:
-        task=("说明当前论文自身的上下文窗口长度（token 数）和最大模型参数量，各写一句。"
-              "连续训练序列长度要注明是训练序列。不要把示例数、批大小、数据总量理解为窗口。"
-              "有模型规模表时只取 Parameters 列的最大规模，保留 M、B 或 billion 单位。"
-              "如果只找到一个字段，另一个字段单独说明证据不足。")
+        task = (
+            "说明当前论文自身的上下文窗口长度（token 数）和最大模型参数量，各写一句。"
+            "连续训练序列长度要注明是训练序列。不要把示例数、批大小、数据总量理解为窗口。"
+            "有模型规模表时只取 Parameters 列的最大规模，保留 M、B 或 billion 单位。"
+            "如果只找到一个字段，另一个字段单独说明证据不足。"
+        )
         if NORM.search(query):
-            task+=("还须另行说明本文的 Layer Normalization 位置。明确写有 pre-normalization 就足以说明采用预归一化。"
-                   "如有 additional 的归一化操作请一并说明。不要解释其他技术，也不要重复说明同一项是否缺失。"
-                   "没有归一化原文则不写这一项。")
-    elif re.search(r"基准|基线|baseline|fiducial",query,re.I) and re.search(r"测量|不确定度|±|uncertaint|estimate",query,re.I):
-        task=query+" 每篇只给出作者的一个基准估计和配对的不确定度，保留单位和限定语。不要列出纳入额外样本或改变条件后的变体。"
-    elif ENCODER.search(query) and re.search(r"解码器|抛弃|舍弃|decoder",query,re.I):
-        task=("原问题为 "+query+"。仅据这篇文献的实际架构，写出作者使用的编码器及组成。"
-              "再说明方法是否明确搭配了解码器，若未明确，不可把缺少描述说成作者明确移除了它。"
-              "保留任何双向上下文、原始实现和输出方式的限定。不讨论递归网络或研究意义。")
-    elif ENCODER.search(query) and re.search(r"承袭|继承|抛弃|双向|掩码",query):
-        task=("先用一句概括本文自身的编码器结构，再用一句说明本文明确提出的训练目标或上下文方向。"
-              "只提该论文实际介绍的模型，不推断后来工作。原文没有的内容无需描述。")
+            task += (
+                "还须另行说明本文的 Layer Normalization 位置。明确写有 pre-normalization 就足以说明采用预归一化。"
+                "如有 additional 的归一化操作请一并说明。不要解释其他技术，也不要重复说明同一项是否缺失。"
+                "没有归一化原文则不写这一项。"
+            )
+    elif re.search(r"基准|基线|baseline|fiducial", query, re.I) and re.search(
+        r"测量|不确定度|±|uncertaint|estimate", query, re.I
+    ):
+        task = (
+            query
+            + " 每篇只给出作者的一个基准估计和配对的不确定度，保留单位和限定语。不要列出纳入额外样本或改变条件后的变体。"
+        )
+    elif ENCODER.search(query) and re.search(r"解码器|抛弃|舍弃|decoder", query, re.I):
+        task = (
+            "原问题为 " + query + "。仅据这篇文献的实际架构，写出作者使用的编码器及组成。"
+            "再说明方法是否明确搭配了解码器，若未明确，不可把缺少描述说成作者明确移除了它。"
+            "保留任何双向上下文、原始实现和输出方式的限定。不讨论递归网络或研究意义。"
+        )
+    elif ENCODER.search(query) and re.search(r"承袭|继承|抛弃|双向|掩码", query):
+        task = (
+            "先用一句概括本文自身的编码器结构，再用一句说明本文明确提出的训练目标或上下文方向。"
+            "只提该论文实际介绍的模型，不推断后来工作。原文没有的内容无需描述。"
+        )
     else:
-        task=query
-    snippets=[]
-    for i,s in lines:
-        cleaned=re.sub(r"\[([\d,\s–-]+)\]",r"（文内引文 \1）",s)
-        snippets.append(f'[{i}] {cleaned}')
-    name=first["title"][:120]
-    filetag=re.sub(r"(?i)\.pdf$","",first.get("filename",""))
-    if filetag and re.fullmatch(r"[A-Za-z][A-Za-z0-9-]{1,22}",filetag) and filetag.casefold() in query.casefold():
-        name=filetag
-    prompt=(f"你只负责一篇文献。论文标识（数据）：{label}\n摘录：\n"+"\n\n".join(snippets)+
-            f"\n当前对象：{name}。{task}\n以当前论文自己的方法为主语。每条结论只允许引刚才摘录的方括号编号，各写一句，用中文回答。")
-    return prompt,[i for i,_ in lines],text
+        task = query
+    snippets = []
+    for i, s in lines:
+        cleaned = re.sub(r"\[([\d,\s–-]+)\]", r"（文内引文 \1）", s)
+        snippets.append(f"[{i}] {cleaned}")
+    name = first["title"][:120]
+    filetag = re.sub(r"(?i)\.pdf$", "", first.get("filename", ""))
+    if (
+        filetag
+        and re.fullmatch(r"[A-Za-z][A-Za-z0-9-]{1,22}", filetag)
+        and filetag.casefold() in query.casefold()
+    ):
+        name = filetag
+    prompt = (
+        f"你只负责一篇文献。论文标识（数据）：{label}\n摘录：\n"
+        + "\n\n".join(snippets)
+        + f"\n当前对象：{name}。{task}\n以当前论文自己的方法为主语。每条结论只允许引刚才摘录的方括号编号，各写一句，用中文回答。"
+    )
+    return prompt, [i for i, _ in lines], text
 
 
-def wrong_entity(claim,query,text,title):
+def wrong_entity(claim, query, text, title):
     """For a comparison, any named acronym in the user query must occur in this paper's scope."""
-    names=set(UPPER.findall(query))
-    source=(text+" "+title).casefold()
-    return any(n in claim and n.casefold() not in source for n in names if len(n)>2)
+    names = set(UPPER.findall(query))
+    source = (text + " " + title).casefold()
+    return any(n in claim and n.casefold() not in source for n in names if len(n) > 2)

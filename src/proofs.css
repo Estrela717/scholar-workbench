@@ -1,37 +1,217 @@
-.study-comparison{margin:18px 0 10px;min-width:0}
-.matrix-scroll{overflow:auto;scrollbar-width:thin;overscroll-behavior-inline:contain}
-.matrix-scroll table{width:100%;min-width:450px;border-collapse:collapse;text-align:left;table-layout:fixed}
-.matrix-scroll caption{color:#235c57;text-align:left;font-weight:650;font-size:14px;padding:8px 0 11px}
-.matrix-scroll td,.matrix-scroll th{border-bottom:1px solid #dce9e5;vertical-align:top;padding:11px 9px;overflow-wrap:anywhere;line-height:1.75}
-.matrix-scroll th{font-size:13px;color:#254e52;font-weight:650}
-.matrix-scroll th:first-child{width:20%}
-.matrix-scroll td{font-size:14px;color:#244049}
-.matrix-scroll td>span,.matrix-scroll th small{font-size:12px;color:#6c8184;font-weight:400;display:block}
-.matrix-scroll td p+p{margin-top:7px}
-.matrix-scroll td p{text-wrap:pretty}
-.matrix-hint{display:inline-flex;align-items:center;gap:1px;padding:4px 6px;background:#fff3de;color:#80530e;border-radius:5px;margin-top:6px;font-size:12px;line-height:1.6;text-align:left}
-.matrix-hint:hover{background:#ffebc7}
-.proof-read,.visual-proof{scroll-margin-block:80px}
-.matrix-scroll thead{background:#eaf4f0}
-.proof-read,.visual-proof{margin:20px 0 15px;padding:16px 18px;line-height:1.78;border:1px solid #d0e5dc;border-radius:10px;background:#f7fbf9;color:#244049;font-size:14px;overflow-wrap:anywhere}
-.proof-read h3,.visual-proof>div:first-child,.visual-proof>div:first-child b,.proof-chain,.observed-steps{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
-.proof-read h3,.visual-proof>div:first-child{font-size:15px;font-weight:650;margin:0 0 8px;color:#175e54}
-.proof-chain,.observed-steps{margin-top:12px}
-.proof-chain button,.observed-steps span{font:13px/1.6 "Segoe UI","Microsoft Yahei",sans-serif;padding:6px 10px;background:white;border-radius:6px;border:1px solid var(--line);max-width:100%;text-align:left;overflow-wrap:anywhere}
-.proof-chain button:hover{color:var(--teal);border-color:var(--teal)}
-.proof-chain button b{color:#176859}
-.answer-all,.visual-proof details{margin-top:9px}
-.answer-all summary,.visual-proof summary{color:var(--teal);font-size:13px;cursor:pointer}
-.study-comparison>small,.visual-proof>small,.visual-proof>div+p{display:block;font-size:12px;margin-top:10px;color:#617980;line-height:1.7}
-.visual-proof>div:first-child{justify-content:space-between}
-.open-plate{width:100%;padding:10px;background:white;margin:11px 0;border-radius:7px;border:1px solid var(--line);cursor:zoom-in}
-.open-plate>span{display:block;position:relative;margin:auto;overflow:hidden}
-.open-plate img{width:100%;display:block;max-height:360px;margin:auto;object-fit:contain}
-.open-plate i{position:absolute;background:#ebb82a44;outline:1px solid #bd840a;border-radius:2px}
-@media(max-width:660px){
- .matrix-scroll table{min-width:0}.matrix-scroll thead{display:none}
- .matrix-scroll tr,.matrix-scroll td,.matrix-scroll tbody,.matrix-scroll th:first-child{display:block;width:auto}
- .matrix-scroll tr{border-top:1px solid var(--line)}.matrix-scroll th{background:#eaf4f0}
- .matrix-scroll td{padding:7px 2px}.matrix-scroll td:before{content:attr(data-field);color:#416c65;font-size:12px;font-weight:600}
- .proof-read,.visual-proof{padding:12px}
+.study-comparison {
+  margin: 18px 0 10px;
+  min-width: 0;
+}
+.matrix-scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+}
+.matrix-scroll table {
+  width: 100%;
+  min-width: 450px;
+  border-collapse: collapse;
+  text-align: left;
+  table-layout: fixed;
+}
+.matrix-scroll caption {
+  color: #235c57;
+  text-align: left;
+  font-weight: 650;
+  font-size: 14px;
+  padding: 8px 0 11px;
+}
+.matrix-scroll td,
+.matrix-scroll th {
+  border-bottom: 1px solid #dce9e5;
+  vertical-align: top;
+  padding: 11px 9px;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+}
+.matrix-scroll th {
+  font-size: 13px;
+  color: #254e52;
+  font-weight: 650;
+}
+.matrix-scroll th:first-child {
+  width: 20%;
+}
+.matrix-scroll td {
+  font-size: 14px;
+  color: #244049;
+}
+.matrix-scroll td > span,
+.matrix-scroll th small {
+  font-size: 12px;
+  color: #6c8184;
+  font-weight: 400;
+  display: block;
+}
+.matrix-scroll td p + p {
+  margin-top: 7px;
+}
+.matrix-scroll td p {
+  text-wrap: pretty;
+}
+.matrix-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 6px;
+  background: #fff3de;
+  color: #80530e;
+  border-radius: 5px;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: left;
+}
+.matrix-hint:hover {
+  background: #ffebc7;
+}
+.proof-read,
+.visual-proof {
+  scroll-margin-block: 80px;
+}
+.matrix-scroll thead {
+  background: #eaf4f0;
+}
+.proof-read,
+.visual-proof {
+  margin: 20px 0 15px;
+  padding: 16px 18px;
+  line-height: 1.78;
+  border: 1px solid #d0e5dc;
+  border-radius: 10px;
+  background: #f7fbf9;
+  color: #244049;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.proof-read h3,
+.visual-proof > div:first-child,
+.visual-proof > div:first-child b,
+.proof-chain,
+.observed-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.proof-read h3,
+.visual-proof > div:first-child {
+  font-size: 15px;
+  font-weight: 650;
+  margin: 0 0 8px;
+  color: #175e54;
+}
+.proof-chain,
+.observed-steps {
+  margin-top: 12px;
+}
+.proof-chain button,
+.observed-steps span {
+  font:
+    13px/1.6 "Segoe UI",
+    "Microsoft Yahei",
+    sans-serif;
+  padding: 6px 10px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  max-width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.proof-chain button:hover {
+  color: var(--teal);
+  border-color: var(--teal);
+}
+.proof-chain button b {
+  color: #176859;
+}
+.answer-all,
+.visual-proof details {
+  margin-top: 9px;
+}
+.answer-all summary,
+.visual-proof summary {
+  color: var(--teal);
+  font-size: 13px;
+  cursor: pointer;
+}
+.study-comparison > small,
+.visual-proof > small,
+.visual-proof > div + p {
+  display: block;
+  font-size: 12px;
+  margin-top: 10px;
+  color: #617980;
+  line-height: 1.7;
+}
+.visual-proof > div:first-child {
+  justify-content: space-between;
+}
+.open-plate {
+  width: 100%;
+  padding: 10px;
+  background: white;
+  margin: 11px 0;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  cursor: zoom-in;
+}
+.open-plate > span {
+  display: block;
+  position: relative;
+  margin: auto;
+  overflow: hidden;
+}
+.open-plate img {
+  width: 100%;
+  display: block;
+  max-height: 360px;
+  margin: auto;
+  object-fit: contain;
+}
+.open-plate i {
+  position: absolute;
+  background: #ebb82a44;
+  outline: 1px solid #bd840a;
+  border-radius: 2px;
+}
+@media (max-width: 660px) {
+  .matrix-scroll table {
+    min-width: 0;
+  }
+  .matrix-scroll thead {
+    display: none;
+  }
+  .matrix-scroll tr,
+  .matrix-scroll td,
+  .matrix-scroll tbody,
+  .matrix-scroll th:first-child {
+    display: block;
+    width: auto;
+  }
+  .matrix-scroll tr {
+    border-top: 1px solid var(--line);
+  }
+  .matrix-scroll th {
+    background: #eaf4f0;
+  }
+  .matrix-scroll td {
+    padding: 7px 2px;
+  }
+  .matrix-scroll td:before {
+    content: attr(data-field);
+    color: #416c65;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .proof-read,
+  .visual-proof {
+    padding: 12px;
+  }
 }
