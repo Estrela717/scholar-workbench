@@ -10,7 +10,7 @@ import pymupdf as fitz
 import numpy as np
 from .config import FILES, EMBED_MODEL
 from .db import connect, document, record
-from . import llm
+from . import llm,scan
 
 PARSE_LOCK = threading.Lock()
 OCR_LOCK = threading.Lock()
@@ -23,7 +23,7 @@ def tokens(text):
     return latin + [s[i:i+2] for s in chinese for i in range(max(1,len(s)-1))]
 
 
-def ocr_blocks(page):
+def rapid_blocks(page):
     global _ocr
     with OCR_LOCK:
         if _ocr is None:
@@ -41,6 +41,16 @@ def ocr_blocks(page):
         blocks.append({'text':text,'bbox':[min(xs)/scale,min(ys)/scale,max(xs)/scale,max(ys)/scale],
                        'kind':'ocr','size':10})
     return blocks
+
+
+def ocr_blocks(page):
+    primary=rapid_blocks(page)
+    if scan.enabled() and (not primary or scan.prefer_english(primary)):
+        with OCR_LOCK:
+            english=scan.english_blocks(page)
+        if scan.select_english(primary,english):
+            return english
+    return primary
 
 
 def page_blocks(page):
