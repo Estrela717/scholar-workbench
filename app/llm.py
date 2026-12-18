@@ -7,6 +7,10 @@ from .config import OLLAMA, MODEL, EMBED_MODEL, API_BASE, API_KEY
 
 # Serialize GPU work on an 8GB laptop; avoid loading embedding/generation models concurrently.
 MODEL_LOCK = threading.RLock()
+# A persistent client avoids rebuilding proxy and CA settings for every indexing batch.
+_EMBED_CLIENT = httpx.Client(timeout=240, trust_env=False, limits=httpx.Limits(max_connections=2))
+_LOCAL_CLIENT = httpx.Client(timeout=360, trust_env=False, limits=httpx.Limits(max_connections=2))
+CONTEXT = 8192
 
 
 class ModelUnavailable(RuntimeError):
@@ -15,7 +19,7 @@ class ModelUnavailable(RuntimeError):
 
 def status():
     try:
-        response = httpx.get(f'{OLLAMA}/api/tags', timeout=3)
+        response = _LOCAL_CLIENT.get(f'{OLLAMA}/api/tags', timeout=3)
         response.raise_for_status()
         names = [item['name'] for item in response.json().get('models', [])]
         return {'available': MODEL in names or bool(API_BASE), 'model': MODEL,
@@ -50,11 +54,12 @@ def generate(system, prompt, max_tokens=1600, json_mode=False):
                 thinking = MODEL.lower().split(':')[0]=='qwen3'
                 payload = {'model': MODEL, 'messages':[{'role':'system','content':system},
                            {'role':'user','content':prompt}], 'stream':False, 'think':thinking,
-                           'options':{'temperature':0.15, 'num_ctx':8192,
-                                      'num_predict':max(4096,max_tokens+2048) if thinking else max_tokens}, 'keep_alive':'5m'}
+                           'options':{'temperature':0.1,'seed':42, 'num_ctx':CONTEXT,
+                                      'num_predict':max(4096,max_tokens+2048) if thinking else max_tokens}, 'keep_alive':'15m'}
                 if json_mode:
-                    payload['format'] = 'json'
-                response = httpx.post(f'{OLLAMA}/api/chat', json=payload, timeout=300)
+                    payload['format'] = json_mode if isinstance(json_mode,dict) else 'json'
+                    payload['options']['temperature']=0
+                response = _LOCAL_CLIENT.post(f'{OLLAMA}/api/chat', json=payload)
                 response.raise_for_status()
                 result = response.json()
                 text = result['message']['content']
@@ -72,10 +77,12 @@ def embeddings(texts):
     if not texts:
         return np.empty((0, 0), dtype=np.float32)
     with MODEL_LOCK:
-        response = httpx.post(f'{OLLAMA}/api/embed', json={'model':EMBED_MODEL, 'input':texts,
-                              'truncate':True, 'keep_alive':'5m'}, timeout=180)
+        response = _EMBED_CLIENT.post(f'{OLLAMA}/api/embed', json={'model':EMBED_MODEL, 'input':texts,
+                              'truncate':True, 'keep_alive':'15m'})
         response.raise_for_status()
     values = np.asarray(response.json()['embeddings'], dtype=np.float32)
+    if values.ndim!=2 or len(values)!=len(texts) or not values.shape[1] or not np.isfinite(values).all():
+        raise ValueError('向量模型返回了不完整的批次')
     norms = np.linalg.norm(values, axis=1, keepdims=True)
     return values / np.maximum(norms, 1e-8)
 
@@ -111,8 +118,8 @@ def plan_tools(query, allow_external=False):
             response.raise_for_status()
             calls=response.json()['choices'][0]['message'].get('tool_calls',[])
             return [{'name':c['function']['name'],'arguments':json.loads(c['function']['arguments'])} for c in calls]
-        response=httpx.post(OLLAMA+'/api/chat',json={'model':MODEL,'messages':messages,'tools':tools,
+        response=_LOCAL_CLIENT.post(OLLAMA+'/api/chat',json={'model':MODEL,'messages':messages,'tools':tools,
                             'stream':False,'think':MODEL.lower().split(':')[0]=='qwen3',
-                            'options':{'temperature':0,'num_ctx':4096,'num_predict':2200}},timeout=120)
+                            'keep_alive':'15m','options':{'temperature':0,'num_ctx':CONTEXT,'num_predict':1800}})
         response.raise_for_status()
         return [c['function'] for c in response.json()['message'].get('tool_calls',[])]

@@ -14,13 +14,14 @@ from fastapi import FastAPI, File, UploadFile, HTTPException, BackgroundTasks, R
 from fastapi.responses import FileResponse, Response, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from .config import ROOT,FILES
+from .config import ROOT,FILES,EMBED_MODEL
 from .db import connect,init_db,document,decode_document,now,record
 from .parser import parse_document,index_document,duplicates,link_references
 from . import llm,research
 from .jobs import translate_document
 from . import tracking,formulas
 from .review_access import protect
+from .run_api import Question, router as run_router
 
 init_db()
 # Windows registry associations can label .js as text/plain. Browser modules
@@ -30,14 +31,18 @@ mimetypes.add_type('text/javascript','.js')
 mimetypes.add_type('text/css','.css')
 @asynccontextmanager
 async def lifespan(app):
+    from .db import recover_interrupted
+    if os.getenv('SCHOLAR_RECOVER_JOBS','1')!='0':
+        recover_interrupted()
     stop=threading.Event()
     worker=threading.Thread(target=tracking.loop,args=(stop,),daemon=True)
     worker.start()
     yield
     stop.set()
 
-app=FastAPI(title='知研 · Scholar Workbench',version='0.2.0',lifespan=lifespan)
+app=FastAPI(title='知研 · Scholar Workbench',version='2.0.0',lifespan=lifespan)
 app.middleware('http')(protect)
+app.include_router(run_router)
 
 
 @app.middleware('http')
@@ -67,7 +72,7 @@ def require_document(doc_id):
 
 @app.get('/api/health')
 def health():
-    return {'status':'ok','version':'0.2.0','local_only':not bool(os.environ.get('PUBLIC_REVIEW_TOKEN'))}
+    return {'status':'ok','version':app.version,'local_only':not bool(os.environ.get('PUBLIC_REVIEW_TOKEN'))}
 
 
 @app.get('/api/status')
@@ -78,12 +83,22 @@ def status():
         chunks=db.execute('SELECT COUNT(*) FROM chunks').fetchone()[0]
         embedded=db.execute('SELECT COUNT(*) FROM chunks WHERE embedding IS NOT NULL').fetchone()[0]
         activity=[dict(r) for r in db.execute('SELECT * FROM activity ORDER BY id DESC LIMIT 8')]
-    return {'documents':count,'pages':pages,'chunks':chunks,'embedded':embedded,'model':llm.status(),'activity':activity}
+    return {'documents':count,'pages':pages,'chunks':chunks,'embedded':embedded,'model':llm.status(),'activity':activity,
+            'review':bool(os.environ.get('PUBLIC_REVIEW_TOKEN'))}
 
 
 @app.get('/api/documents')
-def documents():
+def documents(compact:bool=False):
     with connect() as db:
+        if compact:
+            return [dict(row) for row in db.execute(
+                "SELECT d.id,d.title,d.filename,d.year,d.authors,d.arxiv_id,d.doi,d.page_count,d.chunk_count,d.status,"
+                "d.progress,d.created_at,d.starred,d.error,json_array_length(d.warnings) AS warning_count,"
+                "(SELECT count(*) FROM chunks c WHERE c.doc_id=d.id AND c.embedding_model=? "
+                "AND c.embedding IS NOT NULL) AS indexed_chunks,"
+                "(SELECT count(*) FROM paper_references r WHERE r.doc_id=d.id) AS reference_count,"
+                "(SELECT count(*) FROM chunks c JOIN translations t ON t.chunk_id=c.id WHERE c.doc_id=d.id) AS translated "
+                "FROM documents d ORDER BY d.created_at DESC",(EMBED_MODEL,))]
         return [decode_document(row) for row in db.execute('SELECT * FROM documents ORDER BY created_at DESC')]
 
 
@@ -93,16 +108,28 @@ def save_pdf(content,filename,background,source_url=''):
     if len(content)>60*1024*1024:
         raise HTTPException(413,'单个 PDF 最大 60MB')
     digest=hashlib.sha256(content).hexdigest()
+    filename=Path(filename.replace('\\','/')).name[:240] or 'untitled.pdf'
     with connect() as db:
+        db.execute('BEGIN IMMEDIATE')
         existing=db.execute('SELECT id,title FROM documents WHERE sha256=?',(digest,)).fetchone()
         if existing:
             return {'duplicate':True,'document':document(existing['id'])}
         doc_id=uuid.uuid4().hex
-        (FILES/f'{doc_id}.pdf').write_bytes(content)
         db.execute('INSERT INTO documents(id,filename,title,sha256,created_at,source_url) VALUES(?,?,?,?,?,?)',
                    (doc_id,filename,Path(filename).stem,digest,now(),source_url))
-    background.add_task(parse_document,doc_id)
+        (FILES/f'{doc_id}.pdf').write_bytes(content)
+    background.add_task(ingest,doc_id)
     return {'duplicate':False,'document':document(doc_id)}
+
+
+def ingest(doc_id):
+    parse_document(doc_id)
+    if os.getenv('SCHOLAR_AUTO_INDEX','0')!='1' or not llm.status()['embedding_available']:
+        return
+    with connect() as db:
+        changed=db.execute("UPDATE documents SET status='indexing',progress=0 WHERE id=? AND status='ready'",(doc_id,)).rowcount
+    if changed:
+        index_document(doc_id)
 
 
 @app.post('/api/documents')
@@ -117,7 +144,27 @@ def detail(doc_id:str):
     with connect() as db:
         refs=[dict(r) for r in db.execute('SELECT * FROM paper_references WHERE doc_id=?',(doc_id,))]
         indexed=db.execute('SELECT COUNT(*) FROM chunks WHERE doc_id=? AND embedding IS NOT NULL',(doc_id,)).fetchone()[0]
+        anchors={r['ordinal']:r['id'] for r in db.execute("SELECT ordinal,id FROM chunks WHERE doc_id=? AND kind='heading'",(doc_id,))}
+    for h in item['metadata'].get('headings',[]):
+        h['id']=anchors.get(h.get('ordinal'))
     return {**item,'references':refs,'duplicates':duplicates(doc_id),'indexed_chunks':indexed}
+
+
+@app.get('/api/documents/{doc_id}/compare/{other_id}')
+def compare_versions(doc_id:str,other_id:str):
+    from .versions import compare
+    current,other=require_document(doc_id),require_document(other_id)
+    candidate=next((v for v in duplicates(doc_id) if v["id"]==other_id),None)
+    if other_id==doc_id or not candidate:
+        raise HTTPException(400,'请选择同一作品的两个版本')
+    report=compare(current,other)
+    return {**report,"recommendation":candidate["recommendation"],"newer_id":candidate["newer_id"]}
+
+
+@app.get('/api/versions')
+def version_warnings():
+    from .parser import version_inbox
+    return version_inbox()
 
 
 @app.delete('/api/documents/{doc_id}')
@@ -128,6 +175,7 @@ def delete_document(doc_id:str):
     with connect() as db:
         db.execute('DELETE FROM documents WHERE id=?',(doc_id,))
     (FILES/f'{doc_id}.pdf').unlink(missing_ok=True)
+    link_references()
     return {'ok':True}
 
 
@@ -138,7 +186,7 @@ def reparse(doc_id:str,background_tasks:BackgroundTasks):
         raise HTTPException(409,'任务正在运行')
     with connect() as db:
         db.execute("UPDATE documents SET status='queued' WHERE id=?",(doc_id,))
-    background_tasks.add_task(parse_document,doc_id)
+    background_tasks.add_task(ingest,doc_id)
     return {'queued':True}
 
 
@@ -175,15 +223,16 @@ def page_details(doc_id:str,page:int):
     if not 1<=page<=item['page_count']:
         raise HTTPException(404,'页码不存在')
     with connect() as db:
-        rows=db.execute('SELECT id,page,ordinal,text,bbox,kind,heading FROM chunks WHERE doc_id=? AND page=? ORDER BY ordinal',(doc_id,page)).fetchall()
+        rows=db.execute('SELECT c.id,c.page,c.ordinal,c.text,c.bbox,c.kind,c.heading,t.text AS translation FROM chunks c LEFT JOIN translations t ON t.chunk_id=c.id WHERE c.doc_id=? AND c.page=? ORDER BY c.ordinal',(doc_id,page)).fetchall()
         chunks=[]
         for row in rows:
             entry=dict(row)
             entry['bbox']=json.loads(entry['bbox'])
-            translated=db.execute('SELECT text FROM translations WHERE chunk_id=?',(row['id'],)).fetchone()
-            entry['translation']=translated['text'] if translated else None
             chunks.append(entry)
-    return {'page':page,'size':item['metadata'].get('page_sizes',[])[page-1],'chunks':chunks}
+    sizes=item['metadata'].get('page_sizes',[])
+    if page>len(sizes):
+        raise HTTPException(409,'页面尚在解析，请稍后重试')
+    return {'page':page,'size':sizes[page-1],'chunks':chunks}
 
 
 @app.get('/api/documents/{doc_id}/pages/{page}/image')
@@ -192,9 +241,46 @@ def page_image(doc_id:str,page:int):
     if not 1<=page<=item['page_count']:
         raise HTTPException(404,'页码不存在')
     with fitz.open(FILES/f'{doc_id}.pdf') as pdf:
-        pix=pdf[page-1].get_pixmap(matrix=fitz.Matrix(1.5,1.5),alpha=False)
+        sheet=pdf[page-1]
+        scale=min(1.75,2400/max(sheet.rect.width,sheet.rect.height,1))
+        pix=sheet.get_pixmap(matrix=fitz.Matrix(scale,scale),alpha=False)
         content=pix.tobytes('png')
     return Response(content,media_type='image/png',headers={'Cache-Control':'private,max-age=3600'})
+
+
+@app.get('/api/documents/{doc_id}/pages/{page}/thumbnail')
+def thumbnail(doc_id:str,page:int):
+    """Small, browser-cached covers avoid rendering a full page for each row of the library."""
+    item=require_document(doc_id)
+    if not 1<=page<=item["page_count"]:
+        raise HTTPException(404,"页面不存在")
+    with fitz.open(FILES/f'{doc_id}.pdf') as pdf:
+        sheet=pdf[page-1]
+        scale=min(1,360/max(sheet.rect.width,sheet.rect.height,1))
+        pix=sheet.get_pixmap(matrix=fitz.Matrix(scale,scale),alpha=False)
+        content=pix.tobytes("jpeg",jpg_quality=84)
+    return Response(content,media_type="image/jpeg",headers={"Cache-Control":"private,max-age=86400"})
+
+
+@app.get('/api/passages/{chunk_id}/crop')
+def passage_crop(chunk_id:int):
+    """Render only the cited rectangle. The client cannot provide a local path or arbitrary crop."""
+    with connect() as db:
+        row=db.execute('SELECT doc_id,page,bbox FROM chunks WHERE id=?',(chunk_id,)).fetchone()
+    if not row:
+        raise HTTPException(404,'该段原文已移除')
+    try:
+        with fitz.open(FILES/f'{row["doc_id"]}.pdf') as pdf:
+            page=pdf[row["page"]-1]
+            box=fitz.Rect(json.loads(row["bbox"]))
+            clip=fitz.Rect(box.x0-7,box.y0-6,box.x1+7,box.y1+6) & page.rect
+            if clip.is_empty:
+                raise HTTPException(404,'原文区域不可用')
+            scale=min(3,1500/max(clip.width,clip.height))
+            png=page.get_pixmap(matrix=fitz.Matrix(scale,scale),clip=clip,alpha=False).tobytes('png')
+    except (FileNotFoundError,IndexError,ValueError) as exc:
+        raise HTTPException(404,'无法读取对应页面') from exc
+    return Response(png,media_type='image/png',headers={'Cache-Control':'private, max-age=3600'})
 
 
 @app.get('/api/documents/{doc_id}/pages/{page}/structures')
@@ -234,12 +320,15 @@ def resolve_duplicate(doc_id:str,request:ResolveDuplicate):
         raise HTTPException(409,'请等待两个版本都完成处理')
     if request.other_id not in [x['id'] for x in duplicates(doc_id)]:
         raise HTTPException(400,'这两篇文献没有被识别为重复版本')
-    if request.action=='replace':
+    if request.action in ('replace','discard_upload'):
+        removed = other if request.action=='replace' else item
+        kept = item if request.action=='replace' else other
         with connect() as db:
-            db.execute('DELETE FROM documents WHERE id=?',(request.other_id,))
-        (FILES/f'{request.other_id}.pdf').unlink(missing_ok=True)
+            db.execute('DELETE FROM documents WHERE id=?',(removed['id'],))
+        (FILES/f'{removed["id"]}.pdf').unlink(missing_ok=True)
         link_references()
-        record('version',f'用户选择保留 {item["title"]}，移除另一版本')
+        record('version',f'用户选择保留 {kept["title"]}，移除另一版本')
+        return {'ok':True,'kept_id':kept['id']}
     elif request.action=='keep':
         with connect() as db:
             meta=item['metadata']
@@ -337,21 +426,10 @@ def translate(request:TranslationRequest):
     return {'text':output,'cached':False}
 
 
-class Question(BaseModel):
-    query:str=Field(min_length=1,max_length=2000)
-    doc_ids:list[str]=Field(default_factory=list,max_length=30)
-    agent:bool=False
-
-
 @app.post('/api/search')
 def search(request:Question):
     sources,mode=research.retrieve(request.query,request.doc_ids)
     return {'sources':sources,'mode':mode}
-
-
-@app.post('/api/ask')
-def ask(request:Question):
-    return research.answer(request.query,request.doc_ids,request.agent)
 
 
 @app.get('/api/graph')

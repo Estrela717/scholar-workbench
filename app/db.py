@@ -1,8 +1,25 @@
 import json
+import re
 import sqlite3
+import unicodedata
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from .config import DATA
+
+
+def index_terms(text):
+    """FTS5 unicode61 treats a whole Chinese sentence as a token. Add bigrams at write time."""
+    text = unicodedata.normalize('NFKC', text).casefold()
+    sequences = re.findall(r'[\u3400-\u9fff]+|[^\W_]+', text)
+    for part in sequences:
+        if '\u3400' <= part[0] <= '\u9fff' and len(part) > 1:
+            yield from (part[i:i+2] for i in range(len(part)-1))
+        else:
+            yield part
+
+
+def fts_text(text):
+    return ' '.join(index_terms(text or ''))
 
 
 def now():
@@ -13,6 +30,7 @@ def now():
 def connect():
     connection = sqlite3.connect(DATA / 'library.sqlite3', timeout=30)
     connection.row_factory = sqlite3.Row
+    connection.create_function('fts_text', 1, fts_text, deterministic=True)
     connection.execute('PRAGMA foreign_keys=ON')
     try:
         yield connection
@@ -44,6 +62,24 @@ def init_db():
             embedding BLOB, embedding_model TEXT DEFAULT '', UNIQUE(doc_id, ordinal)
         );
         CREATE INDEX IF NOT EXISTS chunk_document ON chunks(doc_id,page);
+        CREATE INDEX IF NOT EXISTS indexed_rows ON chunks(doc_id,embedding_model) WHERE embedding IS NOT NULL;
+        CREATE INDEX IF NOT EXISTS ordered_blocks ON chunks(doc_id,ordinal);
+        CREATE VIRTUAL TABLE IF NOT EXISTS passage_index USING fts5(terms, tokenize='unicode61 remove_diacritics 2');
+        CREATE TRIGGER IF NOT EXISTS passage_add AFTER INSERT ON chunks BEGIN
+            INSERT INTO passage_index(rowid, terms) VALUES (new.id, fts_text(new.text));
+        END;
+        CREATE TRIGGER IF NOT EXISTS passage_remove AFTER DELETE ON chunks BEGIN
+            DELETE FROM passage_index WHERE rowid=old.id;
+        END;
+        CREATE TRIGGER IF NOT EXISTS passage_edit AFTER UPDATE OF text ON chunks BEGIN
+            UPDATE passage_index SET terms=fts_text(new.text) WHERE rowid=new.id;
+        END;
+        CREATE TABLE IF NOT EXISTS schema_revisions (revision TEXT PRIMARY KEY);
+        CREATE TABLE IF NOT EXISTS research_runs (
+            id TEXT PRIMARY KEY, question TEXT NOT NULL, scope TEXT NOT NULL,
+            result TEXT NOT NULL, created_at TEXT NOT NULL, owner TEXT NOT NULL DEFAULT 'local'
+        );
+        CREATE INDEX IF NOT EXISTS runs_owner ON research_runs(owner,created_at DESC);
         CREATE TABLE IF NOT EXISTS paper_references (
             id INTEGER PRIMARY KEY AUTOINCREMENT, doc_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
             label TEXT NOT NULL, text TEXT NOT NULL, page INTEGER NOT NULL,
@@ -54,6 +90,7 @@ def init_db():
             chunk_id INTEGER PRIMARY KEY REFERENCES chunks(id) ON DELETE CASCADE,
             text TEXT NOT NULL, model TEXT NOT NULL, created_at TEXT NOT NULL
         );
+        CREATE INDEX IF NOT EXISTS reference_doc ON paper_references(doc_id,label);
         CREATE TABLE IF NOT EXISTS notes (
             id TEXT PRIMARY KEY, title TEXT NOT NULL, text TEXT NOT NULL,
             sources TEXT DEFAULT '[]', created_at TEXT NOT NULL
@@ -80,7 +117,16 @@ def init_db():
             error TEXT DEFAULT '', updated_at TEXT NOT NULL
         );
         ''')
-        db.execute("UPDATE documents SET status='interrupted',error='上次解析被中断，请重试解析' WHERE status IN ('parsing','indexing')")
+        if not db.execute("SELECT 1 FROM schema_revisions WHERE revision='fts-v1'").fetchone():
+            db.execute('INSERT OR REPLACE INTO passage_index(rowid,terms) SELECT id,fts_text(text) FROM chunks')
+            db.execute("INSERT INTO schema_revisions VALUES('fts-v1')")
+
+
+def recover_interrupted():
+    """Only the serving process recovers leases. CLI imports must not cancel other jobs."""
+    with connect() as db:
+        db.execute("UPDATE documents SET status='interrupted',error='上次解析被中断，请重新解析' WHERE status IN ('queued','parsing')")
+        db.execute("UPDATE documents SET status='ready',error='上次索引被中断，已保留已有向量，可继续索引' WHERE status='indexing'")
         db.execute("UPDATE translation_jobs SET status='interrupted',error='服务重启，已完成译文仍保留，可继续' WHERE status IN ('running','queued')")
 
 

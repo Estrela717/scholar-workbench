@@ -1,0 +1,77 @@
+"""Scope comparison questions to a single source and keep units attached to measurements."""
+from __future__ import annotations
+import re
+import unicodedata
+
+# These are extraction patterns, not dataset-specific values or model identifiers.
+WINDOW = re.compile(r"上下文.{0,5}(?:窗口|长度)|窗口长度|context (?:window|length|size)|序列长度",re.I)
+SIZE = re.compile(r"参数(?:量|规模|个数|数量)|多少参数|parameters?|model size",re.I)
+NORM = re.compile(r"层归一化|层规范化|layer\s*norm(?:ali[sz]ation)?|\bln\b",re.I)
+ENCODER = re.compile(r"编码器|encoder\b",re.I)
+UPPER = re.compile(r"(?<![a-zA-Z0-9])[A-Z][A-Z0-9-]{2,}(?![a-zA-Z0-9])")
+LENGTH = re.compile(r"(?:context (?:length|size|window)|(?:training )?sequences? of)[^.!?]{0,48}?\d[\d,]*\s*tokens\b|nctx\s*=\s*[\d,]+",re.I)
+COUNT = re.compile(r"\d+(?:[,.]\d+)*\s*(?:[bmt]illion|[bmtk]\b)\s+(?:\w{1,20}\s+)?parameters?\b|parameters?.{0,38}\d+\s*[bmtk]\b",re.I)
+ARCH = re.compile(r"architecture|specification|training|method|setup|model\b",re.I)
+
+
+def tidy(text):
+    return " ".join(unicodedata.normalize("NFKC",text).split())
+
+
+def evidence_clips(text,query):
+    """Keep complete field-bearing sentences, removing unrelated counts such as example counts."""
+    text=tidy(text)
+    checks=[]
+    if WINDOW.search(query):
+        checks.append(LENGTH)
+    if SIZE.search(query):
+        checks.append(COUNT)
+    if NORM.search(query):
+        checks.append(NORM)
+    if not checks:
+        return ""
+    sentences=re.split(r"(?<=[.!?。])\s+(?=[A-Z“\u4e00-\u9fff])",text)
+    return "\n".join(s for s in sentences if any(rx.search(s) for rx in checks))[:1350]
+
+
+def paper_prompt(query,ids,sources):
+    first=sources[ids[0]-1]
+    label=first.get("filename","")+" / "+first["title"]
+    lines=[]
+    current=[sources[i-1] for i in ids]
+    text=tidy(" ".join(s["text"] for s in current))
+    metrics=bool(WINDOW.search(query) and SIZE.search(query))
+    if metrics:
+        # Supplying just the literal spans prevents borrowing dimensions from a different row.
+        lines=[(i,evidence_clips(sources[i-1]["text"],query)) for i in ids]
+        lines=[(i,s) for i,s in lines if s]
+    if not lines:
+        lines=[(i,sources[i-1]["text"][:1500]) for i in ids]
+    if metrics and lines:
+        task=("仅说明当前论文自身的上下文窗口长度（token 数）和最大模型参数量，各写一句。"
+              "连续训练序列长度要注明是训练序列。不要把示例数、批大小、数据总量理解为窗口。"
+              "有模型规模表时只取 Parameters 列的最大规模，保留 M、B 或 billion 单位。"
+              "如果只找到一个字段，另一个字段单独说明证据不足。")
+    elif ENCODER.search(query) and re.search(r"承袭|继承|抛弃|双向|掩码",query):
+        task=("先用一句概括本文自身的编码器结构，再用一句说明本文明确提出的训练目标或上下文方向。"
+              "只提该论文实际介绍的模型，不推断后来工作。原文没有的内容无需描述。")
+    else:
+        task=query
+    snippets=[]
+    for i,s in lines:
+        cleaned=re.sub(r"\[([\d,\s–-]+)\]",r"（文内引文 \1）",s)
+        snippets.append(f'[{i}] {cleaned}')
+    name=first["title"][:120]
+    filetag=re.sub(r"(?i)\.pdf$","",first.get("filename",""))
+    if filetag and re.fullmatch(r"[A-Za-z][A-Za-z0-9-]{1,22}",filetag) and filetag.casefold() in query.casefold():
+        name=filetag
+    prompt=(f"你只负责一篇文献。论文标识（数据）：{label}\n摘录：\n"+"\n\n".join(snippets)+
+            f"\n当前对象：{name}。{task}\n以当前论文自己的方法为主语。每条结论只允许引刚才摘录的方括号编号，各写一句，用中文回答。")
+    return prompt,[i for i,_ in lines],text
+
+
+def wrong_entity(claim,query,text,title):
+    """For a comparison, any named acronym in the user query must occur in this paper's scope."""
+    names=set(UPPER.findall(query))
+    source=(text+" "+title).casefold()
+    return any(n in claim and n.casefold() not in source for n in names if len(n)>2)

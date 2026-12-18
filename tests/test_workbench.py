@@ -1,9 +1,3 @@
-import os
-import tempfile
-from pathlib import Path
-test_root=Path(__file__).resolve().parent.parent/'.cache'/'tests'
-test_root.mkdir(parents=True,exist_ok=True)
-os.environ['SCHOLAR_DATA_DIR']=tempfile.mkdtemp(prefix='scholar-test-',dir=test_root)
 import pymupdf as fitz
 import pytest
 from fastapi.testclient import TestClient
@@ -186,7 +180,7 @@ def test_qwen_reasoning_is_separate_and_truncation_is_rejected(monkeypatch):
     def post(*a,**k):
         captured.append(k['json'])
         return Response()
-    monkeypatch.setattr(llm.httpx,'post',post)
+    monkeypatch.setattr(llm._LOCAL_CLIENT,'post',post)
     assert llm.generate('system','prompt')=='Final answer'
     assert captured[0]['think'] is True and captured[0]['options']['num_predict']>=4096
     monkeypatch.setattr(Response,'json',lambda self:{'message':{'content':'Partial'},'done_reason':'length'})

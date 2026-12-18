@@ -1,4 +1,5 @@
 import hashlib
+from .versions import version_pair
 import json
 import re
 import threading
@@ -28,7 +29,7 @@ def ocr_blocks(page):
         if _ocr is None:
             from rapidocr_onnxruntime import RapidOCR
             _ocr = RapidOCR(intra_op_num_threads=2, inter_op_num_threads=2)
-        scale = 1.7
+        scale = min(1.7,2700/max(page.rect.width,page.rect.height,1))
         pix = page.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=False)
         pixels = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height,pix.width,pix.n)
         result, _ = _ocr(pixels)
@@ -44,7 +45,7 @@ def ocr_blocks(page):
 
 def page_blocks(page):
     blocks = []
-    for block in page.get_text('dict')['blocks']:
+    for block in page.get_text('dict', flags=fitz.TEXTFLAGS_DICT & ~fitz.TEXT_PRESERVE_IMAGES)['blocks']:
         if block['type'] != 0:
             continue
         lines, sizes = [], []
@@ -146,10 +147,13 @@ def _parse_document(doc_id):
                                       or compact.lower() in ('abstract','references','bibliography','conclusion','摘要','参考文献')):
                 kind='heading'
                 heading=compact
-                headings.append({'title':compact,'page':page_index+1,'bbox':block['bbox']})
-            if compact.lower() in ('references','bibliography','参考文献'):
+                number=re.match(r'^(\d+(?:\.\d+){0,2})\b',compact)
+                level=min(3,1+number.group(1).count('.')) if number else 1
+                headings.append({'title':compact,'page':page_index+1,'bbox':block['bbox'],
+                                 'level':level, 'ordinal':ordinal})
+            if re.fullmatch(r'(?:\d+\.?\s+)?(?:references|bibliography|参考文献)[:：]?',compact,re.I):
                 reference_mode=True
-            elif kind=='heading' and re.match(r'^(appendix|[A-Z]\s|附录)',compact,re.I):
+            elif kind=='heading' and re.match(r'^(?:appendi(?:x|ces)\b|[A-Z]\s+[A-Z]|附录)',compact):
                 reference_mode=False
             elif re.match(r'^(Table|Figure|Fig\.|表\s*\d|图\s*\d)\s*\d*',compact,re.I):
                 kind='caption'
@@ -166,6 +170,15 @@ def _parse_document(doc_id):
                 figures.append({'page':page_index+1,'bbox':list(image['bbox'])})
         update_document(doc_id,progress=round((page_index+1)/max(count,1)*90),chunk_count=ordinal)
     metadata = pdf.metadata or {}
+    outline = [{'title':t,'level':min(int(level),3),'page':p}
+               for level,t,p in pdf.get_toc() if 0 < p <= count and t.strip()]
+    if len(outline)>=3:
+        for h in outline:
+            anchor=next((x for x in headings if x['page']==h['page'] and
+                         re.sub(r'\W','',h['title']).lower() in re.sub(r'\W','',x['title']).lower()),None)
+            if anchor:
+                h.update(ordinal=anchor['ordinal'],bbox=anchor['bbox'])
+        headings=outline
     pdf.close()
     title_candidates = [b for b in first_blocks if len(' '.join(b['text'].split()))>12
                         and b['bbox'][1]<350 and b['bbox'][2]-b['bbox'][0]>80
@@ -191,7 +204,9 @@ def _parse_document(doc_id):
                 if 5<len(clean)<200 and len(clean.split())>=2:
                     names.append(clean)
         authors=', '.join(names)[:500]
-    arxiv_match=re.search(r'(?:arXiv[:\s]*)?(\d{4}\.\d{4,5})(v\d+)?',first_text+' '+item['filename'])
+    arxiv_match=re.search(r'arXiv\s*[:\s]\s*(\d{4}\.\d{4,5})(v\d+)?',first_text,re.I)
+    if not arxiv_match:
+        arxiv_match=re.fullmatch(r'(\d{4}\.\d{4,5})(v\d+)?\.pdf',item['filename'],re.I)
     arxiv_id=''.join(x or '' for x in arxiv_match.groups()) if arxiv_match else ''
     doi_match=re.search(r'10\.\d{4,9}/[^\s<>]+',first_text)
     abstract_match=re.search(r'\bAbstract\b\s*[:—-]?\s*(.{60,3000}?)(?:\n\s*1\s|\nIntroduction|\nKeywords|$)',first_text,re.S|re.I)
@@ -203,59 +218,21 @@ def _parse_document(doc_id):
                     warnings=json.dumps(warnings,ensure_ascii=False),
                     metadata=json.dumps({'headings':headings,'page_sizes':page_sizes,'figures':figures,
                         'affiliations':list(dict.fromkeys(line.strip() for line in first_text.splitlines() if re.search(r'University|Institute|Google|Research|Facebook|大学|研究院|学院',line,re.I) and len(line)<160))[:20]},ensure_ascii=False),
-                    status='ready',progress=100)
+                    progress=96)
     extract_references(doc_id)
+    update_document(doc_id,status='ready',progress=100)
     link_references()
     record('import',f'已解析《{title}》，{count} 页 / {ordinal} 个内容块')
 
 
 def extract_references(doc_id):
-    with connect() as db:
-        rows=db.execute("SELECT * FROM chunks WHERE doc_id=? AND kind='reference' ORDER BY ordinal",(doc_id,)).fetchall()
-        numbered=any(re.match(r'^\[\d{1,3}\]',row['text'].strip()) for row in rows)
-        entries=[]
-        if numbered:
-            current=None
-            for row in rows:
-                for part in re.split(r'(?=\[\d{1,3}\]\s)',row['text']):
-                    part=part.strip()
-                    if len(part)<4:
-                        continue
-                    match=re.match(r'^\[(\d+)\]',part)
-                    if match:
-                        if current:
-                            entries.append(current)
-                        current={'label':match.group(1),'text':part,'page':row['page'],'chunk_id':row['id']}
-                    elif current:
-                        current['text']+='\n'+part
-            if current:
-                entries.append(current)
-        else:
-            entries=[{'label':str(i+1),'text':row['text'],'page':row['page'],'chunk_id':row['id']}
-                     for i,row in enumerate(rows) if len(row['text'])>=25]
-        for entry in entries:
-            db.execute('INSERT INTO paper_references(doc_id,label,text,page,chunk_id) VALUES(?,?,?,?,?)',
-                       (doc_id,entry['label'],entry['text'],entry['page'],entry['chunk_id']))
+    from .bibliography import extract
+    extract(doc_id)
 
 
 def link_references():
-    with connect() as db:
-        papers=db.execute("SELECT id,title,arxiv_id,doi FROM documents WHERE status='ready'").fetchall()
-        refs=db.execute('SELECT id,doc_id,text FROM paper_references').fetchall()
-        for ref in refs:
-            target=None
-            text=' '.join(ref['text'].lower().split())
-            normalized_text=re.sub(r'[^a-z0-9]+','',text)
-            for paper in papers:
-                if paper['id']==ref['doc_id']:
-                    continue
-                title=' '.join(paper['title'].lower().split())
-                arxiv=re.sub(r'v\d+$','',paper['arxiv_id'])
-                normalized_title=re.sub(r'[^a-z0-9]+','',title)
-                if (len(normalized_title)>15 and normalized_title in normalized_text) or (arxiv and arxiv in text) or (paper['doi'] and paper['doi'].lower() in text):
-                    target=paper['id']
-                    break
-            db.execute('UPDATE paper_references SET target_doc_id=? WHERE id=?',(target,ref['id']))
+    from .network import relink
+    relink()
 
 
 def index_document(doc_id):
@@ -265,15 +242,23 @@ def index_document(doc_id):
     try:
         update_document(doc_id,status='indexing',progress=0,error='')
         with connect() as db:
-            rows=db.execute('SELECT id,text FROM chunks WHERE doc_id=? ORDER BY ordinal',(doc_id,)).fetchall()
-        for start in range(0,len(rows),12):
-            batch=rows[start:start+12]
-            values=llm.embeddings([row['text'] for row in batch])
+            total = db.execute('SELECT count(*) FROM chunks WHERE doc_id=?', (doc_id,)).fetchone()[0]
+            done = db.execute('SELECT count(*) FROM chunks WHERE doc_id=? AND embedding IS NOT NULL AND embedding_model=?',
+                              (doc_id, EMBED_MODEL)).fetchone()[0]
+        while done < total:
             with connect() as db:
-                for row,value in zip(batch,values):
-                    db.execute('UPDATE chunks SET embedding=?,embedding_model=? WHERE id=?',
-                               (value.astype(np.float32).tobytes(),EMBED_MODEL,row['id']))
-            update_document(doc_id,progress=round(min(start+12,len(rows))/max(len(rows),1)*100))
+                batch = db.execute('SELECT id,text FROM chunks WHERE doc_id=? AND (embedding IS NULL OR embedding_model<>?) '
+                                   'ORDER BY ordinal LIMIT 24', (doc_id, EMBED_MODEL)).fetchall()
+            if not batch:
+                break
+            values=llm.embeddings([row['text'] for row in batch])
+            if len(batch) != len(values) or not np.isfinite(values).all() or not np.all(np.linalg.norm(values,axis=1) > 0):
+                raise ValueError('嵌入批次缺失或包含无效向量')
+            done+=len(batch)
+            with connect() as db:
+                db.executemany('UPDATE chunks SET embedding=?,embedding_model=? WHERE id=?',
+                    [(value.astype(np.float32).tobytes(), EMBED_MODEL, row['id']) for row, value in zip(batch,values)])
+                db.execute('UPDATE documents SET progress=? WHERE id=?',(round(done/max(total,1)*100),doc_id))
         record('index',f'已建立《{item["title"]}》的语义索引')
     except Exception as error:
         update_document(doc_id,error=f'语义索引未完成，可继续关键词检索：{type(error).__name__}')
@@ -282,33 +267,60 @@ def index_document(doc_id):
 
 
 def duplicates(doc_id):
-    item=document(doc_id)
-    if not item:
-        return []
     with connect() as db:
-        docs=db.execute("SELECT id,title,arxiv_id FROM documents WHERE id!=? AND status='ready'",(doc_id,)).fetchall()
-        own=' '.join(r['text'] for r in db.execute('SELECT text FROM chunks WHERE doc_id=? ORDER BY ordinal LIMIT 100',(doc_id,)))
-        own_tokens=set(tokens(own))
-        def centroid(identifier):
-            values=[np.frombuffer(r['embedding'],dtype=np.float32) for r in db.execute(
-                'SELECT embedding FROM chunks WHERE doc_id=? AND embedding IS NOT NULL AND embedding_model=? ORDER BY ordinal LIMIT 80',
-                (identifier,EMBED_MODEL))]
-            if not values or len({v.size for v in values})!=1:
-                return None
-            mean=np.mean(values,axis=0)
-            return mean/max(np.linalg.norm(mean),1e-8)
-        own_vector=centroid(doc_id)
-        matches=[]
-        for other in docs:
-            text=' '.join(r['text'] for r in db.execute('SELECT text FROM chunks WHERE doc_id=? ORDER BY ordinal LIMIT 100',(other['id'],)))
-            other_tokens=set(tokens(text))
-            similarity=len(own_tokens&other_tokens)/max(len(own_tokens|other_tokens),1)
-            other_vector=centroid(other['id']) if own_vector is not None else None
-            semantic=float(own_vector @ other_vector) if other_vector is not None and own_vector.size==other_vector.size else None
-            same_arxiv=bool(item['arxiv_id']) and re.sub(r'v\d+$','',item['arxiv_id'])==re.sub(r'v\d+$','',other['arxiv_id'])
-            if same_arxiv or similarity>0.7 or (semantic is not None and semantic>.95 and similarity>.35):
-                matches.append({'id':other['id'],'title':other['title'],'score':round(similarity,3),
-                                'semantic_score':round(semantic,3) if semantic is not None else None,
-                                'reason':'同一 arXiv 论文的版本' if same_arxiv else ('语义与正文内容高度相似' if semantic is not None and semantic>.95 else '正文词项高度重合'),
-                                'arxiv_id':other['arxiv_id']})
-    return matches
+        rows=[dict(r) for r in db.execute("SELECT id,title,arxiv_id,filename,created_at,status FROM documents WHERE status IN ('ready','indexing') ORDER BY created_at DESC")]
+        item=next((p for p in rows if p["id"]==doc_id),None)
+        if not item:
+            return []
+        profile=fingerprint(db,item["id"])
+        return [match for other in rows if other["id"]!=doc_id and
+                (match:=duplicate_pair(item,other,profile,fingerprint(db,other["id"])))]
+
+
+def fingerprint(db,identifier):
+    samples=db.execute("SELECT text,embedding,embedding_model FROM chunks WHERE doc_id=? ORDER BY ordinal LIMIT 100",
+                       (identifier,)).fetchall()
+    terms=set(tokens(" ".join(s["text"] for s in samples)))
+    values=[np.frombuffer(r["embedding"],dtype=np.float32) for r in samples[:80]
+            if r["embedding"] and r["embedding_model"]==EMBED_MODEL]
+    vector=None
+    if values and len({v.size for v in values})==1:
+        mean=np.mean(values,axis=0)
+        vector=mean/max(np.linalg.norm(mean),1e-8)
+    return terms,vector
+
+
+def duplicate_pair(item,other,profile,other_profile):
+    own,vector=profile
+    terms,v2=other_profile
+    similarity=len(own&terms)/max(len(own|terms),1)
+    semantic=float(vector@v2) if vector is not None and v2 is not None and vector.size==v2.size else None
+    same_arxiv=bool(item["arxiv_id"]) and re.sub(r"v\d+$","",item["arxiv_id"])==re.sub(r"v\d+$","",other["arxiv_id"])
+    if not (same_arxiv or similarity>.7 or (semantic is not None and semantic>.95 and similarity>.35)):
+        return None
+    if same_arxiv and similarity<.18 and (semantic is None or semantic<.85):
+        reason="标识相同但正文重合较低，请核对标识"
+        order={"newer_id":None,"recommendation":"暂不建议覆盖。请先核对两个文件是否确为同一作品。"}
+    else:
+        reason="同一 arXiv 论文的版本" if same_arxiv else "语义与正文内容高度相似" if semantic and semantic>.95 else "正文词项高度重合"
+        order=version_pair(item,other)
+    return {**other,"score":round(similarity,3),"semantic_score":round(semantic,3) if semantic is not None else None,
+            "reason":reason,**order}
+
+
+def version_inbox():
+    """One content sample per paper, independent of filename. No PDF bytes or vectors leave the server."""
+    with connect() as db:
+        rows=[dict(r) for r in db.execute(
+            "SELECT id,title,arxiv_id,filename,created_at,status,json_extract(metadata,'$.kept_versions') AS kept "
+            "FROM documents WHERE status IN ('ready','indexing') ORDER BY created_at DESC,id")]
+        profiles={r["id"]:fingerprint(db,r["id"]) for r in rows}
+    kept={r["id"]:set(json.loads(r.pop("kept") or "[]")) for r in rows}
+    pairs=[]
+    for i,p in enumerate(rows):
+        for q in rows[i+1:]:
+            match=duplicate_pair(p,q,profiles[p["id"]],profiles[q["id"]])
+            if match:
+                acknowledged=q["id"] in kept[p["id"]] or p["id"] in kept[q["id"]]
+                pairs.append({"current":p,"other":match,"acknowledged":acknowledged})
+    return sorted(pairs,key=lambda t:(t["acknowledged"],not bool(t["other"]["newer_id"]),-t["other"]["score"]))

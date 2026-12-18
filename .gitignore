@@ -19,3 +19,9 @@ artifacts/video-test/
 artifacts/video-raw/
 artifacts/voice-natural/
 output/
+data-national/
+data-review/
+tmp/
+pdf/
+*.sqlite3*
+.ruff_cache/
