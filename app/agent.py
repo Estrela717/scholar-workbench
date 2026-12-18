@@ -294,6 +294,8 @@ def evidence_text(query, scope, agent, allow_external, send, trace, history=""):
     for q in list(dict.fromkeys(requests))[:5]:
         send("search", f"检索 · {q[:135]}", "running")
         hits, mode = retrieve(q, scope, limit=budget)
+        if any("cross_encoder" in h.get("signals", {}) for h in hits):
+            send("rerank", "本机交叉编码器复排英文候选，保留原始段落和检索信号")
         results.append(hits)
         modes.append(mode)
     if measured:

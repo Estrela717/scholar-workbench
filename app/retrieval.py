@@ -11,7 +11,7 @@ from functools import lru_cache
 import httpx
 import numpy as np
 
-from . import llm
+from . import llm, rerank
 from .config import EMBED_MODEL
 from .db import connect, index_terms
 
@@ -304,9 +304,11 @@ def diversify(items, query):
     return chosen + [p for p in items if p not in chosen]
 
 
-def retrieve(query, doc_ids=None, limit=8, semantic=True):
+def retrieve(query, doc_ids=None, limit=8, semantic=True, *, rank_policy="auto"):
     """Search in the selected library only. For multiple papers rank independently before weaving."""
     doc_ids = list(dict.fromkeys(doc_ids or []))
+    if rank_policy not in ("legacy", "weighted", "auto", "required"):
+        raise ValueError("Invalid retrieval policy")
     groups = [[x] for x in doc_ids] if len(doc_ids) > 1 else [doc_ids]
     terms = search_terms(query)
     vec = None
@@ -335,9 +337,13 @@ def retrieve(query, doc_ids=None, limit=8, semantic=True):
             hits["field"] = targeted(db, group, query)
             if vec is not None:
                 hits["cosine"] = dense(db, vec, group, k)
+            use_weighted = bool(hits.get("cosine")) and rank_policy != "legacy" and rerank.eligible(query)
+            if use_weighted:
+                scores.update(rerank.combine(hits["cosine"], hits["bm25"]))
             for name, pairs in hits.items():
                 for rank, (key, value) in enumerate(pairs, 1):
-                    scores[key] += (value if name == "field" else 1) / (32 + rank)
+                    if not use_weighted or name == "field":
+                        scores[key] += (value if name == "field" else 1) / (32 + rank)
                     signals[key][name] = round(float(value), 5)
             if not scores:
                 continue
@@ -356,11 +362,19 @@ def retrieve(query, doc_ids=None, limit=8, semantic=True):
                         item["table_header"] = head["text"]
                         item["header_id"] = head["id"]
                         item["text"] = head["text"] + "\n" + item["text"]
-                item["score"] = round(weight(item, query) * scores[row["id"]], 6)
+                # Keep field and layout priors on structured inputs. In English
+                # prose, let the ranker compare complete question-passage pairs.
+                ordinary = item["kind"] == "paragraph" and not signals[row["id"]].get("field")
+                factor = 1 if use_weighted and ordinary else weight(item, query)
+                item["score"] = round(factor * scores[row["id"]], 9 if use_weighted else 6)
                 item["signals"] = signals[row["id"]]
+                if use_weighted:
+                    item["signals"]["weighted"] = True
                 papers.append(item)
             papers.sort(key=lambda p: (-p["score"], p["id"]))
-            ranked.append(diversify(papers, query))
+            if use_weighted and len(groups) == 1:
+                papers = rerank.refine(query, papers, rank_policy)
+            ranked.append(papers if use_weighted else diversify(papers, query))
         chosen = []
         seen = set()
         for n in range(max(map(len, ranked), default=0)):

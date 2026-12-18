@@ -51,6 +51,7 @@ const verdicts = {
   uncertain: "证据不充分",
 };
 const actions = {
+  rerank: "英文重排",
   measure: "测量值",
   byline: "署名",
   visual: "读图",
@@ -603,6 +604,9 @@ function EvidenceRail({ item, index, setIndex, openSource }) {
       </details>
       <div className="signal-row">
         {current.signals?.bm25 !== undefined && <span>BM25 命中</span>}
+        {current.signals?.refined_rank && (
+          <span>交叉重排 · 第 {current.signals.refined_rank} 位</span>
+        )}
         {current.signals?.cosine !== undefined && (
           <span>余弦相似度 {current.signals.cosine.toFixed(3)}</span>
         )}

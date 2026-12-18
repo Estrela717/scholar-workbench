@@ -1,0 +1,7 @@
+# Optional English-only CPU reranking. Model files are installed separately.
+-r requirements.lock.txt
+tokenizers==0.22.2
+huggingface_hub==1.33.0
+filelock==4.6.2
+fsspec==2026.9.0
+hf-xet==1.8.2
