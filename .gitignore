@@ -1,4 +1,8 @@
 .venv/
+.venv-national/
+data-container/
+*.bundle
+*.transfer
 .cache/
 data/
 node_modules/

@@ -1,19 +1,15 @@
+param([switch]$Temporary, [string]$ReviewHost = '')
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
-$reviewCredential = Join-Path $PSScriptRoot 'runtime\review-credentials.json'
-$tunnelExe = Join-Path $PSScriptRoot '.cache\cloudflared.exe'
-if (-not (Test-Path -LiteralPath $reviewCredential)) { throw 'Prepare the isolated reviewer dataset with tools/prepare_review.py first.' }
-if (-not (Test-Path -LiteralPath $tunnelExe)) { throw 'Install cloudflared.exe into .cache first; see docs/online-review.md.' }
-$reviewListener = Get-NetTCPConnection -State Listen -LocalPort 8766 -ErrorAction SilentlyContinue
-if (-not $reviewListener) {
-    Start-Process powershell.exe -WindowStyle Hidden -WorkingDirectory $PSScriptRoot -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $PSScriptRoot 'start-review.ps1')) -RedirectStandardOutput (Join-Path $PSScriptRoot 'runtime\review-service.log') -RedirectStandardError (Join-Path $PSScriptRoot 'runtime\review-service-error.log') | Out-Null
+if ($Temporary -and $ReviewHost) { throw 'Choose a single review mode.' }
+if ($Temporary) {
+    & .\.venv-national\Scripts\python.exe -X utf8 tools\temporary_review.py --publish-temporarily
+    exit $LASTEXITCODE
 }
-$existingTunnel = Get-CimInstance Win32_Process -Filter "name = 'cloudflared.exe'" | Where-Object { $_.CommandLine -like '*127.0.0.1:8766*' }
-if ($existingTunnel) {
-    Write-Host 'Reviewer tunnel is already running. Read runtime/cloudflared.log for its URL.'
-    exit 0
+if ($ReviewHost) {
+    & .\start-review.ps1 -ReviewHost $ReviewHost -NoBrowser
+    exit $LASTEXITCODE
 }
-$tunnelLog = Join-Path $PSScriptRoot 'runtime\cloudflared.log'
-Start-Process -FilePath $tunnelExe -WindowStyle Hidden -WorkingDirectory $PSScriptRoot -ArgumentList @('tunnel','--url','http://127.0.0.1:8766','--protocol','http2','--no-autoupdate','--logfile',$tunnelLog) -RedirectStandardOutput (Join-Path $PSScriptRoot 'runtime\tunnel-stdout.log') -RedirectStandardError (Join-Path $PSScriptRoot 'runtime\tunnel-stderr.log') | Out-Null
-Write-Host 'Starting temporary reviewer tunnel. Open runtime/cloudflared.log for the NEW trycloudflare.com URL.'
-Write-Host 'The hostname can change on restart. Update the submission URL and verify login. Keep this computer awake with Ollama running.'
+Write-Host 'No public service started. For a loopback preview run start-review.cmd.'
+Write-Host 'For a fixed HTTPS reverse proxy use start-online.ps1 -ReviewHost your.hostname'
+Write-Host 'For a temporary test only use start-online.ps1 -Temporary. See docs/online-review.md.'

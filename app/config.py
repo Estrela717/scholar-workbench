@@ -8,7 +8,7 @@ if (ROOT / '.env').exists():
         if line.strip() and not line.lstrip().startswith('#') and '=' in line:
             key, value = line.split('=', 1)
             os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
-DATA = Path(os.environ.get('SCHOLAR_DATA_DIR', str(ROOT / 'data'))).resolve()
+DATA = Path(os.environ.get('SCHOLAR_DATA_DIR', str(ROOT / 'data-national'))).resolve()
 FILES = DATA / 'files'
 EXPORTS = DATA / 'exports'
 OLLAMA = os.environ.get('OLLAMA_URL', 'http://127.0.0.1:11434').rstrip('/')
