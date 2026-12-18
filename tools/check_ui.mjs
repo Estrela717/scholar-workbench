@@ -30,6 +30,44 @@ async function shot(name,selector=""){
   console.log("View",name,width.join("/"));
 }
 const scenarios={
+ async reader(){
+   await page.getByRole("searchbox",{name:"搜索文献"}).fill("1706.03762v1");
+   await page.locator('.paper-title[title="1706.03762v1.pdf"]').click();
+   const goto=async n=>{
+     const input=page.getByLabel("跳转页码");
+     await input.fill(String(n));await input.press("Enter");await page.getByAltText("PDF 第 "+n+" 页").waitFor();
+     await wait(420);
+   };
+   await goto(2);await shot("reading",".passage-zh");
+   const ref=page.getByRole("button",{name:"查看文献 11",exact:true}).first();
+   await ref.scrollIntoViewIfNeeded();await wait(160);
+   const from=await page.locator(".notes-viewport").evaluate(el=>el.scrollTop);
+   await ref.click();
+   await shot("reference",".ref-detail .mention");
+   assert.match(await page.locator(".ref-detail").innerText(),/Hochreiter/);
+   assert.equal(await page.getByLabel("跳转页码").inputValue(),"10");
+   await button("返回引用处").click();
+   await page.getByAltText("PDF 第 2 页").waitFor();await wait(520);
+   const back=await page.locator(".notes-viewport").evaluate(el=>el.scrollTop);
+   console.log("Restoration",from,back);result.scrollBackDiff=Math.abs(from-back);assert.ok(result.scrollBackDiff<=8);
+   await ref.click();await page.locator(".ref-detail .mention").last().click();await page.getByAltText("PDF 第 6 页").waitFor();
+   await goto(3);await button("图表公式").click();await page.locator(".formula-render").first().waitFor();
+   await page.locator(".formula-render").first().scrollIntoViewIfNeeded();await shot("math",".formula-render");
+   await goto(8);await button("图表公式").click();await shot("table",".reading-table");
+   await goto(2);
+   await page.getByTitle("放大原文").click();await page.getByTitle("放大原文").click();
+   const sync=()=>page.evaluate(()=>[...document.querySelectorAll(".original-viewport,.notes-viewport")].map(el=>[el.scrollTop,el.scrollHeight-el.clientHeight]));
+   await wait(480);await page.locator(".original-viewport").evaluate(el=>el.scrollTop=(el.scrollHeight-el.clientHeight)*.72);
+   await wait(380);const s1=await sync();await page.locator(".notes-viewport").evaluate(el=>el.scrollTop=(el.scrollHeight-el.clientHeight)*.07);
+   await wait(370);const s2=await sync();result.scrolling={s1,s2};console.log("Scrolling",s1,s2);
+   assert.ok(s1[1][0]>0&&s2[0][0]<s1[0][0],"linked scrolling");
+   await page.locator(".doc-selector select").selectOption({label:"Understanding Deep Learning"});
+   await page.locator(".reader-outline").first().waitFor();
+   await goto(541);await shot("last-page",".pdf-image");
+   await page.setViewportSize({width:390,height:844});
+   await shot("reading-mobile");
+ },
+
  async library(){
    await page.locator(".shelf-row").first().waitFor();
    await page.locator(".inbox").waitFor();

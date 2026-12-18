@@ -26,7 +26,7 @@ const download = (name, text, type = "text/plain") => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
-export function FormulaCard({ formula, locate, notify }) {
+export function FormulaCard({ formula, locate, notify, review=false }) {
   const [latex, setLatex] = useState(""),
     [busy, setBusy] = useState(false),
     [reviewed, setReviewed] = useState(false);
@@ -109,6 +109,7 @@ export function FormulaCard({ formula, locate, notify }) {
           <div className="button-row">
             <button
               className="button secondary small"
+              disabled={review}
               onClick={async () => {
                 try {
                   await request("/formulas/" + formula.id, { latex }, "PUT");
@@ -129,7 +130,7 @@ export function FormulaCard({ formula, locate, notify }) {
             </button>
           </div>
           <small>
-            {reviewed ? "用户已校对" : "自动识别待核对；可渲染不等于转写正确"}
+            {reviewed ? "用户已校对" : "自动识别待核对，请比照原页检查公式"}
           </small>
         </>
       )}

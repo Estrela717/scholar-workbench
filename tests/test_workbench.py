@@ -152,12 +152,14 @@ def test_translation_resume_uses_cached_chunks(monkeypatch, uploaded):
     calls=[]
     def generate(*a,**k):
         calls.append(a)
-        return 'translated test text'
+        return a[1]
     monkeypatch.setattr(llm,'generate',generate)
     assert client.post(f'/api/documents/{uploaded}/translation').status_code==200
     job=client.get(f'/api/documents/{uploaded}/translation').json()
     assert job['status']=='done' and job['completed']==len(ids)
-    assert len(calls)==len(ids)-1
+    # Non-prose, short identifiers and cached blocks remain verbatim, not model calls.
+    assert 0<len(calls)<=len(ids)-1
+    assert not any(a[1]=="cached text" for a in calls)
     with connect() as db:
         assert db.execute('SELECT text FROM translations WHERE chunk_id=?',(ids[0],)).fetchone()['text']=='cached text'
 
