@@ -97,7 +97,7 @@ function References({detail,selected,onRef,onJump,onDiscover,onFollow}){
   </div>
 }
 
-function PageStructures({docId,page,notify,locate,review}){
+function PageStructures({docId,page,notify,locate,review,onAsk}){
  const [data,setData]=useState(null),[err,error]=useState("");
  const path="/documents/"+docId+"/pages/"+page;
  useEffect(()=>{
@@ -122,7 +122,13 @@ function PageStructures({docId,page,notify,locate,review}){
      <div className="reading-table"><table><tbody>{table.rows.map((r,n)=><tr key={n}>{r.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody></table></div>
      <button className="text-button" onClick={()=>exportTable(table,i+1)}><Download size={14}/>导出识别结果 CSV</button>
    </article>)}
-   {data.captions.map(c=><article key={c.id}><button className="text-button" onClick={()=>locate(c.bbox)}>图表说明 <ScanLine size={14}/></button><p>{c.text}</p></article>)}
+   {data.captions.map(c=>{
+     const m=/^\s*((?:fig(?:ure)?\.?|table|表|图)\s*\d+(?:\.\d+){0,2})(?=\s*[:.：]|\s+[A-Z(])/i.exec(c.text);
+     return <article key={c.id}><button className="text-button" onClick={()=>locate(c.bbox)}>图表说明 <ScanLine size={14}/></button>
+       <p>{c.text}</p>
+       {m&&<button className="text-button" onClick={()=>onAsk([docId],"请结合原图与正文，说明 "+m[1]+" 比较了哪些对象，能直接观察到什么？")}>对照原图提问</button>}
+     </article>
+   })}
    {data.formula_candidates.map(f=><FormulaCard key={f.id} formula={f} locate={()=>locate(f.bbox)} notify={notify} review={review}/>)}
    {!(data.formula_candidates.length+data.tables.length+data.figures.length+data.captions.length)&&<p>本页没有可确认的结构候选，可对照原页或切换到下一页。</p>}
  </div>
@@ -460,7 +466,7 @@ export function Reader({ready,active,setActive,page,setPage,highlight,setHighlig
              {!data.chunks.length&&<p className="muted">本页没有可读取的文字。请查看左侧 PDF 页面。</p>}
              {page<doc.page_count&&<button className="text-button next-page" onClick={()=>jump(page+1)}>继续阅读第 {page+1} 页 <ArrowRight size={16}/></button>}
            </div>}
-           {view==="parts"&&<PageStructures docId={active} page={page} notify={notify} review={review} locate={box=>{draw(box);focusSection("original");requestAnimationFrame(()=>locate(box))}}/>}
+    {view==="parts"&&<PageStructures docId={active} page={page} notify={notify} review={review} onAsk={onAsk} locate={box=>{draw(box);focusSection("original");requestAnimationFrame(()=>locate(box))}}/>}
            {view==="refs"&&<References detail={detail} selected={focusRef} onRef={openRef} onJump={(p,id)=>jump(p,id)}
               onFollow={id=>{keepSpot();setActive(id);setPage(1);setHighlight(null);select(null);mode("text")}} onDiscover={onDiscover}/>}
            {view==="meta"&&<PaperInfo detail={detail} compare={compare} onAsk={onAsk} onDiscover={onDiscover} locate={id=>{keepSpot();jump(1,id)}}/>}

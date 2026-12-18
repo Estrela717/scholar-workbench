@@ -24,16 +24,21 @@ def tokens(text):
     return latin + [s[i:i+2] for s in chinese for i in range(max(1,len(s)-1))]
 
 
-def rapid_blocks(page):
+def recognize_pixels(pixels):
     global _ocr
     with OCR_LOCK:
         if _ocr is None:
             from rapidocr_onnxruntime import RapidOCR
             _ocr = RapidOCR(intra_op_num_threads=2, inter_op_num_threads=2)
-        scale = min(1.7,2700/max(page.rect.width,page.rect.height,1))
-        pix = page.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=False)
-        pixels = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height,pix.width,pix.n)
         result, _ = _ocr(pixels)
+    return result or []
+
+
+def rapid_blocks(page):
+    scale = min(1.7,2700/max(page.rect.width,page.rect.height,1))
+    pix = page.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=False)
+    pixels = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height,pix.width,pix.n)
+    result=recognize_pixels(pixels)
     blocks = []
     for points, text, confidence in (result or []):
         if float(confidence) < 0.45:

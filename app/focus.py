@@ -6,12 +6,16 @@ import unicodedata
 # These are extraction patterns, not dataset-specific values or model identifiers.
 WINDOW = re.compile(r"上下文.{0,5}(?:窗口|长度)|窗口长度|context (?:window|length|size)|序列长度",re.I)
 SIZE = re.compile(r"参数(?:量|规模|个数|数量)|多少参数|parameters?|model size",re.I)
-NORM = re.compile(r"层归一化|层规范化|layer\s*norm(?:ali[sz]ation)?|\bln\b",re.I)
+NORM = re.compile(r"层归一化|层规范化|layer\s*norm(?:ali[sz]ation)?|(?:pre|post)[ -]?norm(?:ali[sz]ation)?|(?<![a-z])ln(?![a-z])",re.I)
 ENCODER = re.compile(r"编码器|encoder\b",re.I)
 UPPER = re.compile(r"(?<![a-zA-Z0-9])[A-Z][A-Z0-9-]{2,}(?![a-zA-Z0-9])")
 LENGTH = re.compile(r"(?:context (?:length|size|window)|(?:training )?sequences? of)[^.!?]{0,48}?\d[\d,]*\s*tokens\b|nctx\s*=\s*[\d,]+",re.I)
 COUNT = re.compile(r"\d+(?:[,.]\d+)*\s*(?:[bmt]illion|[bmtk]\b)\s+(?:\w{1,20}\s+)?parameters?\b|parameters?.{0,38}\d+\s*[bmtk]\b",re.I)
 ARCH = re.compile(r"architecture|specification|training|method|setup|model\b",re.I)
+TRAINING_SEQUENCE=re.compile(r"\b(?:contiguous |training )sequences? of (\d+(?:,\d{3})*) tokens?\b",re.I)
+NORM_POSITION=re.compile(r"\b(?:pre|post)[ -]?norm(?:alization)?\b|"
+                         r"\blayer\s*norm(?:alization)?\b.{0,135}\b(?:before|after|input of|output of|precedes?|follows?)\b|"
+                         r"\b(?:followed by|before|after)\s+(?:a |the )?layer\s*norm",re.I)
 
 
 def tidy(text):
@@ -27,7 +31,7 @@ def evidence_clips(text,query):
     if SIZE.search(query):
         checks.append(COUNT)
     if NORM.search(query):
-        checks.append(NORM)
+        checks.append(NORM_POSITION)
     if not checks:
         return ""
     sentences=re.split(r"(?<=[.!?。])\s+(?=[A-Z“\u4e00-\u9fff])",text)
@@ -48,10 +52,18 @@ def paper_prompt(query,ids,sources):
     if not lines:
         lines=[(i,sources[i-1]["text"][:1500]) for i in ids]
     if metrics and lines:
-        task=("仅说明当前论文自身的上下文窗口长度（token 数）和最大模型参数量，各写一句。"
+        task=("说明当前论文自身的上下文窗口长度（token 数）和最大模型参数量，各写一句。"
               "连续训练序列长度要注明是训练序列。不要把示例数、批大小、数据总量理解为窗口。"
               "有模型规模表时只取 Parameters 列的最大规模，保留 M、B 或 billion 单位。"
               "如果只找到一个字段，另一个字段单独说明证据不足。")
+        if NORM.search(query):
+            task+=("还须另行说明本文的 Layer Normalization 位置。明确写有 pre-normalization 就足以说明采用预归一化。"
+                   "如有 additional 的归一化操作请一并说明。不要解释其他技术，也不要重复说明同一项是否缺失。"
+                   "没有归一化原文则不写这一项。")
+    elif ENCODER.search(query) and re.search(r"解码器|抛弃|舍弃|decoder",query,re.I):
+        task=("原问题为 "+query+"。仅据这篇文献的实际架构，写出作者使用的编码器及组成。"
+              "再说明方法是否明确搭配了解码器，若未明确，不可把缺少描述说成作者明确移除了它。"
+              "保留任何双向上下文、原始实现和输出方式的限定。不讨论递归网络或研究意义。")
     elif ENCODER.search(query) and re.search(r"承袭|继承|抛弃|双向|掩码",query):
         task=("先用一句概括本文自身的编码器结构，再用一句说明本文明确提出的训练目标或上下文方向。"
               "只提该论文实际介绍的模型，不推断后来工作。原文没有的内容无需描述。")

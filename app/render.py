@@ -73,7 +73,7 @@ def _completed(key,job):
 def run(doc_id,page,operation,*,box=None,revision=None,rows=None):
     if not re.fullmatch(r"[a-zA-Z0-9_-]{1,80}",doc_id) or page<1:
         raise HTTPException(404,"文献或页码不存在")
-    if operation not in ("page","thumbnail","words","passage","region","formula","structures"):
+    if operation not in ("page","thumbnail","words","passage","region","formula","structures","visual"):
         raise ValueError("Unsupported rendering task")
     path=FILES/(doc_id+".pdf")
     if not path.is_file():

@@ -27,6 +27,7 @@ from .review_access import protect
 from .run_api import Question, router as run_router
 from .reading import router as reading_router
 from .frontier import router as frontier_router
+from .visual import router as visual_router
 
 init_db()
 # Windows registry associations can label .js as text/plain. Browser modules
@@ -55,6 +56,7 @@ app.include_router(reading_router)
 app.include_router(frontier_router)
 app.include_router(discovery_router)
 app.include_router(draft_router)
+app.include_router(visual_router)
 
 
 @app.middleware('http')

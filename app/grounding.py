@@ -14,6 +14,10 @@ WORD_NUM = re.compile(r"\b("+"|".join(WORDS)+r")\b",re.I)
 UNIT = re.compile(r"\s*(million|billion|trillion|[mbtk]\b|万亿|亿|万|千|百万|十亿|%)",re.I)
 FACTORS = {"m":1e6,"million":1e6,"b":1e9,"billion":1e9,"t":1e12,"trillion":1e12,
            "k":1e3,"千":1e3,"万":1e4,"亿":1e8,"百万":1e6,"十亿":1e9,"万亿":1e12,"%":.01}
+VALUE=r"(\d+(?:,\d{3})*)"
+CONTEXT_CHANGE=re.compile(r"\b(?:increase|expand|extend|reduce|decrease)(?:s|d)?\s+(?:the |our )?context "
+                          r"(?:length|size|window)(?: for [A-Za-z0-9-]+(?: [0-9]+)?)? from "
+                          +VALUE+r"(?: tokens?)? to "+VALUE+r" tokens?\b",re.I)
 
 
 def normalize(text):
@@ -48,8 +52,39 @@ def quantity_gaps(claim, passages):
     return [n for v,n in numbers(claim) if v not in values]
 
 
+def wrong_endpoint(fragment,passages):
+    """A value can appear in the passage but describe an earlier configuration."""
+    if not re.search(r"上下文|窗口|context (?:length|size|window)",fragment,re.I):
+        return False
+    if re.search(r"原来|此前|原始|调整前|之前|原先|过去|previous|original|prior",fragment,re.I):
+        return False
+    seen={v for v,_ in numbers(fragment)}
+    for p in passages:
+        for m in CONTEXT_CHANGE.finditer(normalize(p["text"])):
+            old,new=(int(v.replace(",","")) for v in m.groups())
+            if old in seen and new not in seen:
+                return True
+            if new in seen and old in seen:
+                wrong=r"(?:从|由|from)\s*"+str(new)+r".{0,28}(?:到|为|至|to)\s*"+str(old)
+                if re.search(wrong,fragment.replace(",",""),re.I):
+                    return True
+    return False
+
+
 def canonical_citations(text):
     return GROUP.sub(lambda m:"".join("["+n+"]" for n in re.findall(r"\d+",m[1])),text)
+
+
+def abstention(fragment):
+    """Do not smuggle unsupported affirmative clauses into a qualified negative."""
+    for label,pattern in (("模型参数量",r"参数量|参数规模|parameter count"),
+                          ("上下文窗口",r"窗口|context length|context window"),
+                          ("归一化层的位置",r"归一化|\bLN\b|layer norm"),
+                          ("解码器配置",r"解码器|decoder"),
+                          ("硬件配置",r"显卡|GPU|硬件")):
+        if re.search(pattern,fragment,re.I):
+            return f"当前摘录不足以确认{label}。"
+    return "这部分问题在当前摘录中证据不足。"
 
 
 def clauses(text):
@@ -75,7 +110,7 @@ def inspect_claims(text, sources):
         if UNKNOWN.search(fragment) and not numbers(fragment) and len(fragment)<120:
             status,reason="abstain","原文没有直接说明"
             refs=[]
-            fragment=CITE.sub("",fragment).strip()
+            fragment=abstention(fragment)
         elif any(i < 1 or i > len(sources) for i in refs):
             status,reason = "invalid","引用编号不在本次证据范围"
         elif not refs:
@@ -86,6 +121,12 @@ def inspect_claims(text, sources):
         elif re.search(r"完全一致|未做.*?改动|完全相同|毫无差异|没有任?何?改动|一模一样|完全不变|exactly identical",fragment,re.I) and any(
                 re.search(r"almost|nearly|roughly|approximately|similar|except for|only differ|几乎|近似|大致|相似",sources[i-1]["text"],re.I) for i in refs):
             status,reason = "overclaim","原文保留了限定条件，未支持绝对表述"
+        elif re.search(r"必定|总是|全都|彻底消除|(?:会|将|必然|完全)消失|一定为零|降至零|下降到零",fragment) and not any(
+                re.search(r"always|disappear|vanish|(?:reach|to|become|are) zero|为零|消失|总是",sources[i-1]["text"],re.I)
+                for i in refs):
+            status,reason = "overclaim","请保留原文描述的程度和条件，例如下降不能推出消失"
+        elif wrong_endpoint(fragment,[sources[i-1] for i in refs]):
+            status,reason="mismatch","混淆了调整前与调整后的长度。以 from X to Y 的 Y 为调整后长度"
         elif missing := quantity_gaps(fragment,[sources[i-1] for i in refs]):
             status,reason = "mismatch","所引原文未对齐数值 "+"、".join(missing)
         claims.append({"claim":fragment,"refs":refs,"status":status,"reason":reason,"missing":missing})
@@ -102,8 +143,6 @@ def coalesce(claims):
         if key in seen:
             continue
         seen.add(key)
-        if c["status"]=="abstain" and any(r["status"]=="abstain" and c.get("doc_id")==r.get("doc_id") for r in kept):
-            continue
         kept.append(c)
     return kept
 
@@ -121,7 +160,7 @@ VERIFIER = (
 def review(claims, sources):
     """A second pass cannot upgrade a claim without an exact quote in that claim's own citations."""
     import json
-    candidates = [(i,c) for i,c in enumerate(claims,1) if c["status"]=="anchored"][:8]
+    candidates = [(i,c) for i,c in enumerate(claims,1) if c["status"]=="anchored" and not c.get("extraction")][:8]
     if not candidates:
         return 0
     allowed = sorted({ref for _,c in candidates for ref in c["refs"]})

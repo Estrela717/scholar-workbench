@@ -16,7 +16,7 @@ def render(filename,page,operation,box=None,rows=None):
                 return [[*(round(v,2) for v in w[:4]),w[4]] for w in sheet.get_text("words")[:3500] if w[4].strip()]
             if operation=="structures":
                 return structures(sheet,rows)
-            limits={"page":(2400,1.75,0,0),"thumbnail":(360,1,0,0),
+            limits={"page":(2400,1.75,0,0),"thumbnail":(360,1,0,0),"visual":(1850,5,4,4),
                     "passage":(1500,3,7,6),"region":(1600,3,5,5),"formula":(2350,3,8,12)}
             side,max_scale,dx,dy=limits[operation]
             clip=sheet.rect

@@ -30,6 +30,50 @@ async function shot(name,selector=""){
   console.log("View",name,width.join("/"));
 }
 const scenarios={
+ async research(){
+   page.setDefaultTimeout(155000);
+   await nav("文献问答");
+   async function example(title, selector){
+     await page.locator(".desk-examples button",{hasText:title}).click();
+     await button("提问").click();
+     await page.locator(selector).first().waitFor();
+   }
+   await example("模型演进",".study-comparison");
+   const table=page.locator(".study-comparison");
+   assert.equal(await table.locator("tbody tr").count(),3);
+   await table.scrollIntoViewIfNeeded();
+   await table.locator(".cite-id").last().click();
+   assert.equal(await table.locator(".cite-id").last().innerText(),await page.locator(".source-dots .chosen").innerText());
+   await shot("research-matrix");
+   const chain=page.locator(".proof-chain button");
+   assert.ok(await chain.count()>=2);
+   await chain.first().click();
+   await button("标亮 OCR 位置").click();
+   const img=page.locator(".open-plate img");
+   await img.evaluate(el=>el.decode());
+   assert.ok(await page.locator(".open-plate i").count()>=2);
+   await page.locator(".visual-proof").scrollIntoViewIfNeeded();
+   await shot("research-vision");
+   await img.click();
+   await page.locator('.pdf-image[alt="PDF 第 4 页"]').waitFor();
+   await page.locator(".reader-return").click();
+   await table.waitFor();
+   await page.setViewportSize({width:390,height:844});
+   await table.scrollIntoViewIfNeeded();await shot("research-mobile");
+   await page.setViewportSize({width:1536,height:960});
+   const download=page.waitForEvent("download");
+   await button("导出记录").click();
+   assert.ok((await download).suggestedFilename().endsWith(".md"));
+   await button("新问题").click();
+   await example("实验条件",".answer-lines");
+   assert.match(await page.locator(".answer-lines").innerText(),/P100/);
+   await page.locator(".answer-lines .cite-id").first().click();
+   await shot("research-hardware");
+   await button("新问题").click();
+   await example("核查假设",".answer-lines");
+   assert.match(await page.locator(".answer-lines").innerText(),/不足|未找到/);
+   await shot("research-abstain");
+ },
  async figures(){
    page.setDefaultTimeout(55000);
    await nav("写作工坊");

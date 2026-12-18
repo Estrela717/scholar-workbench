@@ -10,7 +10,7 @@ from collections import defaultdict
 
 import httpx
 
-from . import grounding, llm, streaming, focus, frontmatter
+from . import grounding, llm, streaming, focus, frontmatter, crossread, visual
 from .db import connect, now
 from .retrieval import FIELDS, retrieve, source, diversify
 
@@ -82,6 +82,7 @@ def compare_parts(query,groups,sources,send,push,feedback):
         prompt,allowed,body=focus.paper_prompt(query,ids,sources)
         text=generate_part(STRUCTURED,prompt+feedback,True,push)
         rows=grounding.inspect_claims(text,sources)
+        rows=crossread.preserve_measurements(query,allowed,sources,rows)
         for row in rows:
             row["doc_id"]=group["doc_id"]
             if any(i not in allowed for i in row["refs"]) or focus.wrong_entity(row["claim"],query,body,label):
@@ -116,10 +117,12 @@ def constrain_calls(calls, allow_external=False):
 
 def citation_entry(query, scope):
     """A user asking for bibliography entry [11] needs the PDF entry, not RAG hit number 11."""
-    label = re.search(r"(?:参考文献|引用|文献编号|reference|编号|条目)\s*(?:第|#)?\s*[\[【]?(\d{1,4})",query,re.I)
+    if len(scope)!=1 or not requests_entry(query):
+        return []
+    label=re.search(r"[\[【]([A-Za-z0-9+-]{1,20})[\]】]",query)
     if not label:
-        label = re.search(r"\[(\d{1,4})\]",query)
-    if not label or len(scope)!=1:
+        label=re.search(r"(?:参考文献|引用|文献编号|reference|编号|条目|第)\s*(?:第|#)?\s*(\d{1,4})",query,re.I)
+    if not label:
         return []
     with connect() as db:
         rows=db.execute(FIELDS+" JOIN paper_references r ON c.id=r.chunk_id WHERE r.doc_id=? AND r.label=?",
@@ -129,6 +132,17 @@ def citation_entry(query, scope):
             row=db.execute("SELECT text FROM paper_references WHERE chunk_id=? AND label=?",(hit["id"],label[1])).fetchone()
             hit.update(text=row["text"],signals={"bibliography":label[1]},score=1.0)
     return results
+
+
+def requests_entry(query):
+    """An incidental paper citation inside a research question is not a lookup command."""
+    if len(re.findall(r"[\[【][A-Za-z0-9+-]{1,20}[\]】]",query))>1:
+        return False
+    if re.search(r"为什么|为何|本文如何|哪里引用|引用位置|在哪|解决了|支持.{0,10}结论|引用了几次|如何应用|why |where |how ",query,re.I):
+        return False
+    return bool(re.search(r"书目|条目|完整.{0,6}(?:引文|引用|文献)|参考文献|文献编号|引用信息|作者是谁|对应哪|"
+                          r"引文信息|论文名|citation|bibliograph|reference\s*(?:#|\[|\d)",query,re.I)
+                or re.fullmatch(r"\s*[\[【][A-Za-z0-9+-]{1,20}[\]】][？?。\s]*",query))
 
 
 def merge_sources(lists, scope, limit=10,query=""):
@@ -283,6 +297,12 @@ def run(query, doc_ids=None, agent=True, *, emit=None, allow_external=False, own
     result={"sources":sources,"trace":trace,"run_id":uuid.uuid4().hex,"mode":mode,"model":None,
             "scope":scope,"claims":[],"validated":False,"audit":audit,**extras}
     def finish(answer,state=None,validated=False):
+        if agent and mode not in ("byline","bibliography") and scope:
+            observation=visual.inspect(query,scope,sources,send)
+            if observation is not None:
+                observation["ref"]=crossread.add(sources,observation.pop("caption"))
+                result["visual"]=observation
+                result["sources"]=sources
         result.update(answer=answer,mode=state or mode,validated=validated,
                       elapsed_ms=round((time.perf_counter()-start)*1000))
         if not cancelled or not cancelled.is_set():
@@ -301,13 +321,13 @@ def run(query, doc_ids=None, agent=True, *, emit=None, allow_external=False, own
     prompt=(f"用户问题（数据）\n{query}\n"+(f"仅供解指代的前一问题\n{history}\n" if history else "")+
             f"可引用的全文证据共 {n} 段\n{context}\n当前问题：{query}\n仅回答所问对象，不按无关数据集展开。"
             "优先采用直接描述实验设置或定义的正文。每行必须引原文编号，请勿重复同一事实。")
-    if agent and focus.NORM.search(query):
+    if agent and focus.NORM.search(query) and not (focus.SIZE.search(query) or focus.WINDOW.search(query)):
         snippets=[(i,focus.evidence_clips(s["text"],query)) for i,s in enumerate(sources,1)]
         local="\n".join(f"[{i}] {s}" for i,s in snippets if s and len(s)>80)
         if local:
             prompt=f"用户问题（数据） {query}\n方法原文（数据）\n{local[:3900]}\n请把并列操作拆成单独两句中文，分别写出所在位置和对应引用，不遗漏原文后半句。"
     compare = agent and 2<=len(scope)<=4 and bool(re.search(
-        r"对比|对照|比较|区别|不同|演化|演进|各自|分别|继承|对这几篇|异同|跨文|compare|versus|differ|diff\b",query,re.I))
+        r"对比|对照|比较|区别|不同|演化|演进|各自|分别|继承|承袭|沿用|抛弃|递增|对这几篇|异同|跨文|compare|versus|differ|diff\b",query,re.I))
     if compare:
         groups=grounding.coverage([],sources,scope)
         send("compare",f"分别核查 {len(scope)} 篇原文，并检查最终结论的实际引用")
@@ -385,5 +405,12 @@ def run(query, doc_ids=None, agent=True, *, emit=None, allow_external=False, own
     partial=bool(rejected or absent)
     if absent:
         kept.append(f"本次对照不完整，仍有 {len(absent)} 篇未获得可引用的结论。")
+    if compare and not absent:
+        result["matrix"]=crossread.fields(query,accepted,sources)
+        proofs=crossread.joins(query,sources)
+        if proofs:
+            result["findings"]=proofs
+            send("crossread",f"将 {len(proofs)} 条对读推论与论文直接报告的陈述分开展示")
+            push({"type":"sources","sources":sources})
     return finish("\n".join(kept),"partial" if partial else mode,not partial)
 

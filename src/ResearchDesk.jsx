@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from "react";
 import { ArrowRight, BookOpen, Check, ChevronRight, CircleAlert, Clock3, Copy, Download, FileSearch, History, Loader2, Plus, Quote, ScanLine, Send, ShieldCheck, Square, Trash2, X } from "lucide-react";
 import { api,brief,label,post,saveFile,streamAnswer } from "./client";
 import { PaperPicker } from "./PaperPicker";
+import "./proofs.css";
 
 const states={
   hybrid:"混合检索",keyword:"关键词检索",keyword_fallback:"关键词回退",representative:"摘要选段",
@@ -11,15 +12,16 @@ const states={
 const verdicts={
   wrong_paper:"引用错配",overclaim:"表述过强",anchored:"编号与数值已核对",supported:"原句匹配 · 模型支持",contradicted:"复核矛盾",invalid:"编号无效",mismatch:"数值不符",abstain:"保留意见",uncited:"未引用",uncertain:"证据不充分",
 };
-const actions={extract:"单篇核对",decompose:"问题拆分",compare:"逐篇对照",plan:"任务规划",guard:"结果校验",memory:"追问",search:"检索",repair:"补查",graph:"图谱",arxiv:"外部检索",coverage:"覆盖检查",synthesize:"综合",review:"语义复核",verify:"逐句核查",bibliography:"参考书目",model:"模型服务"};
+const actions={byline:"署名",visual:"读图",crossread:"对读",extract:"单篇核对",decompose:"问题拆分",compare:"逐篇对照",plan:"任务规划",guard:"结果校验",memory:"追问",search:"检索",repair:"补查",graph:"图谱",arxiv:"外部检索",coverage:"覆盖检查",synthesize:"综合",review:"语义复核",verify:"逐句核查",bibliography:"参考书目",model:"模型服务"};
 const examples=[
  ["作者机构","列出本文所有作者及机构，不能确定的单位请明确标出。",["1706.03762v1"]],
  ["实验条件","Transformer 的 base 和 big 模型各用多少块 GPU、什么型号，分别训练了多久？",["1706.03762v1"]],
  ["跨文比较","对照这两篇论文，BERT 继承了 Transformer 的什么编码器结构？它如何学习双向上下文？",["1706.03762v1","1810.04805"]],
- ["模型演进","分别查找 GPT-1、GPT-2、GPT-3 报告的 context window 上下文长度和最大模型参数量，缺少的数字请标明。",["gpt-1","gpt-2","2005.14165"]],
+ ["模型演进","对比 GPT-1、GPT-2、GPT-3 的参数量、上下文窗口长度演进与 LN 位置的调整。",["gpt-1","gpt-2","2005.14165"]],
  ["优化设置","论文中的 Adam 优化器，β1 和 β2 分别如何设置？",["1706.03762v1"]],
  ["追溯书目","请给出参考文献 [11] 的完整书目信息。",["1706.03762v1"]],
  ["核查假设","文中有没有报告使用 NVIDIA H100 训练时的每小时电费？",["1706.03762v1"]],
+ ["读图核对","图 2 的左半部分，自下而上有哪些计算步骤？",["1706.03762v1"]],
 ];
 
 function Trace({steps,live=false}){
@@ -39,8 +41,20 @@ function Inline({text,sources,onSelect}){
   })
 }
 
+function fullAnswer(item){
+  const lines=[item.answer||"仅检索原文"];
+  for(const p of item.findings||[])lines.push("","### "+p.title,p.text);
+  if(item.visual){
+    const v=item.visual;
+    lines.push("","### "+v.label+" · 读图线索（请人工确认）","图注 ["+v.ref+"] · 图像 SHA-256 "+v.digest);
+    if(v.observation)lines.push(v.observation,"OCR 一致标签 "+v.matched.join(" / "));
+    if(v.geometry)lines.push("箭头方向核查 · "+v.geometry.direction,v.geometry.labels.join(" → "));
+  }
+  return lines.join("\n")
+}
+
 function exportRun(item){
-  const lines=["# "+item.question,"",item.answer||"仅检索原文","","## 证据与定位"];
+  const lines=["# "+item.question,"",fullAnswer(item),"","## 证据与定位"];
   item.sources.forEach((s,i)=>lines.push("","### ["+(i+1)+"] "+label(s)+" · PDF 第 "+s.page+" 页",
     "","> "+s.text.replace(/\n/g,"\n> "),"","文件 SHA-256 "+s.sha256,"段落序号 "+(s.ordinal+1)+" · PDF 坐标 "+JSON.stringify(s.bbox)));
   lines.push("","## 核验情况");
@@ -48,6 +62,75 @@ function exportRun(item){
   lines.push("","## 执行记录","",...(item.trace||[]).map(t=>"- "+t.tool+" · "+t.detail));
   if(item.audit) lines.push("","提示模板 "+item.audit.version+" · "+item.audit.system_sha256);
   saveFile("知研-研究记录.md",lines.join("\n"),"text/markdown;charset=utf-8");
+}
+
+function StudyComparison({item,select}){
+  const {columns,rows}=item.matrix;
+  function missing(row,column){
+    const clue=item.findings?.find(p=>p.kind==="table_equivalence"&&p.subject&&
+       [p.subject,p.subject+"-1",p.subject+"1"].some(s=>s.toLowerCase()===row.file.toLowerCase().replace(/\.pdf$/,"")));
+    const image=item.visual&&item.sources[item.visual.ref-1];
+    const jump=selector=>document.querySelector(selector)?.scrollIntoView({block:"center",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+    if(column==="模型参数量"&&clue&&clue.doc_id!==row.id)
+      return <><span>所引段落无总量</span><button className="matrix-hint" onClick={()=>jump(".proof-read")}>间接线索 · {clue.value}<ChevronRight size={13}/></button></>;
+    if(column==="归一化位置"&&image?.doc_id===row.id)
+      return <><span>需核对结构图</span><button className="matrix-hint" onClick={()=>jump(".visual-proof")}>查看{item.visual.label}<ChevronRight size={13}/></button></>;
+    return <span>缺少直接证据</span>
+  }
+  return <div className="study-comparison">
+    <div className="matrix-scroll">
+      <table><caption>逐篇对照 · 点击编号查看原文</caption>
+        <thead><tr><th scope="col">论文</th>{columns.map(c=><th key={c} scope="col">{c}</th>)}</tr></thead>
+        <tbody>{rows.map(r=><tr key={r.id}>
+          <th scope="row" title={r.title}>
+            <strong>{r.alias||(/^[a-z][a-z0-9-]{1,20}\.pdf$/i.test(r.file)?r.file.slice(0,-4).toUpperCase():brief(r.title,35))}</strong>
+            {r.year&&<small>{r.year}</small>}
+          </th>
+          {r.cells.map((cell,k)=><td key={k} data-field={columns[k]}>{cell.length?cell.map(({text},n)=><p key={n}>
+            <Inline text={text.replace(/^(?:当前论文|本论文)(?:自身|所用模型|所训练)?的?/,"")} sources={item.sources} onSelect={select}/>
+          </p>):missing(r,columns[k])}</td>)}
+        </tr>)}</tbody>
+      </table>
+    </div>
+    <small>编号指向论文原文。间接线索与读图结果需单独核对。</small>
+  </div>
+}
+
+function ExtraEvidence({item,select,openSource}){
+  const view=item.visual,paper=view&&item.sources[view.ref-1];
+  const [showZones,highlight]=useState(false);
+  useEffect(()=>highlight(false),[item.run_id]);
+  return <>
+    {item.findings?.map((f,i)=><section className="proof-read" key={i}>
+       <h3><BookOpen size={16}/>{f.title}</h3><p><Inline text={f.text} sources={item.sources} onSelect={select}/></p>
+       {f.chain&&<div className="proof-chain">{f.chain.map((q,n)=>
+         <React.Fragment key={n}>{n>0&&<ArrowRight size={14}/>}
+           <button onClick={()=>select(q.ref-1)}><b>[{q.ref}]</b> {q.text}</button></React.Fragment>)}</div>}
+    </section>)}
+    {paper&&<section className="visual-proof">
+      <div><b><ScanLine size={16}/>读图核对 · {view.label}</b>
+       <button className="text-button" onClick={()=>select(view.ref-1)}>查看图注 [{view.ref}]</button></div>
+      <p>{paper.title}　·　第 {paper.page} 页{view.kind==="estimate"?"　·　估算区域":""}</p>
+      {!paper.archived&&<button className="open-plate" title="回看图表所在原页" onClick={()=>openSource(paper)}>
+          <span style={view.image_size?{maxWidth:360*view.image_size[0]/view.image_size[1]}:{}}>
+            <img alt={view.label+" 所在区域"} src={"/api/passages/"+paper.id+"/visual"}/>
+            {showZones&&view.zones.map((z,n)=><i key={n} title={z.label} style={{width:z.w*100+"%",height:z.h*100+"%",top:z.y*100+"%",left:z.x*100+"%"}}/>)}
+          </span>
+      </button>}
+      {view.observation?<><p>{view.general&&<b>概览　</b>}{view.observation}</p>
+       <div className="observed-steps">{(view.geometry?.labels||view.matched).map((s,i)=><React.Fragment key={i}>{i>0&&view.geometry&&<ArrowRight size={14}/>}<span>{s}</span></React.Fragment>)}
+         {!paper.archived&&view.zones?.length>0&&<button className="text-button" onClick={()=>highlight(!showZones)} aria-pressed={showZones}>{showZones?"取消标亮":"标亮 OCR 位置"}</button>}</div>
+       <small>{view.model} 读图线索。{view.geometry?"按 "+view.geometry.arrow_count+" 处箭头方向和标签坐标排序，未展示全部支路。":"OCR 仅核对标签文字。"}请对照原图确认。</small>
+      </>:<small>未能对齐图内标签，仅保留原图与图注。</small>}
+    </section>}
+  </>
+}
+
+function AnswerLines({item,select}){
+  const body=<div className="answer-lines">{item.answer.split("\n").map((t,i)=>
+    t.startsWith("【")&&t.endsWith("】")?<h4 className="paper-label" key={i}>{t.slice(1,-1)}</h4>:
+    <p key={i}><Inline text={t} sources={item.sources} onSelect={select}/></p>)}</div>;
+  return item.matrix?<><StudyComparison {...{item,select}}/><details className="answer-all"><summary>查看完整逐篇回答</summary>{body}</details></>:body
 }
 
 function EvidenceRail({item,index,setIndex,openSource}){
@@ -198,10 +281,9 @@ export function ResearchDesk({ready,notify,openSource,seed,consumeSeed}){
             {work.draft&&<div className="pending-answer"><small>正在生成 · 尚未通过核查</small><p>{work.draft}</p></div>}
             <Trace steps={work.steps} live/>
           </div>:<>
-            {item.answer?<div className="answer-lines">{item.answer.split("\n").map((t,i)=>
-              t.startsWith("【")&&t.endsWith("】")?<h4 className="paper-label" key={i}>{t.slice(1,-1)}</h4>:
-              <p key={i}><Inline text={t} sources={item.sources} onSelect={select}/></p>)}</div>:
+            {item.answer?<AnswerLines {...{item,select}}/>:
               <p>{item.sources.length?"在右侧逐条查看命中的原文。":"没有检索到相关段落，请调整关键词。"}</p>}
+            <ExtraEvidence {...{item,select,openSource}}/>
             {item.coverage?.length>1&&<div className="coverage-list">
               {item.coverage.map(g=><button key={g.doc_id} className={g.cited.length?"":"absent"} title={g.title} disabled={!g.available.length}
                 onClick={()=>select((g.cited[0]||g.available[0])-1)}>
@@ -212,7 +294,7 @@ export function ResearchDesk({ready,notify,openSource,seed,consumeSeed}){
             {item.claims?.length>0&&<section className="claim-panel">
               <h3>逐句核查</h3>
               {item.claims.map((c,i)=> <button key={i} disabled={!c.claim||!c.refs?.length} onClick={()=>select((c.quote_ref||c.refs[0])-1)} className={"claim-row "+c.status}>
-                <span>{verdicts[c.status]}</span>
+                <span>{c.extraction==="direction"?"前后值提取":c.extraction==="maximum"?"表格极值提取":c.extraction==="sequence"?"训练序列提取":verdicts[c.status]}</span>
                 <p>{brief(c.claim||c.reason,88)}</p>{c.claim&&c.refs.length>0&&<ChevronRight size={15}/>}
               </button>)}
               <small>编号与数值核对不代表语义正确。标有“模型支持”的条目已额外复核，仍请点击原文确认。</small>

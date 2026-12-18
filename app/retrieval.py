@@ -20,7 +20,7 @@ EXPANSIONS = (
     (r"参数量|参数规模|多少参数", "parameters parameter million billion model size"),
     (r"上下文|窗口|序列长度", "context window length tokens sequence"),
     (r"学习率|优化器|β|beta|adam", "learning rate optimizer adam warmup β1 β2 beta"),
-    (r"层归一化|层规范化|\bln\b", "layer normalization preactivation residual sublayer"),
+    (r"层归一化|层规范化|\bln\b|layer\s*norm", "layer normalization preactivation residual sublayer pre-normalization"),
     (r"注意力", "attention self attention"),
     (r"编码器|解码器|双向", "encoder decoder bidirectional architecture transformer"),
     (r"作者|机构|单位|署名", "university research institute affiliation"),
@@ -137,8 +137,8 @@ def weight(item, query):
             score *= 4
         if re.search(r"encoder|model architecture",item.get("heading",""),re.I) and "encoder" in text and "attention" in text:
             score *= 2
-    if re.search(r"层归一化|layer norm|\bln\b",query,re.I) and "layer normali" in text:
-        score *= 3.4
+    if re.search(r"层归一化|层规范化|layer\s*norm|\bln\b",query,re.I) and re.search(r"(?:layer\s*|pre-?|post-?)normali",text):
+        score *= 3.4 if item["kind"]!="reference" else .35
     if re.search(r"窗口|上下文长度|序列长度|context (?:size|window|length)",query,re.I):
         if re.search(r"(?:context (?:window|size|length)|nctx|sequence[s]? of).{0,55}\d{2,}|\d{3,} tokens",text,re.S):
             score *= 5
@@ -162,7 +162,8 @@ def targeted(db, group, query):
     focus(r"窗口|上下文长度|序列长度|context (?:size|window|length)",
           '(terms:context AND (terms:window OR terms:size OR terms:length)) OR (terms:sequences AND terms:tokens) OR terms:nctx')
     focus(r"编码器|encoder",'terms:encoder AND terms:layers AND terms:attention')
-    focus(r"层归一化|层规范化|layer norm|\bln\b",'terms:layer AND terms:normalization')
+    focus(r"解码器|decoder|承袭|抛弃|沿用|继承",'(terms:decoder AND terms:encoder) OR (terms:original AND terms:implementation AND terms:encoder)')
+    focus(r"层归一化|层规范化|layer\s*norm|\bln\b",'(terms:layer OR terms:pre OR terms:post) AND terms:normalization')
     if not signals:
         return []
     clause,params=scope_filter(group)
@@ -193,8 +194,10 @@ def diversify(items, query):
          r"(?:(?:context (?:window|size|length)|sequences? of)[^.!?]{0,52}\d{2,}\s*tokens|nctx\s*=\s*\d{2,})"),
         (r"参数量|参数规模|参数个数|parameters?",
          r"(?:\d+(?:\.\d+)?\s*(?:million|billion|[mbtk]\b).{0,26}parameters?|parameters.{0,40}\d+\s*[mb]\b)"),
+        (r"层归一化|层规范化|layer\s*norm|\bln\b",r"(?:layer\s*|pre-?|post-?)normalization"),
         (r"编码器|encoder",r"(?:the encoder is composed|transformer encoder|encoder[:：]\s+|stacked self.attention)"),
         (r"双向|掩码|遮蔽|上下文学习",r"\bmlm\b|masked language model"),
+        (r"解码器|decoder|承袭|抛弃|沿用|继承",r"both the encoder and decoder|based on the original implementation|use.{0,36}encoder.decoder structure"),
     ]
     chosen=[]
     for name,pattern in probes:
