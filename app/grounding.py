@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from . import llm
+from . import llm,measurements
 
 CITE = re.compile(r"\[(\d{1,5})\]")
 GROUP = re.compile(r"\[(\d+(?:[,，、\s]+\d+)+)\]")
@@ -125,6 +125,8 @@ def inspect_claims(text, sources):
                 re.search(r"always|disappear|vanish|(?:reach|to|become|are) zero|为零|消失|总是",sources[i-1]["text"],re.I)
                 for i in refs):
             status,reason = "overclaim","请保留原文描述的程度和条件，例如下降不能推出消失"
+        elif not measurements.consistent_pairs(fragment,[sources[i-1] for i in refs]):
+            status,reason="mismatch","数值和不确定度须在同一原文中配对，单位也要一致"
         elif wrong_endpoint(fragment,[sources[i-1] for i in refs]):
             status,reason="mismatch","混淆了调整前与调整后的长度。以 from X to Y 的 Y 为调整后长度"
         elif missing := quantity_gaps(fragment,[sources[i-1] for i in refs]):
@@ -192,7 +194,8 @@ def review(claims, sources):
             continue
         if verdict not in ("supported","contradicted"):
             continue
-        if verdict=="supported" and quantity_gaps(c["claim"],[{"text":quote}]):
+        if verdict=="supported" and (quantity_gaps(c["claim"],[{"text":quote}])
+                or not measurements.consistent_pairs(c["claim"],[{"text":quote}])):
             # A correct passage ID alone is not sufficient to describe a short quote as proof.
             continue
         c.update(status=verdict, quote=quote.strip(), quote_ref=ref,

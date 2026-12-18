@@ -31,6 +31,43 @@ async function shot(name,selector=""){
   console.log("View",name,width.join("/"));
 }
 const scenarios={
+ async measurements(){
+   await nav("文献问答");
+   await button("数值复算").click();
+   await button("试算两篇论文中的哈勃常数").click();
+   await page.locator(".measure-variables").waitFor();
+   const cards=page.locator(".measure-card");
+   assert.equal(await cards.count(),2);
+   assert.match(await cards.first().innerText(),/67\.4\s*±\s*0\.5/);
+   assert.match(await cards.last().innerText(),/73\.04\s*±\s*1\.04/);
+   assert.ok(await button("复算差值").isDisabled());
+   await shot("ai4s-values");
+   await page.getByLabel(/已核对对象/).check();
+   await page.getByLabel(/按对称的标准/).check();
+   await button("复算差值").click();
+   await page.locator(".measure-result").waitFor();
+   assert.match(await page.locator(".measure-metrics").innerText(),/4\.888/);
+   await shot("ai4s-calculation");
+   const download=page.waitForEvent("download");
+   await button("导出原值与计算记录").click();
+   const data=JSON.parse(await fs.readFile(await (await download).path(),"utf8"));
+   assert.equal(data.inputs.length,2);
+   assert.equal(data.rho,0);
+   assert.ok(data.inputs.every(x=>x.page===1&&x.sha256.length===64));
+   await page.getByLabel(/相关系数/).fill("0.5");
+   await page.locator(".measure-result").waitFor({state:"hidden"});
+   await button("复算差值").click();
+   await page.locator(".measure-result").waitFor();
+   assert.match(await page.locator(".measure-metrics").innerText(),/6\.26/);
+   await page.setViewportSize({width:390,height:844});
+   await shot("ai4s-mobile");
+   await page.setViewportSize({width:1536,height:960});
+   await cards.first().locator("header button").click();
+   await page.locator('.pdf-image[alt="PDF 第 1 页"]').waitFor();
+   await page.locator(".reader-return").click();
+   await page.locator(".measure-variables").waitFor();
+   assert.ok(await button("复算差值").isDisabled());
+ },
  async authors(){
    await page.getByRole("searchbox",{name:"搜索文献"}).fill("1810.04805");
    await page.locator('.paper-title[title="1810.04805v2.pdf"]').click();

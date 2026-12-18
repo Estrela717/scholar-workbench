@@ -60,6 +60,8 @@ def paper_prompt(query,ids,sources):
             task+=("还须另行说明本文的 Layer Normalization 位置。明确写有 pre-normalization 就足以说明采用预归一化。"
                    "如有 additional 的归一化操作请一并说明。不要解释其他技术，也不要重复说明同一项是否缺失。"
                    "没有归一化原文则不写这一项。")
+    elif re.search(r"基准|基线|baseline|fiducial",query,re.I) and re.search(r"测量|不确定度|±|uncertaint|estimate",query,re.I):
+        task=query+" 每篇只给出作者的一个基准估计和配对的不确定度，保留单位和限定语。不要列出纳入额外样本或改变条件后的变体。"
     elif ENCODER.search(query) and re.search(r"解码器|抛弃|舍弃|decoder",query,re.I):
         task=("原问题为 "+query+"。仅据这篇文献的实际架构，写出作者使用的编码器及组成。"
               "再说明方法是否明确搭配了解码器，若未明确，不可把缺少描述说成作者明确移除了它。"

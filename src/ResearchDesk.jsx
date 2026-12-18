@@ -2,6 +2,8 @@ import React,{useEffect,useRef,useState} from "react";
 import { ArrowRight, BookOpen, Check, ChevronRight, CircleAlert, Clock3, Copy, Download, FileSearch, History, Loader2, Plus, Quote, ScanLine, Send, ShieldCheck, Square, Trash2, X } from "lucide-react";
 import { api,brief,label,post,saveFile,streamAnswer } from "./client";
 import { PaperPicker } from "./PaperPicker";
+import { Calculator } from "lucide-react";
+import {MeasurementPanel,priorMeasurements} from "./MeasurementPanel";
 import "./proofs.css";
 
 const states={
@@ -12,7 +14,7 @@ const states={
 const verdicts={
   wrong_paper:"引用错配",overclaim:"表述过强",anchored:"编号与数值已核对",supported:"原句匹配 · 模型支持",contradicted:"复核矛盾",invalid:"编号无效",mismatch:"数值不符",abstain:"保留意见",uncited:"未引用",uncertain:"证据不充分",
 };
-const actions={byline:"署名",visual:"读图",crossread:"对读",extract:"单篇核对",decompose:"问题拆分",compare:"逐篇对照",plan:"任务规划",guard:"结果校验",memory:"追问",search:"检索",repair:"补查",graph:"图谱",arxiv:"外部检索",coverage:"覆盖检查",synthesize:"综合",review:"语义复核",verify:"逐句核查",bibliography:"参考书目",model:"模型服务"};
+const actions={measure:"测量值",byline:"署名",visual:"读图",crossread:"对读",extract:"单篇核对",decompose:"问题拆分",compare:"逐篇对照",plan:"任务规划",guard:"结果校验",memory:"追问",search:"检索",repair:"补查",graph:"图谱",arxiv:"外部检索",coverage:"覆盖检查",synthesize:"综合",review:"语义复核",verify:"逐句核查",bibliography:"参考书目",model:"模型服务"};
 const examples=[
  ["作者机构","列出本文所有作者及机构，不能确定的单位请明确标出。",["1706.03762v1"]],
  ["实验条件","Transformer 的 base 和 big 模型各用多少块 GPU、什么型号，分别训练了多久？",["1706.03762v1"]],
@@ -181,6 +183,7 @@ function restore(){
   try { return JSON.parse(sessionStorage.getItem("open-research")||"null") } catch{return null}
 }
 export function ResearchDesk({ready,notify,openSource,seed,consumeSeed,stats}){
+  const [measure,setMeasure]=useState(()=>seed?null:priorMeasurements());
   const [item,setItem]=useState(null),[history,setHistory]=useState([]),[scope,setScope]=useState([]),
     [question,setQuestion]=useState(""),[mode,setMode]=useState("agent"),[network,setNetwork]=useState(false),
     [work,setWork]=useState(null),[index,setIndex]=useState(0),[showHistory,setShowHistory]=useState(false);
@@ -241,10 +244,12 @@ export function ResearchDesk({ready,notify,openSource,seed,consumeSeed,stats}){
   const showed=work||item;
   const chosen=scope.length?ready.filter(p=>scope.includes(p.id)):ready;
   const unavailable=scope.length>chosen.length;
+  if(measure)return <MeasurementPanel initial={measure} ready={ready} close={()=>setMeasure(null)} openSource={openSource}/>;
   return <section className="desk">
     <header className="study-heading">
       <div><span className="eyebrow">RESEARCH DESK</span><h1>文献问答</h1></div>
       <div className="desk-actions">
+        <button className="button secondary small" disabled={!!work} onClick={()=>setMeasure({scope:scope.length<=2?scope:[],query:question.slice(0,180)})}><Calculator size={16}/>数值复算</button>
         <button className="button secondary small" disabled={!!work} onClick={()=>setShowHistory(!showHistory)}><History size={16}/>研究记录</button>
         <button className="button primary small" disabled={!!work} onClick={clear}><Plus size={16}/>新问题</button>
       </div>
@@ -295,6 +300,7 @@ export function ResearchDesk({ready,notify,openSource,seed,consumeSeed,stats}){
             {item.answer?<AnswerLines {...{item,select}}/>:
               <p>{item.sources.length?"在右侧逐条查看命中的原文。":"没有检索到相关段落，请调整关键词。"}</p>}
             <ExtraEvidence {...{item,select,openSource}}/>
+            {item.measurements_available===2&&item.scope?.length===2&&<button className="button secondary small" onClick={()=>setMeasure({scope:item.scope,query:item.question.slice(0,180)})}><Calculator size={16}/>核对原值并复算差值</button>}
             {item.coverage?.length>1&&<div className="coverage-list">
               {item.coverage.map(g=><button key={g.doc_id} className={g.cited.length?"":"absent"} title={g.title} disabled={!g.available.length}
                 onClick={()=>select((g.cited[0]||g.available[0])-1)}>

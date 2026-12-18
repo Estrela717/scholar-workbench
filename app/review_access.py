@@ -19,7 +19,7 @@ from .config import ROOT
 COOKIE="scholar_review_v2"
 TTL=12*60*60
 LOCAL={"localhost","127.0.0.1","::1"}
-POST=re.compile(r"/api/(?:ask(?:/stream)?|search|write(?:/stream)?|translate|csv|graph|frontier(?:/check)?|formulas/[0-9]+|discover(?:/code)?|tracking/(?:read|refresh))")
+POST=re.compile(r"/api/(?:ask(?:/stream)?|search|measurements(?:/compare)?|write(?:/stream)?|translate|csv|graph|frontier(?:/check)?|formulas/[0-9]+|discover(?:/code)?|tracking/(?:read|refresh))")
 PUT=re.compile(r"/api/(?:notes/[a-f0-9]{32}(?:/topology)?|discover/feedback|tracking)")
 DELETE=re.compile(r"/api/(?:(?:notes|runs)/[a-f0-9]{32}|tracking)")
 WINDOWS=OrderedDict()

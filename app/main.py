@@ -28,6 +28,7 @@ from .run_api import Question, router as run_router
 from .reading import router as reading_router,attach_citations
 from .frontier import router as frontier_router
 from .visual import router as visual_router
+from .measurements import router as measurement_router
 
 init_db()
 # Windows registry associations can label .js as text/plain. Browser modules
@@ -64,6 +65,7 @@ app.include_router(frontier_router)
 app.include_router(discovery_router)
 app.include_router(draft_router)
 app.include_router(visual_router)
+app.include_router(measurement_router)
 
 
 @app.exception_handler(llm.ModelUnavailable)

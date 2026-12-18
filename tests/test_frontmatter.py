@@ -31,3 +31,11 @@ def test_multi_affiliation_and_numbered_markers():
 def test_identical_claims_on_different_sources_are_not_merged():
     claims=[{"doc_id":id_,"claim":"使用相同的优化器 [1]。","status":"anchored"} for id_ in ("a","b","a")]
     assert len(grounding.coalesce(claims))==2
+
+
+def test_split_abstract_does_not_end_at_the_first_chunk_boundary():
+    rows=[block(0,"ABSTRACT\nWe measured the value:",40,150,480),
+          block(1,"r = 9 ± 1 Hz.",40,150,480),
+          block(2,"Key words. frequencies, trials",40,230,480)]
+    assert frontmatter.extract_abstract(rows)=="We measured the value: r = 9 ± 1 Hz."
+    assert rows[0]["text"].endswith(":")

@@ -10,7 +10,7 @@ from collections import defaultdict
 
 import httpx
 
-from . import grounding, llm, streaming, focus, frontmatter, crossread, visual
+from . import grounding, llm, streaming, focus, frontmatter, crossread, visual, measurements
 from .db import connect, now
 from .retrieval import FIELDS, retrieve, source, diversify
 
@@ -102,7 +102,7 @@ def constrain_calls(calls, allow_external=False):
         if not isinstance(args,dict):
             rejected+=1
             continue
-        if name=="citation_graph" and not args:
+        if name in ("citation_graph","find_measurements") and not args:
             valid.append((name,""))
         elif (name=="search_library" or (name=="search_arxiv" and allow_external)) and set(args)=={"query"}:
             q=args.get("query")
@@ -200,6 +200,7 @@ def evidence_text(query,scope,agent,allow_external,send,trace,history=""):
         rows,claims=authors
         send("byline",f"从首页 {len(rows)} 个署名区块提取作者，按标注与版面核对机构")
         return rows,"byline",{**extras,"header_claims":claims}
+    measured=[]
     if history:
         requests.append((history+" "+query)[:800])
         send("memory","沿用本次研究的文献范围与前一个问题，结论重新检索")
@@ -216,9 +217,16 @@ def evidence_text(query,scope,agent,allow_external,send,trace,history=""):
             send("plan","规划服务不可用，转入本地检索","warning")
         if re.search(r"图谱|基石|被引|引用关系|pagerank",query,re.I) and ("citation_graph","") not in calls:
             calls.insert(0,("citation_graph",""))
+        if measurements.INTENT.search(query) and ("find_measurements","") not in calls:
+            calls.insert(0,("find_measurements",""))
         for name,arg in calls[:4]:
             if name=="search_library" and arg not in requests:
                 requests.append(arg)
+            if name=="find_measurements" and 1<=len(scope)<=4:
+                measured=measurements.evidence(scope,query)
+                if measured:
+                    extras["measurements_available"]=len(measured)
+                send("measure",f"在 {len(measured)} 篇原文中找到带 ± 的测量候选，计算前需确认单位和误差定义")
             if name=="citation_graph":
                 graph = research.graph(scope)
                 core = sorted(graph["nodes"],key=lambda p:-p["score"])[:3]
@@ -241,6 +249,10 @@ def evidence_text(query,scope,agent,allow_external,send,trace,history=""):
         hits,mode=retrieve(q,scope,limit=budget)
         results.append(hits)
         modes.append(mode)
+    if measured:
+        # Give the paper-specific measurements a turn without replacing the
+        # independent keyword/vector searches or their passage identifiers.
+        results.insert(0,[{**row,"score":.5,"signals":{"measurement":1}} for row in measured])
     evidence=merge_sources(results,scope,budget,query)
     covered = {p["doc_id"] for p in evidence}
     missing=[did for did in scope if did not in covered]
@@ -248,6 +260,10 @@ def evidence_text(query,scope,agent,allow_external,send,trace,history=""):
         send("repair",f"首轮未覆盖 {len(missing)} 篇，按单篇范围补查方法与摘要","running")
         more,_=retrieve(query+" 总结 overview methods results",missing,limit=min(12,len(missing)*3))
         evidence=merge_sources(results+[more],scope,budget,query)
+    if 1<=len(scope)<=4 and measurements.INTENT.search(query) and measurements.ABSTRACT_ONLY.search(query):
+        restricted=set().union(*(measurements.in_abstract(doc_id) for doc_id in scope))
+        evidence=[p for p in evidence if p["id"] in restricted]
+        send("measure",f"问题限定了论文摘要，保留 {len(evidence)} 段可定位的摘要原文")
     count=len({p["doc_id"] for p in evidence})
     extras["missing_docs"] = [did for did in scope if not any(p["doc_id"]==did for p in evidence)]
     send("coverage",f"找到 {len(evidence)} 段原文，覆盖 {count} 篇文献"+
@@ -398,7 +414,7 @@ def run(query, doc_ids=None, agent=True, *, emit=None, allow_external=False, own
             paper=next(s for s in sources if s["doc_id"]==previous)
             name=paper.get("filename","").removesuffix(".pdf")
             prefix=name.upper()+" · " if name and name.casefold() in query.casefold() else ""
-            kept.append("【"+prefix+paper["title"][:110]+"】")
+            kept.append("【"+prefix+paper["title"]+"】")
         kept.append(c["claim"])
     send("guard",f"保留 {len(accepted)} 条有出处的论断，撤回 {len(rejected)} 条待核对内容",
          "warning" if rejected else "done")

@@ -26,7 +26,7 @@ NOISE=re.compile(r"arxiv|preprint|proceedings|copyright|correspondence|contribut
                 r"provided proper|manuscript|journal|conference|[a-z]@|www\.|https?://|@|work (?:done|performed)|"
                 r"published (?:in|as)|technical report|^[\[(]?(?:19|20)\d{2}|^[^\w]*$",re.I)
 ABSTRACT=re.compile(r"^(?:abstract|摘\s*要)(?=$|[.\s:：—-])\s*[.:：—-]?\s*",re.I|re.M)
-END=re.compile(r"^(?:[1I]\s*[\.\s]?\s*)?(?:Introduction|Keywords|Index terms|Motivation|引言|关键词|绪论)\b",re.I)
+END=re.compile(r"^(?:[1I]\s*[\.\s]?\s*)?(?:Introduction|Key\s*words|Index terms|Motivation|引言|关键词|绪论)\b",re.I)
 
 
 def normalized(s):
@@ -65,6 +65,15 @@ def split_names(text):
 
 
 def extract_abstract(rows):
+    # Long publisher blocks are split for retrieval but keep one PDF bbox.
+    # Group contiguous pieces locally without mutating any citation anchors.
+    grouped=[]
+    for r in rows:
+        if grouped and r["bbox"]==grouped[-1]["bbox"] and r.get("kind")==grouped[-1].get("kind"):
+            grouped[-1]["text"]+="\n"+r["text"]
+        else:
+            grouped.append(dict(r))
+    rows=grouped
     marker=next((r for r in rows if ABSTRACT.search(r["text"][:105])),None)
     if not marker:
         # Some publishers place one unlabelled summary between the byline and Introduction.
@@ -93,7 +102,7 @@ def extract_abstract(rows):
         for line in text.splitlines():
             line=line.strip()
             if END.match(line):
-                return " ".join(" ".join([*parts,*lines]).split())[:2600]
+                return " ".join(" ".join([*parts,*lines]).split())[:5200]
             if "arxiv:" in line.casefold() or "@" in line:
                 continue
             if r.get("kind")=="ocr" and len(line)<=3 and line.isascii():
@@ -102,9 +111,9 @@ def extract_abstract(rows):
                 lines.append(line)
         if lines:
             parts.extend(lines)
-        if sum(len(x) for x in parts)>2250:
+        if sum(len(x) for x in parts)>4800:
             break
-    return " ".join(" ".join(parts).split())[:2600]
+    return " ".join(" ".join(parts).split())[:5200]
 
 
 def layout(blocks,title,known=""):

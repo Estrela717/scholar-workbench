@@ -110,6 +110,11 @@ def plan_tools(query, allow_external=False):
         {'type':'function','function':{'name':'citation_graph',
         'description':'Read the verified local citation graph when asked about relationships or influential papers.',
         'parameters':{'type':'object','properties':{}}}}]
+    from .measurements import INTENT
+    if INTENT.search(query):
+        tools.append({"type":"function","function":{"name":"find_measurements",
+            "description":"Locate original symmetric measurement and uncertainty pairs. Does not calculate a comparison or assume comparability.",
+            "parameters":{"type":"object","properties":{}}}})
     if allow_external:
         tools.append({'type':'function','function':{'name':'search_arxiv',
                       'description':'Search public arXiv metadata. Use a concise English research topic.',
