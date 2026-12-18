@@ -49,6 +49,7 @@ import "./style.css";
 import "./national.css";
 import {PaperLibrary} from "./Library";
 import {Reader} from "./Reader";
+import {NetworkLab as GraphSpace} from "./NetworkLab";
 import "./library.css";
 import {api, post, saveFile, label, brief} from "./client";
 import {ResearchDesk as QuestionSpace} from "./ResearchDesk";
@@ -98,8 +99,8 @@ function App() {
     [uploading, setUploading] = useState(false),
     [uploadOpen, setUploadOpen] = useState(false),
     [mobile, setMobile] = useState(false);
-  const uploadRef = useRef(),autoPair=useRef(new Set());
-  const [graphScope,setGraphScope]=useState([]),[discoverDoc,setDiscoverDoc]=useState(null),[writingSeed,setWritingSeed]=useState(null);
+  const uploadRef = useRef(),autoPair=useRef(new Set()), backState=useRef({});
+  const [graphScope,setGraphScope]=useState([]),[discoverDoc,setDiscoverDoc]=useState(null),[discoverQuery,setDiscoverQuery]=useState(""),[writingSeed,setWritingSeed]=useState(null);
   const [prior,setPrior]=useState(null);
   const goto=key=>{setMobile(false);setTab(key);window.scrollTo({top:0});};
   useEffect(()=>{
@@ -183,10 +184,10 @@ function App() {
     refresh,
     stats,
     setTab:goto,
-    seed,autoPair,prior,graphScope,discoverDoc,writingSeed,
+    seed,autoPair,prior,backState,graphScope,discoverDoc,discoverQuery,writingSeed,
     clearWritingSeed:()=>setWritingSeed(null),
-    onGraph:scope=>{setGraphScope(scope);goto("graph")},
-    onDiscover:id=>{setDiscoverDoc(id);goto("discover")},
+    onGraph:scope=>{delete backState.current.graph;setGraphScope(scope);goto("graph")},
+    onDiscover:(id,query="")=>{delete backState.current.discover;setDiscoverDoc(id);setDiscoverQuery(query);goto("discover")},
     onWrite:value=>{setWritingSeed(value);goto("write")},
     consumeSeed:()=>setSeed(null),
     onAsk: (docs,query="")=>{if(docs.length>30)return notify("联合问答一次最多选择 30 篇文献",true);setSeed({docs,query});goto("ask")},
@@ -218,7 +219,7 @@ function App() {
               className={tab === key ? "active" : ""}
               onClick={() => {
                 if(key==="graph")setGraphScope([]);
-                if(key==="discover")setDiscoverDoc(null);
+                delete backState.current[key];if(key==="discover"){setDiscoverDoc(null);setDiscoverQuery("")}
                 if(key==="reader")setPrior(null);
                 goto(key);
               }}
@@ -622,211 +623,6 @@ function Discover({ notify, refresh }) {
               </div>
             </article>
           ))}
-        </div>
-      )}
-    </>
-  );
-}
-
-function GraphSpace({ docs, openSource, notify }) {
-  const [graph, setGraph] = useState(null),
-    [selected, setSelected] = useState(null);
-  useEffect(() => {
-    api("/graph")
-      .then(setGraph)
-      .catch((e) => notify(e.message, true));
-  }, [docs.length]);
-  if (!graph) return <Busy />;
-  const sorted = [...graph.nodes].sort((a, b) => b.score - a.score);
-  const positions = Object.fromEntries(
-    graph.nodes.map((n, i) => {
-      const angle =
-        (i * 2 * Math.PI) / Math.max(graph.nodes.length, 1) - Math.PI / 2;
-      const radius =
-        graph.nodes.length === 1
-          ? 0
-          : Math.min(230, 140 + graph.nodes.length * 4);
-      return [
-        n.id,
-        {
-          x: 400 + Math.cos(angle) * radius,
-          y: 300 + Math.sin(angle) * radius,
-        },
-      ];
-    }),
-  );
-  const node = graph.nodes.find((n) => n.id === selected);
-  return (
-    <>
-      <PageTitle
-        eyebrow="SEE THE CONNECTIONS"
-        title="让知识的关系，浮现出来。"
-        description="从本地文献的真实引用出发，找到研究脉络。"
-      >
-        <span className="subtle-badge">
-          {graph.nodes.length} 个节点 · {graph.edges.length} 条引用
-        </span>
-      </PageTitle>
-      {!graph.nodes.length ? (
-        <Empty
-          icon={Network}
-          title="图谱等待第一批文献"
-          description="导入互有关联的论文后，系统会识别库内引用关系。"
-        />
-      ) : (
-        <div className="graph-layout">
-          <div className="graph-card">
-            <div className="panel-top">
-              <span>
-                <Network size={16} />
-                局域引用网络
-              </span>
-              <span className="muted">箭头：引用方 → 被引用方</span>
-            </div>
-            <svg
-              className="graph-svg"
-              viewBox="0 0 800 600"
-              role="img"
-              aria-label="本地文献引用关系图"
-            >
-              <defs>
-                <pattern
-                  id="dots"
-                  width="22"
-                  height="22"
-                  patternUnits="userSpaceOnUse"
-                >
-                  <circle cx="1" cy="1" r="1" fill="#dce5e5" />
-                </pattern>
-                <marker
-                  id="arrow"
-                  viewBox="0 0 10 10"
-                  refX="20"
-                  refY="5"
-                  markerWidth="6"
-                  markerHeight="6"
-                  orient="auto-start-reverse"
-                >
-                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#80a7a0" />
-                </marker>
-              </defs>
-              <rect width="800" height="600" fill="url(#dots)" />
-              {graph.edges.map((e, i) => {
-                const a = positions[e.source],
-                  b = positions[e.target];
-                return (
-                  a &&
-                  b && (
-                    <line
-                      key={i}
-                      x1={a.x}
-                      y1={a.y}
-                      x2={b.x}
-                      y2={b.y}
-                      stroke={
-                        selected === e.source || selected === e.target
-                          ? "#19776c"
-                          : "#b5ccc6"
-                      }
-                      strokeWidth="2"
-                      markerEnd="url(#arrow)"
-                    />
-                  )
-                );
-              })}
-              {graph.nodes.map((n, i) => {
-                const p = positions[n.id],
-                  radius = 20 + Math.min(14, n.in_degree * 4);
-                return (
-                  <g
-                    key={n.id}
-                    className="graph-node"
-                    onClick={() => setSelected(n.id)}
-                    tabIndex="0"
-                    role="button"
-                    aria-label={n.title}
-                    onKeyDown={(e) => e.key === "Enter" && setSelected(n.id)}
-                  >
-                    <circle
-                      cx={p.x}
-                      cy={p.y}
-                      r={radius + 9}
-                      fill={selected === n.id ? "#cce6dd" : "#e8efec"}
-                    />
-                    <circle
-                      cx={p.x}
-                      cy={p.y}
-                      r={radius}
-                      fill={["#286f66", "#779187", "#506c85", "#8f8070"][i % 4]}
-                    />
-                    <text
-                      x={p.x}
-                      y={p.y + 5}
-                      textAnchor="middle"
-                      fill="white"
-                      fontSize="13"
-                      fontWeight="600"
-                    >
-                      {i + 1}
-                    </text>
-                    <text
-                      x={p.x}
-                      y={p.y + radius + 30}
-                      textAnchor="middle"
-                      fill="#374d56"
-                      fontSize="12"
-                    >
-                      {short(n.title, 35)}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
-            {!graph.edges.length && (
-              <p className="graph-note">
-                当前尚未匹配到库内引用边。相邻摆放不代表论文之间存在引用。
-              </p>
-            )}
-          </div>
-          <aside className="graph-side">
-            <div className="info-card">
-              <span className="section-kicker">
-                {node ? "所选文献" : "局域核心文献"}
-              </span>
-              {node ? (
-                <>
-                  <h3>{node.title}</h3>
-                  <p>
-                    库内被引 {node.in_degree} 次 · 引用库内 {node.out_degree} 篇
-                  </p>
-                  <button
-                    className="button secondary small"
-                    onClick={() => openSource({ doc_id: node.id, page: 1 })}
-                  >
-                    打开文献 <ArrowUpRight size={14} />
-                  </button>
-                </>
-              ) : (
-                sorted.slice(0, 6).map((n, i) => (
-                  <button
-                    className="rank-item"
-                    key={n.id}
-                    onClick={() => setSelected(n.id)}
-                  >
-                    <span>{i + 1}</span>
-                    <div>
-                      <b>{short(n.title, 55)}</b>
-                      <small>
-                        PageRank {n.score.toFixed(3)} · 库内被引 {n.in_degree}
-                      </small>
-                    </div>
-                  </button>
-                ))
-              )}
-              <div className="info-divider" />
-              <p className="small-text">{graph.scope}</p>
-            </div>
-          </aside>
         </div>
       )}
     </>

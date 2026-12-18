@@ -75,6 +75,7 @@ def init_db():
             UPDATE passage_index SET terms=fts_text(new.text) WHERE rowid=new.id;
         END;
         CREATE TABLE IF NOT EXISTS schema_revisions (revision TEXT PRIMARY KEY);
+        CREATE TABLE IF NOT EXISTS frontier_checks (key TEXT PRIMARY KEY, result TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS research_runs (
             id TEXT PRIMARY KEY, question TEXT NOT NULL, scope TEXT NOT NULL,
             result TEXT NOT NULL, created_at TEXT NOT NULL, owner TEXT NOT NULL DEFAULT 'local'

@@ -23,6 +23,7 @@ from . import tracking,formulas
 from .review_access import protect
 from .run_api import Question, router as run_router
 from .reading import router as reading_router
+from .frontier import router as frontier_router
 
 init_db()
 # Windows registry associations can label .js as text/plain. Browser modules
@@ -45,6 +46,7 @@ app=FastAPI(title='知研 · Scholar Workbench',version='2.0.0',lifespan=lifespa
 app.middleware('http')(protect)
 app.include_router(run_router)
 app.include_router(reading_router)
+app.include_router(frontier_router)
 
 
 @app.middleware('http')

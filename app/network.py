@@ -14,6 +14,8 @@ def normalize(value):
 
 
 def family(paper):
+    if paper.get("family_hint"):
+        return paper["family_hint"]
     if paper["arxiv_id"]:
         return "arxiv:"+re.sub(r"v\d+$","",paper["arxiv_id"].lower())
     if paper.get("doi"):
@@ -26,10 +28,43 @@ def rev(p):
     return int(m[1]) if m else 0
 
 
+def character_shingles(db,doc_id):
+    """Scans may lose English word boundaries. Use contiguous characters, never filenames."""
+    text="".join(row[0] for row in db.execute(
+        "SELECT text FROM chunks WHERE doc_id=? AND page<=4 ORDER BY ordinal LIMIT 500",(doc_id,)))
+    text=normalize(text)[:19000]
+    return {text[i:i+5] for i in range(len(text)-4)}
+
+
+def identify_scans(db,papers):
+    """Attach a local grouping hint only on a high-margin match to one distinct work."""
+    scans={r["id"] for r in db.execute("SELECT id FROM documents WHERE warnings LIKE '%OCR%'")}
+    suspects=[p for p in papers if p["id"] in scans and not p["arxiv_id"]]
+    if not suspects:
+        return
+    profiles={p["id"]:character_shingles(db,p["id"]) for p in papers}
+    for scan in suspects:
+        a=profiles[scan["id"]]
+        if len(a)<420:
+            continue
+        scores=defaultdict(float)
+        for p in papers:
+            if p["id"] in scans:
+                continue
+            b=profiles[p["id"]]
+            common=len(a&b)
+            key=family(p)
+            scores[key]=max(scores[key],common/max(1,len(a)+len(b)-common))
+        best=sorted(scores.items(),key=lambda t:-t[1])
+        if best and best[0][1]>=.72 and (len(best)==1 or best[0][1]-best[1][1]>=.09):
+            scan.update(family_hint=best[0][0],scan_similarity=round(best[0][1],3))
+
+
 def relink():
     """Prefer identifiers, then distinctive full titles. Never infer an edge from topical similarity."""
     with connect() as db:
         papers=[dict(p) for p in db.execute("SELECT id,title,arxiv_id,doi,filename FROM documents WHERE status IN ('ready','indexing')")]
+        identify_scans(db,papers)
         keys={p["id"]:family(p) for p in papers}
         names=sorted([(p,normalize(p["title"]),family(p)) for p in papers],
                      key=lambda x:(-rev(x[0]),-len(x[1]),x[0]["id"]))
@@ -77,6 +112,7 @@ def build(doc_ids=None, collapse=True):
     with connect() as db:
         papers=[dict(p) for p in db.execute("SELECT id,title,year,authors,arxiv_id,doi,filename FROM documents "
                                               "WHERE status IN ('ready','indexing') ORDER BY year,title,id")]
+        identify_scans(db,papers)
         refs=[dict(r) for r in db.execute("SELECT doc_id,target_doc_id,label,text,page,chunk_id FROM paper_references "
                                           "WHERE target_doc_id IS NOT NULL ORDER BY doc_id,page,id")]
     families={p["id"]:family(p) for p in papers}
@@ -88,8 +124,9 @@ def build(doc_ids=None, collapse=True):
     nodes=[]
     canonical={}
     for key,group in grouped.items():
-        best=max(group,key=lambda p:(rev(p),"scan" not in p["filename"].lower(),p["id"]))
-        best["versions"]=[{"id":p["id"],"arxiv_id":p["arxiv_id"],"filename":p["filename"]} for p in group]
+        best=max(group,key=lambda p:(not p.get("family_hint"),rev(p),p["id"]))
+        best["versions"]=[{"id":p["id"],"arxiv_id":p["arxiv_id"],"filename":p["filename"],
+                           "scan_similarity":p.get("scan_similarity")} for p in group]
         canonical[key]=best["id"]
         nodes.append(best)
     net=nx.DiGraph()

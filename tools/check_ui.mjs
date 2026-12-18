@@ -30,6 +30,25 @@ async function shot(name,selector=""){
   console.log("View",name,width.join("/"));
 }
 const scenarios={
+ async graph(){
+   await nav("引用图谱");
+   await shot("network",".net-node");
+   const n=await page.locator(".net-node").count();assert.ok(n>=20);
+   await page.getByLabel("定位节点").fill("1810.04805");
+   await page.getByLabel("定位节点").press("Enter");
+   await page.locator(".node-intro h3",{hasText:"BERT"}).waitFor();
+   await button("时间线").click();await shot("timeline");
+   await button("一跳").click();
+   assert.ok(await page.locator(".net-node").count()<=n);
+   await page.locator(".list-modes button").nth(1).click();await page.locator(".rank-list button").first().click();
+   await shot("edge",".edge-proof");
+   await button("研究方向").click();await shot("frontier",".frontier-inspection");
+   await page.locator(".library-tabs button",{hasText:"有进展"}).click();
+   await shot("frontier-check",".comparison-check");
+   await page.setViewportSize({width:390,height:844});await shot("frontier-mobile");
+   await button("引用关系").click();await shot("graph-mobile",".net-node");
+ },
+
  async reader(){
    await page.getByRole("searchbox",{name:"搜索文献"}).fill("1706.03762v1");
    await page.locator('.paper-title[title="1706.03762v1.pdf"]').click();
