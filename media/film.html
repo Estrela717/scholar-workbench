@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>知研 · 科研文献工作台</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;width:1920px;height:938px;overflow:hidden;font-family:"Microsoft YaHei","Noto Sans SC",sans-serif;background:linear-gradient(110deg,#0f2d39 4%,#10343d 62%,#155246);color:#fafffe}
+main{position:relative;width:100%;height:100%;isolation:isolate;padding:84px 116px}
+main::before{z-index:-2;content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 50%,#22836c3b 0,transparent 52%)}
+.grids{position:absolute;inset:0;z-index:-1;opacity:.4;mask-image:linear-gradient(to right,transparent 12%,#222 90%);background-image:radial-gradient(circle,#7cc4a652 1.6px,transparent 1.7px);background-size:37px 37px}
+.identity{display:flex;align-items:center;gap:20px;font-size:32px;font-weight:600;letter-spacing:3px}
+.identity img{width:60px;height:60px}.identity small{font-weight:400;font-family:Calibri,sans-serif;color:#b4d5ce;font-size:22px}
+h1{font-size:98px;line-height:1.22;letter-spacing:1px;margin:0;font-weight:700}
+h1 b{font-weight:600;color:#86dec1}
+.eyebrow{font-size:24px;letter-spacing:4px;color:#a7d4c5;margin:0 0 26px;font-family:Calibri,"Microsoft YaHei",sans-serif}
+.lead{position:absolute;top:276px;left:116px}.lead p{font-size:31px;line-height:1.86;color:#d7ebe9;margin:36px 0 0}
+.who{display:flex;align-items:center;gap:24px;position:absolute;left:116px;bottom:104px;font-size:24px;color:#c8dfdd}
+.who strong{font-size:32px;color:white;font-weight:600}.who i{display:block;width:1px;height:26px;background:#aad9c988}
+.figure{position:absolute;right:112px;top:186px;width:792px;height:578px;border-radius:32px;background:linear-gradient(145deg,#fbfdf9,#eff6f1);color:#143a43;box-shadow:0 36px 92px #0928324f;padding:49px 50px}
+.figure h2{margin:0;font-size:34px;font-weight:600}.figure small{font-size:21px;color:#5d777c}.fh{display:flex;justify-content:space-between;align-items:baseline}
+.figure svg{display:block;width:100%;height:355px;margin-top:29px}
+.figure .attribution{border-top:1px solid #d1e0d9;padding-top:22px;font-size:20px;line-height:1.55;color:#47656c}
+.sweep{animation:enter .8s ease-out both}.point{transition:opacity .7s,transform .7s;transform-box:fill-box;transform-origin:center;opacity:.10;transform:translateY(8px)}.point.shown{opacity:1;transform:translateY(0)}.figure::before{position:absolute;content:"";background:#e8f5ee35;inset:6px -12px -13px 20px;z-index:-1;border-radius:31px;transform:rotate(2deg)}
+@keyframes enter{from{opacity:.1;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.footer{position:absolute;right:114px;bottom:57px;font-size:18px;color:#b0ccc6;letter-spacing:2px}
+.flow{display:none}.models .flow{display:block}.models .lead,.models .figure,.models .who{display:none}
+.flow h2{margin:78px 0 43px;font-size:56px;font-weight:600}
+.flow-row{display:flex;align-items:stretch;gap:57px}
+.step{position:relative;background:#e1f0ec0c;padding:34px 27px;border:1px solid #b7d7d13d;flex:1;border-radius:20px}
+.step em{font:normal 23px/1 Calibri,sans-serif;color:#88d7b7;letter-spacing:3px}
+.step h3{font-size:34px;line-height:1.3;margin:26px 0 16px}
+.step p{color:#b9d8d4;line-height:1.7;font-size:23px;margin:0}
+.step:not(:last-child)::after{content:"→";position:absolute;top:43%;right:-46px;color:#7dc8ad;font-size:33px}
+.stats{display:flex;gap:68px;margin:70px 0 0}
+.stat{border-left:3px solid #73d6ba;padding-left:26px;max-width:535px}
+.stat b{display:block;margin-bottom:15px;font-weight:500;font-size:28px;color:#f6fffb}
+.stat p{margin:0;line-height:1.7;color:#b2d7cd;font-size:22px}
+.outro .figure{display:none}.outro .lead{top:275px}.outro h1{font-size:86px}
+.finish{display:none;position:absolute;right:135px;top:195px;width:595px;align-items:center;justify-content:center;aspect-ratio:1}
+.outro .finish{display:flex}.finish img{width:200px;height:200px;box-shadow:0 20px 100px #01171755;border-radius:55px}
+.ring{position:absolute;inset:0;border:1.5px solid #b3ecda60;border-radius:50%;transform:rotate(-25deg);animation:turn 18s linear infinite}
+.ring::before,.ring::after{content:"";width:24px;height:24px;border-radius:50%;position:absolute;left:calc(50% - 12px);background:#79d2b3;top:-12px}
+.ring::after{top:auto;bottom:-9px;width:18px;height:18px;background:#e6b878}
+.ring.s{inset:66px;animation-duration:32s;animation-direction:reverse;transform:rotate(65deg)}
+.ring.t{inset:125px;animation-duration:26s;transform:rotate(135deg)}
+@keyframes turn{to{rotate:360deg}}
+</style>
+<main>
+  <div class="grids"></div>
+  <div class="identity"><img src="../public/favicon.svg"><span>知研</span><small>SCHOLAR WORKBENCH</small></div>
+  <div class="lead"><div class="eyebrow">AI 大模型创新应用挑战赛 · A 组个人赛</div>
+    <h1>知研<span style="font-weight:300;color:#68baa5"> / </span><br><b>科研文献工作台</b></h1>
+    <p>从两篇论文出发，核对同一个物理量。</p>
+  </div>
+  <div class="who"><strong>曲珈莹</strong><i></i><span>云南大学</span><span>人工智能 · 2025 级</span></div>
+  <div class="figure"><div class="fh"><h2>哈勃常数 H₀</h2><small>km s⁻¹ Mpc⁻¹</small></div>
+    <svg viewBox="0 0 680 350" fill="#22434c" font-family="Calibri,Microsoft YaHei">
+      <g id="ticks"></g>
+      <g class="point" id="a">
+        <text x="2" y="94" font-size="25">Planck</text>
+        <text x="2" y="122" font-size="18" fill="#54717b">基准 ΛCDM</text>
+        <g stroke="#157665" stroke-width="4.5"><path d="M164 96H224 M164 83V109 M224 83V109"/><circle cx="194" cy="96" r="9" fill="#157665" stroke="white" stroke-width="2"/></g>
+        <text x="194" y="58" text-anchor="middle" font-size="32" fill="#026952" font-weight="600">67.4 ± 0.5</text>
+      </g>
+      <g class="point" id="b">
+        <text x="2" y="222" font-size="25">SH0ES</text>
+        <text x="2" y="250" font-size="18" fill="#54717b">距离阶梯</text>
+        <g stroke="#4756a9" stroke-width="4.5"><path d="M470 224H594.8 M470 211V237 M594.8 211V237"/><circle cx="532.4" cy="224" r="9" fill="#4756a9" stroke="white" stroke-width="2"/></g>
+        <text x="532.4" y="186" text-anchor="middle" font-size="32" fill="#4756a9" font-weight="600">73.04 ± 1.04</text>
+      </g>
+    </svg>
+    <div class="attribution">Planck Collaboration · arXiv 1807.06209v4 · 摘要<br>Riess et al. · arXiv 2112.04510v3 · 摘要</div>
+  </div>
+  <div class="finish"><div class="ring"></div><div class="ring s"></div><div class="ring t"></div><img src="../public/favicon.svg"></div>
+  <section class="flow"><h2>一条回答，经过哪些检查？</h2>
+    <div class="flow-row">
+      <div class="step"><em>01　PLAN</em><h3>任务规划</h3><p>Qwen3-VL 4B<br>受限的只读工具调用</p></div>
+      <div class="step"><em>02　RETRIEVE</em><h3>检索原文</h3><p>BGE-M3 ＋ BM25<br>按文献分配上下文</p></div>
+      <div class="step"><em>03　CHECK</em><h3>逐句复核</h3><p>检查编号、数值和原句<br>证据不足时撤回</p></div>
+      <div class="step"><em>04　TRACE</em><h3>返回证据</h3><p>文件指纹、页码和段落<br>支持回看或复算</p></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>公开复现实验</b><p>30 份公开 PDF 与 1 份本机扫描样本<br>另用 2 篇天文学预印本复核跨学科案例</p></div>
+      <div class="stat"><b>运行方式</b><p>本机推理，按需联网检索<br>扫描件及模型结论仍需人工复核</p></div>
+      <div class="stat"><b>AI 协同说明</b><p>Codex 辅助设计、编程、测试与整理<br>合成配音，画面取自本机操作</p></div>
+    </div>
+  </section>
+  <div class="footer">2026　全国总决赛　/　普通话合成配音</div>
+</main>
+<script>
+const kind=location.search.slice(1)||"intro";
+document.querySelector("main").className=kind;
+const ticks=document.querySelector("#ticks");
+for(let val=67;val<=75;val+=2){
+ const x=170+(val-67)*60;
+ ticks.innerHTML+='<path d="M'+x+' 23V280" stroke="#ccdad5" stroke-dasharray="5 6"/><text x="'+x+'" y="315" font-size="21" fill="#527077" text-anchor="middle">'+val+'</text>';
+}
+if(kind==="outro"){
+ document.querySelector("h1").innerHTML="回到原文，<br><b>让每一步都可复核。</b>";
+ document.querySelector(".lead p").innerText="知研 · 科研文献工作台";
+}
+window.step=(i)=>{
+ document.getElementById("a").classList.toggle("shown",i>=0);
+ document.getElementById("b").classList.toggle("shown",i>=1);
+};
+</script>
+</html>

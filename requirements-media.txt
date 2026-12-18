@@ -1,0 +1,4 @@
+# Optional tools for rendering the local demonstration and verifying exported plots.
+-r requirements.lock.txt
+edge-tts==7.3.1
+matplotlib==3.11.2
