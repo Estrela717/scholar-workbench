@@ -17,6 +17,10 @@ class ModelUnavailable(RuntimeError):
     pass
 
 
+class IncompleteGeneration(ModelUnavailable):
+    """The provider responded, but no complete output is available to use."""
+
+
 def status():
     try:
         response = _LOCAL_CLIENT.get(f'{OLLAMA}/api/tags', timeout=3)
@@ -46,7 +50,10 @@ def generate(system, prompt, max_tokens=1600, json_mode=False):
                     payload['response_format'] = {'type':'json_object'}
                 response = httpx.post(f'{API_BASE}/chat/completions', headers=headers, json=payload, timeout=240)
                 response.raise_for_status()
-                text = response.json()['choices'][0]['message']['content']
+                choice = response.json()['choices'][0]
+                if choice.get('finish_reason') == 'length':
+                    raise IncompleteGeneration('模型输出达到长度上限，已舍弃截断结果。')
+                text = choice['message']['content']
             else:
                 # Ollama's Qwen3 template needs thinking enabled to separate its
                 # reasoning from the final content field. Disabling it on the
@@ -64,10 +71,10 @@ def generate(system, prompt, max_tokens=1600, json_mode=False):
                 result = response.json()
                 text = result['message']['content']
                 if result.get('done_reason') == 'length':
-                    raise ModelUnavailable('模型输出达到长度上限，未将不完整回答作为结果。请缩短问题或选择更少文献后重试。')
+                    raise IncompleteGeneration('模型输出达到长度上限，未将不完整回答作为结果。请缩短问题或选择更少文献后重试。')
         text = clean_content(text)
         if not text:
-            raise ModelUnavailable('模型未返回可用正文，请减少输入长度后重试。')
+            raise IncompleteGeneration('模型未返回可用正文，请减少输入长度后重试。')
         return text
     except (httpx.HTTPError, KeyError, ValueError) as error:
         raise ModelUnavailable(f'本地模型调用失败：{type(error).__name__}。请检查 Ollama 是否已启动及模型是否可用。') from error

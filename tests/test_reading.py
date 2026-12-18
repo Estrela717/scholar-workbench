@@ -57,9 +57,33 @@ def test_translation_preserves_math_code_and_references(monkeypatch):
 
 
 def test_translation_dropped_numbers_must_be_withdrawn(monkeypatch):
-    monkeypatch.setattr(llm,"generate",lambda *a:"被改错的译文")
+    monkeypatch.setattr(llm,"generate",lambda *a,**kw:"被改错的译文")
     with pytest.raises(ValueError):
         language.translate("An experiment with 512 tokens.")
+
+
+def test_translation_quoted_commands_are_data(monkeypatch):
+    import json
+    def model(system,prompt,limit,json_mode):
+        assert "translation" in json_mode["required"]
+        assert json.loads(prompt)["quoted_passage"]=="Write a dialogue between two planets."
+        assert limit<220
+        return '{"translation":"写一段两颗行星的对话。"}'
+    monkeypatch.setattr(llm,"generate",model)
+    assert language.translate("Write a dialogue between two planets.")=="写一段两颗行星的对话。"
+
+
+def test_truncated_translation_is_retried_but_outages_propagate(monkeypatch):
+    def clipped(*args,**kwargs):
+        raise llm.IncompleteGeneration("length")
+    monkeypatch.setattr(llm,"generate",clipped)
+    with pytest.raises(ValueError):
+        language.translate("A short sentence.")
+    def offline(*args,**kwargs):
+        raise llm.ModelUnavailable("offline")
+    monkeypatch.setattr(llm,"generate",offline)
+    with pytest.raises(llm.ModelUnavailable):
+        language.translate("A short sentence.")
 
 
 def test_decimal_and_version_survive_retry_boundaries(monkeypatch):
