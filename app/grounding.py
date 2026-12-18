@@ -5,12 +5,15 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from . import llm, measurements
+from . import answer_scope, llm, measurements
 
 CITE = re.compile(r"\[(\d{1,5})\]")
 GROUP = re.compile(r"\[(\d+(?:[,，、\s]+\d+)+)\]")
 UNKNOWN = re.compile(
-    r"证据不足|没有足够|未能确认|无法确认|未找到|不足以|无法确定|未报告|未给出|未提供|未说明|未提及|not (?:found|reported|specified)|insufficient",
+    r"证据不足|没有足够|未能确认|无法确认|未找到|不足以|无法确定|"
+    r"(?:未|没有)(?:在.{0,12}中)?(?:被|明确|具体|直接|清楚|详细){0,3}"
+    r"(?:报告|给出|提供|说明|提及|指出|涉及|限定|描述|量化|指定|列出|披露|阐明|标明)|"
+    r"not (?:explicitly |directly |clearly )?(?:found|reported|provided|stated|mentioned|specified)|insufficient",
     re.I,
 )
 NUM = re.compile(r"(?<![A-Za-z\d_.])(?:\d+(?:,\d{3})*(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?(?![\d])")
@@ -135,7 +138,7 @@ def clauses(text):
                 yield part.strip()
 
 
-def inspect_claims(text, sources):
+def inspect_claims(text, sources, question=""):
     claims = []
     for fragment in clauses(canonical_citations(text)):
         refs = list(dict.fromkeys(int(v) for v in CITE.findall(fragment)))
@@ -182,6 +185,8 @@ def inspect_claims(text, sources):
             status, reason = "mismatch", "混淆了调整前与调整后的长度。以 from X to Y 的 Y 为调整后长度"
         elif missing := quantity_gaps(fragment, [sources[i - 1] for i in refs]):
             status, reason = "mismatch", "所引原文未对齐数值 " + "、".join(missing)
+        elif question and (problem := answer_scope.issue(question, fragment, [sources[i - 1] for i in refs])):
+            status, reason = "uncertain", problem
         claims.append(
             {"claim": fragment, "refs": refs, "status": status, "reason": reason, "missing": missing}
         )
@@ -212,7 +217,17 @@ VERIFIER = (
 )
 
 
-def review(claims, sources):
+SCOPE_CHECK = (
+    " For a question, also check that the claim directly answers at least one requested part "
+    "for the right entity, attribute, population, split and experiment. "
+    "Use uncertain for merely related background, the wrong counted object, or a comparison without "
+    "the requested comparator. An omitted fact does not prove a negative or exclusivity. "
+    "Reject claims about what the whole paper omits based only on a passage. "
+    "Accept a relevant partial answer if this claim is directly supported."
+)
+
+
+def review(claims, sources, question=""):
     """A second pass cannot upgrade a claim without an exact quote in that claim's own citations."""
     import json
 
@@ -222,10 +237,13 @@ def review(claims, sources):
     if not candidates:
         return 0
     allowed = sorted({ref for _, c in candidates for ref in c["refs"]})
-    payload = {
-        "claims": [{"id": i, "claim": c["claim"], "refs": c["refs"]} for i, c in candidates],
-        "passages": {str(i): sources[i - 1]["text"][:1100] for i in allowed},
-    }
+    payload = {"question": question} if question else {}
+    payload.update(
+        {
+            "claims": [{"id": i, "claim": c["claim"], "refs": c["refs"]} for i, c in candidates],
+            "passages": {str(i): sources[i - 1]["text"][:1100] for i in allowed},
+        }
+    )
     schema = {
         "type": "object",
         "properties": {
@@ -248,7 +266,12 @@ def review(claims, sources):
         "required": ["items"],
     }
     answer = llm.json_object(
-        llm.generate(VERIFIER, json.dumps(payload, ensure_ascii=False), 1800, json_mode=schema)
+        llm.generate(
+            VERIFIER + (SCOPE_CHECK if question else ""),
+            json.dumps(payload, ensure_ascii=False),
+            1800,
+            json_mode=schema,
+        )
     )
     if not isinstance(answer, dict) or not isinstance(answer.get("items"), list):
         raise ValueError("复核返回格式无效")
@@ -279,6 +302,7 @@ def review(claims, sources):
         if verdict == "supported" and (
             quantity_gaps(c["claim"], [{"text": quote}])
             or not measurements.consistent_pairs(c["claim"], [{"text": quote}])
+            or (question and answer_scope.issue(question, c["claim"], [{"text": quote}]))
         ):
             # A correct passage ID alone is not sufficient to describe a short quote as proof.
             continue
