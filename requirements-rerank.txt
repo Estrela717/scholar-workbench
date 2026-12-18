@@ -1,4 +1,4 @@
-# Optional English-only CPU reranking. Model files are installed separately.
+# Optional local CPU reranking and formula recognition. Weights installed separately.
 -r requirements.lock.txt
 tokenizers==0.22.2
 huggingface_hub==1.33.0

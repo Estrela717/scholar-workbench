@@ -19,9 +19,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2
     && chown scholar:scholar /app/data-national /app/runtime
 COPY requirements.lock.txt ./
 RUN pip install --disable-pip-version-check --no-cache-dir -r requirements.lock.txt && pip check
+COPY requirements-rerank.txt ./
+RUN pip install --disable-pip-version-check --no-cache-dir -r requirements-rerank.txt && pip check
+ENV SCHOLAR_RERANK_DIR=/app/runtime/models SCHOLAR_MATH_DIR=/app/runtime/models/mfr
 COPY app ./app
 COPY docs/review-catalog.json docs/sample-catalog.json ./docs/
-COPY tools/install_ocr.py ./tools/
+COPY tools/install_ocr.py tools/install_reranker.py tools/install_math_ocr.py ./tools/
 COPY --from=frontend /src/dist ./dist
 USER scholar
 EXPOSE 8775

@@ -2,6 +2,7 @@
 !Dockerfile
 !.dockerignore
 !requirements.lock.txt
+!requirements-rerank.txt
 !package.json
 !package-lock.json
 !index.html
@@ -18,6 +19,8 @@
 !docs/sample-catalog.json
 !tools/
 !tools/install_ocr.py
+!tools/install_reranker.py
+!tools/install_math_ocr.py
 **/__pycache__/
 **/*.pyc
 **/.env*

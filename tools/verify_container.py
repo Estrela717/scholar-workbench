@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "artifacts" / "national" / "container.json"
 
 
-def run(port):
+def run(port, formulas=False):
     with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=180, trust_env=False) as c:
 
         def get(url):
@@ -68,6 +68,19 @@ def run(port):
         img = c.get("/api/documents/" + docs["v1"] + "/pages/4/image").raise_for_status()
         assert img.headers["content-type"].startswith("image/") and len(img.content) > 5000
         report["image_bytes"] = len(img.content)
+        charts = get("documents/" + docs["v1"] + "/pages/8/structures")
+        table = next(t for t in charts["tables"] if t["printed_number"] == "2")
+        rows = [r[1:3] for r in table["rows"] if (r[0] or "").startswith("Transformer")]
+        assert rows == [["27.3", "38.1"], ["28.4", "41.0"]]
+        report["bleu"] = rows
+        if formulas:
+            parts = get("documents/" + docs["v1"] + "/pages/4/structures")
+            url = "formulas/" + str(parts["formula_candidates"][0]["id"])
+            ans = post(url, {})
+            originals = [r for r in ans["alternatives"] if not r["reviewed"]]
+            assert len(originals) == 2 and originals[0]["sha256"] == originals[1]["sha256"]
+            assert all("MultiHead" in r["latex"] for r in originals)
+            report["formula_models"] = [r["model"] for r in originals]
         prompt = {
             "query": "Transformer 的 base 和 big 模型各用多少块 GPU、什么型号，分别训练了多久？",
             "doc_ids": [docs["v1"]],
@@ -99,4 +112,8 @@ def run(port):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=8780)
-    run(cli.parse_args().port)
+    cli.add_argument(
+        "--formulas", action="store_true", help="Check both engines after installing the optional weights"
+    )
+    options = cli.parse_args()
+    run(options.port, options.formulas)

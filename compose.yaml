@@ -17,6 +17,8 @@ services:
       SCHOLAR_AUTO_INDEX: ${SCHOLAR_AUTO_INDEX:-1}
       SCHOLAR_RENDER_WORKERS: ${SCHOLAR_RENDER_WORKERS:-2}
       SCHOLAR_OCR: ${SCHOLAR_OCR:-auto}
+      SCHOLAR_RERANK: ${SCHOLAR_RERANK:-auto}
+      SCHOLAR_MATH_OCR: ${SCHOLAR_MATH_OCR:-auto}
     volumes:
       - papers:/app/data-national
       - ocr:/app/runtime

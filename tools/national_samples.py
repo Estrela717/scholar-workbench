@@ -15,6 +15,8 @@ import pymupdf
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLES = ROOT / "data-national" / "samples"
 META = ROOT / "docs" / "corpus.json"
+FINGERPRINTS = json.loads((ROOT / "docs/sample-fingerprints.json").read_text(encoding="utf8"))
+LEGACY_SCAN = "23cb1c843f1f86b845a25d2b0aed2a9e560cac5daf9d001f72150c9e2410aeab"
 SEEDS = (
     "1706.03762 1810.04805 2005.14165 1907.11692 1906.08237 1909.11942 "
     "1909.10351 1910.10683 2003.10555 2005.11401 2004.04906 2001.04451 "
@@ -82,6 +84,16 @@ def catalog(xml):
     )
 
 
+def digest(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def valid(path, key):
+    expected = FINGERPRINTS[key]
+    return path.is_file() and path.stat().st_size == expected["bytes"] and digest(path) == expected["sha256"]
+
+
 def download(only=None):
     SAMPLES.mkdir(parents=True, exist_ok=True)
     rows = []
@@ -99,7 +111,7 @@ def download(only=None):
         cached = ROOT / "data" / "samples" / (legacy + ".pdf")
         try:
             if not target.exists():
-                if cached.is_file():
+                if valid(cached, key):
                     shutil.copyfile(cached, target)
                 else:
                     time.sleep(max(0, 3.2 - (time.monotonic() - previous)))
@@ -126,24 +138,32 @@ def download(only=None):
                             "-",
                             "-sS",
                             "-A",
-                            "ScholarWorkbench/1.0 (public benchmark)",
+                            "ScholarWorkbench/2.0 (public benchmark)",
                             paper["url"],
                             "-o",
                             str(partial),
                         ],
                         check=True,
                     )
+                    if not valid(partial, key):
+                        raise ValueError(
+                            "Unexpected PDF fingerprint. Check the publisher's version before importing."
+                        )
                     with pymupdf.open(partial, filetype="pdf") as doc:
                         if not len(doc) or not doc.is_pdf or doc.is_repaired:
                             raise ValueError("Not a PDF")
                     partial.replace(target)
+            if not valid(target, key):
+                raise ValueError(
+                    "Different local PDF with this name. Keep it separate from the sample directory."
+                )
             with pymupdf.open(target) as doc:
                 rows.append(
                     {
                         "id": key,
                         "pages": len(doc),
                         "bytes": target.stat().st_size,
-                        "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+                        "sha256": FINGERPRINTS[key]["sha256"],
                     }
                 )
             print("Ready", key, rows[-1]["pages"], flush=True)
@@ -158,6 +178,12 @@ def download(only=None):
 def scan():
     """Rasterize a public paper for an OCR stress test, clearly distinct from the organizer file."""
     source = SAMPLES / "1706.03762v1.pdf"
+    if not valid(source, "1706.03762v1"):
+        raise ValueError("The verified public v1 PDF is required.")
+    dest = SAMPLES / "attention-v1-scan-local.pdf"
+    if dest.exists() and digest(dest) == LEGACY_SCAN:
+        print("Keeping the existing verified raster sample.")
+        return
     with pymupdf.open(source) as pdf, pymupdf.open() as result:
         for page in pdf:
             pix = page.get_pixmap(matrix=pymupdf.Matrix(2, 2), alpha=False)
@@ -169,7 +195,16 @@ def scan():
                 "subject": "Public v1 rasterized locally at 144 dpi. Not an official test file.",
             }
         )
-        result.save(SAMPLES / "attention-v1-scan-local.pdf", deflate=True)
+        # Random trailer IDs would create an additional logical copy on
+        # every setup run, despite all page images being identical.
+        content = result.tobytes(deflate=True, no_new_id=True)
+    if dest.exists():
+        if digest(dest) != hashlib.sha256(content).hexdigest():
+            raise ValueError("Existing scan differs from this renderer. Keep it in a separate folder first.")
+        print("Keeping the existing verified raster sample.")
+        return
+    with dest.open("xb") as f:
+        f.write(content)
 
 
 if __name__ == "__main__":

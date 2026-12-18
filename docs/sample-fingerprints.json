@@ -1,0 +1,152 @@
+{
+  "1706.03762v7": {
+    "bytes": 2215244,
+    "pages": 15,
+    "sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697"
+  },
+  "1706.03762v1": {
+    "bytes": 2128686,
+    "pages": 15,
+    "sha256": "0a9bff1be3575cf9fe26a4a3d3a9175bc791ecec90de8b9deba4cff75d2b9476"
+  },
+  "1810.04805v2": {
+    "bytes": 775166,
+    "pages": 16,
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e"
+  },
+  "2005.14165v4": {
+    "bytes": 6768044,
+    "pages": 75,
+    "sha256": "97fd272f1fdfc18677462d0292f5fbf26ca86b4d1b485c2dba03269b643a0e83"
+  },
+  "1907.11692v1": {
+    "bytes": 209675,
+    "pages": 13,
+    "sha256": "76a3872d244793563a5b000b818cbaf0ca8972ab1145d32be474c05b2a8f3070"
+  },
+  "1906.08237v2": {
+    "bytes": 761790,
+    "pages": 18,
+    "sha256": "51ebaf21e4cd586761016a64b2b753ee5ca05dd52a0de6bf8058a7eb8e932d91"
+  },
+  "1909.11942v6": {
+    "bytes": 419105,
+    "pages": 17,
+    "sha256": "d631c30f3f41684862e854ad1cb379e9dbf9b1c1fa1510ab618f45b8dfc07e2c"
+  },
+  "1909.10351v5": {
+    "bytes": 1262616,
+    "pages": 12,
+    "sha256": "23f43a2b372c9e2a152acad177ef5ae016b898dfd784c0c7d93e046fa1845fd4"
+  },
+  "1910.10683v4": {
+    "bytes": 1190021,
+    "pages": 67,
+    "sha256": "ad07e47cedf437a4156419ce5d3076e08a3e59bbfd6dac7cc53df1009cdcbe7f"
+  },
+  "2003.10555v1": {
+    "bytes": 497999,
+    "pages": 18,
+    "sha256": "6219a802dca3be0027fc88bb2ecd56806e6610ebfe4d083a4c18dd896f45b9ae"
+  },
+  "2005.11401v4": {
+    "bytes": 885323,
+    "pages": 19,
+    "sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233"
+  },
+  "2004.04906v3": {
+    "bytes": 383508,
+    "pages": 13,
+    "sha256": "3e67fc1a9977715acf722d85f0b7d124b03715e975f6310a4d6c12094190912f"
+  },
+  "2001.04451v2": {
+    "bytes": 658515,
+    "pages": 12,
+    "sha256": "f86f29116ea4a04321f4ab8727283096c544255bd31f7efbc10e56390a8b5e8b"
+  },
+  "1901.02860v3": {
+    "bytes": 4570910,
+    "pages": 20,
+    "sha256": "6aa192b22820267309e8e7c501c514a3a3055256d9c8691b106c7f53f9098671"
+  },
+  "1909.08053v4": {
+    "bytes": 3850425,
+    "pages": 15,
+    "sha256": "fa89e54e23c0cea5cbd9d24720db7647c61af299afdb9a170c7119160e6d207a"
+  },
+  "2010.11929v2": {
+    "bytes": 3743814,
+    "pages": 22,
+    "sha256": "8ce7b83971a14508ca711a27c875c9b6914c4f6767cf3150fb1ca6c07aa056d6"
+  },
+  "2106.09685v2": {
+    "bytes": 1609513,
+    "pages": 26,
+    "sha256": "e9a0d3128767db616085dc0f4e6e455e672e89af823e8ed1282793682787395a"
+  },
+  "2101.00190v1": {
+    "bytes": 1569113,
+    "pages": 15,
+    "sha256": "56b91b52fc2808809340fd2864bfffed95fdc154f30dfdcaa71c4392aabd7479"
+  },
+  "2004.05150v2": {
+    "bytes": 539211,
+    "pages": 17,
+    "sha256": "053756b54e2d3462d4690b3aed489c962f17df7c3531865e47374c4a651f526c"
+  },
+  "2003.05997v5": {
+    "bytes": 727287,
+    "pages": 24,
+    "sha256": "158b9d3435f665267f5ff6a4a20da10a8a655b583a9d6344864a13d769ac6f15"
+  },
+  "2101.03961v3": {
+    "bytes": 1304157,
+    "pages": 40,
+    "sha256": "f340f6ace31abf7d0730ef461404279f40d3c890e9cc2daeb7068b3304afdbd6"
+  },
+  "2109.01652v5": {
+    "bytes": 1626775,
+    "pages": 46,
+    "sha256": "7126b83c5590b9eb4b6e6027446cb88c0aeff132e47d88e9407982b1f7fad044"
+  },
+  "2112.04426v3": {
+    "bytes": 1566448,
+    "pages": 43,
+    "sha256": "1b3e89b589b73d51ca76cb7d98f22fa5438f8b13e05363613bc6b3199f9777f4"
+  },
+  "2203.02155v1": {
+    "bytes": 1797405,
+    "pages": 68,
+    "sha256": "c1984bb50a5b90fddb895fdc3a0f72e5bc977148c9f63ef6040cbe7a3e1f0d98"
+  },
+  "2205.14135v2": {
+    "bytes": 2630825,
+    "pages": 34,
+    "sha256": "ca7f9fda10b90fc05dd291a3accc85e9c1a4a860b99b31928dab03ed3fcb14e4"
+  },
+  "2302.13971v1": {
+    "bytes": 726566,
+    "pages": 27,
+    "sha256": "2e663675ae36ad12adb2f5a05281bac2747ecf8d23d92bedd9f937a89fee7136"
+  },
+  "2307.09288v2": {
+    "bytes": 13661300,
+    "pages": 77,
+    "sha256": "1df284ce95f783002074bfe8f21d47c646b396ceb1736ea3ec0ea212fc070d91"
+  },
+  "gpt-1": {
+    "bytes": 541036,
+    "pages": 12,
+    "sha256": "eb81a65e0856bd38e855e1f1de6ee12e7c3eb92ae05c8270d345a475beb631d0"
+  },
+  "gpt-2": {
+    "bytes": 582775,
+    "pages": 24,
+    "sha256": "d9d852e2894556e73f53cb22b7c605a9643d6f0b19bf604b429ed6192fa24f4e"
+  },
+  "UnderstandingDeepLearning_02_09_26_C": {
+    "bytes": 22344992,
+    "pages": 541,
+    "sha256": "f8237d393163900fa8e43210e680a3f987b45ccac7750b372e156fae3df0bf32"
+  }
+}
