@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { Component, lazy, Suspense, useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BookOpen,
@@ -24,13 +24,56 @@ import {
 import "./style.css";
 import "./national.css";
 import { PaperLibrary } from "./Library";
-import { Reader } from "./Reader";
-import { NetworkLab as GraphSpace } from "./NetworkLab";
-import { Discover } from "./Discovery";
 import "./library.css";
 import { api, post, brief } from "./client";
-import { ResearchDesk as QuestionSpace } from "./ResearchDesk";
-import { WritingStudio as WritingSpace } from "./WritingStudio";
+
+// The library remains usable without the reader, network, or plot bundles.
+const Reader = lazy(() =>
+  import("./Reader").then((m) => ({ default: m.Reader })),
+);
+const GraphSpace = lazy(() =>
+  import("./NetworkLab").then((m) => ({ default: m.NetworkLab })),
+);
+const Discover = lazy(() =>
+  import("./Discovery").then((m) => ({ default: m.Discover })),
+);
+const QuestionSpace = lazy(() =>
+  import("./ResearchDesk").then((m) => ({ default: m.ResearchDesk })),
+);
+const WritingSpace = lazy(() =>
+  import("./WritingStudio").then((m) => ({ default: m.WritingStudio })),
+);
+
+class ModuleBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <section role="alert" className="library-empty module-error">
+        <AlertCircle size={30} />
+        <h2>{this.props.title}暂时无法显示</h2>
+        <p>请检查与服务的连接。重新加载会丢失尚未保存的输入。</p>
+        <div className="desk-actions">
+          {this.props.back && (
+            <button className="button secondary" onClick={this.props.back}>
+              返回文献库
+            </button>
+          )}
+          <button
+            className="button primary"
+            onClick={() => window.location.reload()}
+          >
+            <RefreshCw size={15} />
+            重新加载
+          </button>
+        </div>
+      </section>
+    );
+  }
+}
 
 const labels = {
   library: "文献库",
@@ -405,15 +448,33 @@ function App() {
         <main
           className={tab === "reader" ? "content reading-content" : "content"}
         >
-          {tab === "library" && (
-            <PaperLibrary {...context} onImport={() => setUploadOpen(true)} />
-          )}
-          {tab === "reader" && <Reader {...context} />}
-          {tab === "ask" && <QuestionSpace {...context} />}
-          {tab === "discover" && <Discover {...context} />}
-          {tab === "graph" && <GraphSpace {...context} />}
-          {tab === "write" && <WritingSpace {...context} />}
-          {tab === "settings" && <SettingsSpace {...context} />}
+          <ModuleBoundary
+            key={tab}
+            title={labels[tab]}
+            back={tab !== "library" ? () => goto("library") : null}
+          >
+            <Suspense
+              fallback={
+                <div className="work-busy" role="status">
+                  <Loader2 className="spin" size={17} />
+                  正在打开{labels[tab]}
+                </div>
+              }
+            >
+              {tab === "library" && (
+                <PaperLibrary
+                  {...context}
+                  onImport={() => setUploadOpen(true)}
+                />
+              )}
+              {tab === "reader" && <Reader {...context} />}
+              {tab === "ask" && <QuestionSpace {...context} />}
+              {tab === "discover" && <Discover {...context} />}
+              {tab === "graph" && <GraphSpace {...context} />}
+              {tab === "write" && <WritingSpace {...context} />}
+              {tab === "settings" && <SettingsSpace {...context} />}
+            </Suspense>
+          </ModuleBoundary>
           <footer className="page-footer">
             <span>知研 · Scholar Workbench</span>
             <span>AI 生成内容请对照原文核实</span>
