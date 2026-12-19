@@ -103,6 +103,15 @@ def init_db():
             revision INTEGER NOT NULL DEFAULT 1, PRIMARY KEY(owner,id)
         );
         CREATE INDEX IF NOT EXISTS drafts_recent ON drafts(owner,updated_at DESC);
+        CREATE TABLE IF NOT EXISTS clips (
+            id TEXT PRIMARY KEY, owner TEXT NOT NULL, doc_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+            sha256 TEXT NOT NULL, ordinal INTEGER NOT NULL, page INTEGER NOT NULL,
+            text_sha256 TEXT NOT NULL, snapshot TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','include','exclude')),
+            revision INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+            UNIQUE(owner,doc_id,sha256,ordinal,page,text_sha256)
+        );
+        CREATE INDEX IF NOT EXISTS clips_recent ON clips(owner,updated_at DESC);
         CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS catalog_papers (
             id TEXT PRIMARY KEY, payload TEXT NOT NULL, retrieved_at TEXT NOT NULL, sample INTEGER NOT NULL DEFAULT 0

@@ -1,3 +1,4 @@
+import { SavePassage } from "./ClipShelf";
 import React, { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -1553,6 +1554,11 @@ export function Reader({
                                     ? "译文已缓存"
                                     : ""}
                             </span>
+                            <SavePassage
+                              compact
+                              source={{ ...c, doc_id: active, page: data.page }}
+                              notify={notify}
+                            />
                             <button
                               className="translate-chunk"
                               disabled={!!waiting}

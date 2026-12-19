@@ -79,7 +79,7 @@ export function VersionReview({
         !window.confirm(
           "将移除 " +
             removed.filename +
-            " 及其索引和译文。此操作不可撤销，确认继续？",
+            " 及其索引、译文和证据夹批注。草稿和问答中仍保留历史摘录。确认移除？",
         )
       )
         return;

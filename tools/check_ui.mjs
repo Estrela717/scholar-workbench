@@ -64,6 +64,116 @@ async function shot(name, selector = "") {
   console.log("View", name, width.join("/"));
 }
 const scenarios = {
+  async clips() {
+    page.setDefaultTimeout(50000);
+    const capture = async (target) => {
+      const reply = page.waitForResponse(
+        (r) =>
+          r.url().endsWith("/api/clips") && r.request().method() === "POST",
+      );
+      await target.locator(".clip-action").first().click();
+      const response = await reply;
+      assert.equal(response.status(), 200);
+      return response.json();
+    };
+    await page
+      .getByRole("searchbox", { name: "搜索文献" })
+      .fill("1810.04805v2");
+    await page.locator('.paper-title[title="1810.04805v2.pdf"]').click();
+    await page.locator(".pdf-image").first().waitFor();
+    const pg = page.getByLabel("跳转页码");
+    await pg.fill("1");
+    await pg.press("Enter");
+    await page.getByAltText("PDF 第 1 页").waitFor();
+    const fromReading = await capture(
+      page
+        .locator(".read-chunk")
+        .filter({ hasText: /We introduce a new/i })
+        .first(),
+    );
+    await nav("文献问答");
+    if (!(await page.locator(".desk-examples").isVisible()))
+      await button("新问题").click();
+    await page
+      .locator(".desk-examples button", { hasText: "实验条件" })
+      .click();
+    await button("提问").click();
+    await page
+      .locator(".answer-lines .cite-id")
+      .first()
+      .click({ timeout: 100000 });
+    const fromAnswer = await capture(page.locator(".evidence-rail"));
+    assert.match(fromAnswer.source.text, /P100/);
+    await button("证据夹").click();
+    await page.locator(".clip-row").first().waitFor();
+    const dialog = page.locator("dialog.clip-shelf");
+    assert.equal(await dialog.locator(".clip-row").count(), 2);
+    const accept = async (note) => {
+      await dialog
+        .locator(".clip-judgement button", { hasText: "可引用" })
+        .click();
+      await dialog.locator("textarea").fill(note);
+      await button("保存核对").click();
+      await button("选作写作依据").click();
+    };
+    const privateNote = "先核实训练条件。这里的 8427 只是我的批注。";
+    await accept(privateNote);
+    await dialog.locator(".clip-row").last().click();
+    await accept("与原始 Transformer 的预训练目标区分。");
+    await dialog.locator(".clip-row").first().click();
+    await shot("clips-desktop", ".clip-image img");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await shot("clips-mobile");
+    const widths = await dialog.evaluate((el) => [
+      el.scrollWidth,
+      el.clientWidth,
+    ]);
+    assert.ok(widths[0] <= widths[1] + 2);
+    await page.setViewportSize({ width: 1536, height: 960 });
+    const dl = page.waitForEvent("download");
+    await dialog.locator("footer .text-button").click();
+    const text = await fs.readFile(await (await dl).path(), "utf8");
+    assert.ok(
+      text.includes(privateNote) &&
+        text.includes(fromReading.text_sha256) &&
+        text.includes(fromAnswer.text_sha256),
+    );
+    await dialog.locator("footer .primary").click();
+    await page.locator(".writing-direction", { hasText: "2 段原文" }).waitFor();
+    const topic = page.locator(".studio-layout textarea").first();
+    await topic.fill("Transformer 的训练配置和 BERT 的预训练目标");
+    const request = page.waitForRequest((r) =>
+      r.url().endsWith("/api/write/stream"),
+    );
+    await button("生成综述").click();
+    const body = (await request).postDataJSON();
+    assert.deepEqual(body.doc_ids, []);
+    assert.deepEqual(body.clip_ids, [fromAnswer.id, fromReading.id]);
+    await page.locator(".manuscript").waitFor({ timeout: 100000 });
+    assert.doesNotMatch(await page.locator(".manuscript").innerText(), /8427/);
+    await shot("clips-draft", ".draft-proof");
+    const draft = await page.evaluate(async () => {
+      const headers = {
+        "X-Research-Space": localStorage.getItem("scholar-research-space"),
+      };
+      const list = await (await fetch("/api/notes", { headers })).json();
+      return (await fetch("/api/notes/" + list[0].id, { headers })).json();
+    });
+    assert.equal(draft.method, "clips");
+    assert.deepEqual(
+      draft.sources.map((s) => s.id),
+      [fromAnswer.source.id, fromReading.source.id],
+    );
+    assert.ok(!JSON.stringify(draft).includes(privateNote));
+    result.clips = {
+      sources: draft.sources.length,
+      reader: true,
+      ask: true,
+      originals: true,
+      notesExcluded: true,
+      mobile: widths,
+    };
+  },
   async measurements() {
     await nav("文献问答");
     await button("数值复算").click();

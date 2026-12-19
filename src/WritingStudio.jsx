@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { api, brief, post, saveFile, streamAnswer } from "./client";
 import { PaperPicker } from "./PaperPicker";
+import { ClipShelf } from "./ClipShelf";
 import { MethodDiagram } from "./MethodDiagram";
 import { FigureStudio } from "./FigureStudio";
 import "./writing.css";
@@ -456,6 +457,7 @@ export function WritingStudio({
   const [kind, choose] = useState(initial.kind || "outline"),
     [topic, fill] = useState(initial.topic || ""),
     [ids, setIds] = useState(initial.docs || []),
+    [clips, setClips] = useState(initial.clip_ids || []),
     [direction, setDirection] = useState(initial.idea_key ? initial : null),
     [draft, show] = useState(initial.draft || null),
     [busy, start] = useState(false),
@@ -507,6 +509,7 @@ export function WritingStudio({
       choose(tools[d.kind] ? d.kind : "outline");
       fill(spec.topic || d.title);
       setIds((spec.doc_ids || []).filter((k) => ready.some((p) => p.id === k)));
+      setClips(spec.clip_ids || []);
       setDirection(spec.idea_key ? spec : null);
       show(d);
       browse(false);
@@ -539,9 +542,11 @@ export function WritingStudio({
     setEditing(false);
     track([]);
     setDirection(null);
+    setClips([]);
     if (!useOld) setIds([]);
   }
   function sample() {
+    setClips([]);
     const demo =
       stats?.review &&
       {
@@ -599,7 +604,8 @@ export function WritingStudio({
       const payload = {
         kind,
         topic: topic.trim(),
-        doc_ids: usePapers ? ids : [],
+        doc_ids: usePapers && !clips.length ? ids : [],
+        clip_ids: usePapers ? clips : [],
       };
       if (direction?.idea_key && kind === "future")
         Object.assign(payload, {
@@ -645,6 +651,7 @@ export function WritingStudio({
       kind,
       topic,
       docs: ids,
+      clip_ids: clips,
       draft,
       index,
       idea_key: direction?.idea_key,
@@ -739,34 +746,67 @@ export function WritingStudio({
               <>
                 <div className="prompt-label">
                   <b>依据范围</b>
+                  {kind !== "future" && (
+                    <ClipShelf
+                      compact
+                      initial={clips}
+                      disabled={busy}
+                      actionLabel="采用选段"
+                      openSource={(source) => {
+                        if (requireConfirm()) locate(source, 0);
+                      }}
+                      choose={(keys) => {
+                        setIds([]);
+                        setClips(keys);
+                        setDirection(null);
+                        fail("");
+                      }}
+                    />
+                  )}
                 </div>
-                <PaperPicker
-                  multiple
-                  docs={ready}
-                  value={ids}
-                  onChange={(d) => {
-                    setIds(d);
-                    setDirection(null);
-                  }}
-                  disabled={busy || !!direction}
-                />
-                {direction ? (
+                {clips.length > 0 ? (
                   <div className="writing-direction">
-                    已绑定图谱中的原始问题与后续证据。
+                    仅用证据夹已核对的 {clips.length}{" "}
+                    段原文。跳过自动选文，批注不参与生成。
                     <button
                       className="text-button"
-                      onClick={() => setDirection(null)}
                       disabled={busy}
+                      onClick={() => setClips([])}
                     >
-                      解除关联
+                      改用文献库
                     </button>
                   </div>
                 ) : (
-                  <small>
-                    {kind === "review"
-                      ? "按所选范围计算 PageRank，合并同源版本，最多摘录排名靠前的六篇。"
-                      : "不选择时从文献库按主题匹配，手选时优先取范围内排名靠前的六篇。"}
-                  </small>
+                  <>
+                    <PaperPicker
+                      multiple
+                      docs={ready}
+                      value={ids}
+                      onChange={(d) => {
+                        setIds(d);
+                        setDirection(null);
+                      }}
+                      disabled={busy || !!direction}
+                    />
+                    {direction ? (
+                      <div className="writing-direction">
+                        已绑定图谱中的原始问题与后续证据。
+                        <button
+                          className="text-button"
+                          onClick={() => setDirection(null)}
+                          disabled={busy}
+                        >
+                          解除关联
+                        </button>
+                      </div>
+                    ) : (
+                      <small>
+                        {kind === "review"
+                          ? "按所选范围计算 PageRank，合并同源版本，最多摘录排名靠前的六篇。"
+                          : "不选择时从文献库按主题匹配，手选时优先取范围内排名靠前的六篇。"}
+                      </small>
+                    )}
+                  </>
                 )}
               </>
             )}

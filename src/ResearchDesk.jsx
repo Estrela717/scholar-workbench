@@ -23,6 +23,7 @@ import { api, brief, label, post, saveFile, streamAnswer } from "./client";
 import { PaperPicker } from "./PaperPicker";
 import { Calculator } from "lucide-react";
 import { MeasurementPanel, priorMeasurements } from "./MeasurementPanel";
+import { ClipShelf, SavePassage } from "./ClipShelf";
 import "./proofs.css";
 
 const states = {
@@ -259,6 +260,16 @@ function exportRun(item) {
     lines.push(
       "",
       "提示模板 " + item.audit.version + " · " + item.audit.system_sha256,
+      ...(item.audit.review_sha256
+        ? ["复核模板 " + item.audit.review_sha256]
+        : []),
+      ...(item.audit.withheld_parts
+        ? [
+            "证据不足，未作肯定回答的部分共 " +
+              item.audit.withheld_parts +
+              " 项",
+          ]
+        : []),
     );
   saveFile("知研-研究记录.md", lines.join("\n"), "text/markdown;charset=utf-8");
 }
@@ -515,7 +526,7 @@ function AnswerLines({ item, select }) {
   );
 }
 
-function EvidenceRail({ item, index, setIndex, openSource }) {
+function EvidenceRail({ item, index, setIndex, openSource, notify }) {
   const sources = item?.sources || [];
   const current = sources[index];
   const claim = item?.claims?.find((c) => c.quote_ref === index + 1 && c.quote);
@@ -612,6 +623,7 @@ function EvidenceRail({ item, index, setIndex, openSource }) {
         )}
         {current.kind === "ocr" && <span>OCR 识别</span>}
       </div>
+      {!current.archived && <SavePassage source={current} notify={notify} />}
       <button
         className="text-button"
         onClick={async () => {
@@ -644,6 +656,7 @@ export function ResearchDesk({
   ready,
   notify,
   openSource,
+  onWrite,
   seed,
   consumeSeed,
   stats,
@@ -782,6 +795,17 @@ export function ResearchDesk({
           <h1>文献问答</h1>
         </div>
         <div className="desk-actions">
+          <ClipShelf
+            openSource={openSource}
+            disabled={!!work}
+            choose={(keys) =>
+              onWrite({
+                kind: "review",
+                topic: item?.question || question,
+                clip_ids: keys,
+              })
+            }
+          />
           <button
             className="button secondary small"
             disabled={!!work}
@@ -1058,7 +1082,15 @@ export function ResearchDesk({
                   )}
                   {item.claims?.length > 0 && (
                     <section className="claim-panel">
-                      <h3>逐句核查</h3>
+                      <h3>
+                        逐句核查
+                        {item.audit?.withheld_parts > 0 && (
+                          <small>
+                            {" · "}
+                            {item.audit.withheld_parts} 处证据不足
+                          </small>
+                        )}
+                      </h3>
                       {item.claims.map((c, i) => (
                         <button
                           key={i}
@@ -1140,6 +1172,7 @@ export function ResearchDesk({
             index={index}
             setIndex={setIndex}
             openSource={openSource}
+            notify={notify}
           />
         </div>
       </div>

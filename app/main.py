@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 
 from . import catalog, formulas, language, llm, render, research, tracking
 from .citations import bibtex, reference
+from .clips import router as clip_router
 from .config import EMBED_MODEL, FILES, ROOT
 from .db import connect, decode_document, document, init_db, now, record
 from .discovery import router as discovery_router
@@ -69,6 +70,7 @@ app.include_router(reading_router)
 app.include_router(frontier_router)
 app.include_router(discovery_router)
 app.include_router(draft_router)
+app.include_router(clip_router)
 app.include_router(visual_router)
 app.include_router(measurement_router)
 

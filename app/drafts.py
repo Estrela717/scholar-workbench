@@ -11,7 +11,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 
-from . import diagrams, writing
+from . import clips, diagrams, writing
 from .db import connect, now
 from .run_api import owner, slots, stream_job
 
@@ -29,9 +29,17 @@ class Draft(BaseModel):
     kind: Literal["outline", "review", "future", "translate", "diagram"]
     topic: str = Field(min_length=1, max_length=50000)
     doc_ids: list[str] = Field(default_factory=list, max_length=30)
+    clip_ids: list[str] = Field(default_factory=list, max_length=6)
     idea_key: str | None = Field(default=None, max_length=64)
     idea_scope: list[str] = Field(default_factory=list, max_length=150)
     pair_key: str | None = Field(default=None, max_length=64)
+
+    @field_validator("clip_ids")
+    @classmethod
+    def valid_clips(cls, ids):
+        if any(not re.fullmatch(r"[a-f0-9]{32}", value) for value in ids) or len(ids) != len(set(ids)):
+            raise ValueError("摘录编号无效或重复")
+        return ids
 
     @field_validator("doc_ids", "idea_scope")
     @classmethod
@@ -95,7 +103,20 @@ def produce(data, who, send=None, stopped=None):
         if send:
             send({"type": "step", "step": step})
 
-    result = writing.compose(**data.model_dump(), notify=notify)
+    args = data.model_dump(exclude={"clip_ids"})
+    if data.clip_ids:
+        if (
+            data.kind not in ("review", "outline")
+            or data.doc_ids
+            or data.idea_key
+            or data.pair_key
+            or data.idea_scope
+        ):
+            raise ValueError("已选摘录仅可单独用于综述或大纲，请清除其他范围。")
+        notify("核对已选摘录的文件指纹、段落内容与使用状态")
+        with connect() as db:
+            args["originals"] = clips.originals(db, who, data.clip_ids)
+    result = writing.compose(**args, notify=notify)
     notify("保存原文锚点与可编辑草稿")
     key = uuid.uuid4().hex
     date = now()
@@ -104,6 +125,10 @@ def produce(data, who, send=None, stopped=None):
     if stopped and stopped.is_set():
         raise InterruptedError()
     with connect() as db:
+        if data.clip_ids:
+            db.execute("BEGIN IMMEDIATE")
+            if clips.originals(db, who, data.clip_ids) != args["originals"]:
+                raise ValueError("写作过程中原文已发生变化，请重新核对选段。")
         db.execute(
             "INSERT INTO drafts(owner,id,kind,title,text,generated,payload,created_at,updated_at) "
             "VALUES(?,?,?,?,?,?,?,?,?)",

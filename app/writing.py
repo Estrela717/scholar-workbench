@@ -411,7 +411,9 @@ def translation(text, notify):
     }
 
 
-def compose(kind, topic, doc_ids, notify=lambda s: None, idea_key=None, pair_key=None, idea_scope=None):
+def compose(
+    kind, topic, doc_ids, notify=lambda s: None, idea_key=None, pair_key=None, idea_scope=None, originals=None
+):
     topic = topic.strip()
     if not topic:
         raise ValueError("请填写内容")
@@ -423,7 +425,15 @@ def compose(kind, topic, doc_ids, notify=lambda s: None, idea_key=None, pair_key
     if kind not in ("review", "outline", "future"):
         raise ValueError("未知写作类型")
     notify("合并同源版本并计算局域图谱")
-    graph, choices, method, direction = select(topic, doc_ids, kind, idea_key, pair_key, idea_scope)
+    if originals:
+        keys = [s["doc_id"] for s in originals]
+        graph = network.build(keys)
+        if len(keys) != len({n["id"] for n in graph["nodes"]} & set(keys)):
+            raise ValueError("所选文献含同一工作的多个版本或已失效。请每项工作保留一个版本。")
+        choices, method, direction = [[s] for s in originals], "clips", None
+        notify(f"仅采用证据夹选定的 {len(keys)} 个原文段落，跳过自动检索")
+    else:
+        graph, choices, method, direction = select(topic, doc_ids, kind, idea_key, pair_key, idea_scope)
     sources = []
     records = []
     refs = []

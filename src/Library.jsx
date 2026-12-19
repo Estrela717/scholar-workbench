@@ -518,7 +518,8 @@ export function PaperLibrary({
                   </div>
                   {confirm === p.id && (
                     <div className="inline-confirm" role="alert">
-                      移除 {p.filename} 及其索引和译文？此操作不可撤销。
+                      移除 {p.filename}{" "}
+                      及其索引、译文和证据夹批注？已保存的问答和草稿会保留摘录。移除操作无法撤销。
                       <button onClick={() => setConfirm(null)}>取消</button>
                       <button
                         className="danger"
