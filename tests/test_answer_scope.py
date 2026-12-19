@@ -109,3 +109,20 @@ def test_mixed_answer_retains_only_proven_facts():
     single = [{"status": "anchored"}]
     grounding.guard_partial(single)
     assert single[0]["status"] == "anchored"
+
+
+def test_repair_includes_only_validated_original_text():
+    from app.agent import repair_prompt
+
+    prompt = repair_prompt(
+        "Which language?",
+        "scope",
+        [
+            dict(status="supported", quote="All examples are in Finnish.", quote_ref=2, claim="转述内容"),
+            dict(status="uncertain", quote="Wrong language", quote_ref=3, claim="误导内容"),
+        ],
+        ["无关的背景"],
+    )
+    assert "[2] All examples are in Finnish." in prompt
+    assert "Wrong language" not in prompt
+    assert "转述内容" not in prompt and "误导内容" not in prompt

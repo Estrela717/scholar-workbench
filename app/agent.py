@@ -88,6 +88,31 @@ def generate_part(instructions, prompt, structured, push=None):
     return parse_answer(text) if structured else text
 
 
+def repair_prompt(query, previous, claims, warnings):
+    """Keep exact evidence in play without feeding the failed answer back to the model."""
+    vetted = [
+        f"[{c['quote_ref']}] {c['quote']}"
+        for c in claims
+        if c["status"] == "supported" and c.get("quote") and c.get("quote_ref")
+    ]
+    if vetted:
+        return (
+            previous + "\n部分语句与提问不符。下列原文摘录可优先复查，方括号仍是原文编号。"
+            "\n"
+            + "\n".join(dict.fromkeys(vetted))
+            + "\n问题："
+            + query
+            + "\n只回答引文直接给出的那部分，保留有依据的信息。"
+            "不得用相关背景替代答案。所问对象、条件或比较关系都没有原文支持时，只写证据不足。"
+        )
+    return (
+        previous
+        + "\n上次检查未通过。"
+        + "。".join(warnings[:5])
+        + "。只保留原文直接支持的内容。没有证据请回答证据不足。"
+    )
+
+
 def compare_parts(query, groups, sources, send, push, feedback):
     """Isolate documents at generation time. A claim cannot borrow a number from a different paper."""
     results = []
@@ -533,11 +558,7 @@ def run(
             break
         if attempt == 0 and agent:
             send("guard", "首轮核查发现证据缺口，触发一次纠错", "warning")
-            prompt += (
-                "\n上次检查未通过。"
-                + "。".join(warnings[:5])
-                + "。只保留原文直接支持的内容。没有证据请回答证据不足。"
-            )
+            prompt = repair_prompt(query, prompt, claims, warnings)
             continue
     if not accepted:
         send("guard", "没有论断完整通过检查，已撤回生成内容", "warning")
