@@ -1,7 +1,7 @@
-"""Conservative checks for counts whose number can be true of the wrong noun.
+"""Conservative checks for counts, qualifiers and asymmetric comparisons.
 
-Only act on explicit count requests. Ambiguous, multi-target and qualitative
-questions still go through the normal model review. A match is necessary, not
+Only bind counts for explicit count requests. Ambiguous, multi-target and
+qualitative questions still go through model review. A match is necessary, not
 proof of entailment. We only use cited passages, never the entire retrieval set.
 """
 
@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import re
 import unicodedata
+
+from . import qualifiers
 
 _TERMS = {
     "人数": (
@@ -106,7 +108,9 @@ def _values(text, target, required=()):
 
 
 def issue(question, claim, passages):
-    """Detect a missing or mismatched count in single-target questions."""
+    """Check explicit qualifiers, then counts for single-target questions."""
+    if reason := qualifiers.issue(question, claim, passages):
+        return reason
     targets = [key for key, pattern in _ASK.items() if pattern.search(question)]
     if len(targets) != 1 or len(re.findall(_QUERY, question, re.I)) > 1:
         return ""

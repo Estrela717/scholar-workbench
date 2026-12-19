@@ -11,7 +11,18 @@ from collections import defaultdict
 
 import httpx
 
-from . import crossread, evidence_windows, focus, frontmatter, grounding, llm, measurements, streaming, visual
+from . import (
+    crossread,
+    evidence_windows,
+    focus,
+    frontmatter,
+    grounding,
+    llm,
+    measurements,
+    qualifiers,
+    streaming,
+    visual,
+)
 from .db import connect, now
 from .retrieval import FIELDS, diversify, retrieve, source
 
@@ -503,6 +514,13 @@ def run(
         "优先采用直接描述实验设置或定义的正文。每行必须引原文编号，请勿重复同一事实。"
     )
     prompt_refs = None
+    if agent and qualifiers.target_language(query):
+        prompt += (
+            "\n先找直接说明所用数据语言的文字，保留数据名称、语言、数量。"
+            "每句只能引用一段实际写出这种语言的原文。找不到就只写证据不足。"
+            "不要据文献综述、研究计划、语料库名称推断。列出数据事实，保留原文的限定词，禁止自行添加 only 或“仅”。"
+            "原文未限定所有数据的范围时，对这部分单独写证据不足。"
+        )
     if checks:
         labels = {}
         if evidence_windows.intent(query) == "collection":

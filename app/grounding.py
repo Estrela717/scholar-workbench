@@ -6,7 +6,7 @@ import re
 import unicodedata
 from decimal import Decimal, localcontext
 
-from . import answer_scope, llm, measurements
+from . import answer_scope, llm, measurements, qualifiers
 
 CITE = re.compile(r"\[(\d{1,5})\]")
 GROUP = re.compile(r"\[(\d+(?:[,，、\s]+\d+)+)\]")
@@ -206,6 +206,25 @@ def inspect_claims(text, sources, question=""):
             status, reason = "uncertain", problem
         claims.append(
             {"claim": fragment, "refs": refs, "status": status, "reason": reason, "missing": missing}
+        )
+    # A verified subset is useful but cannot settle an exclusive question.
+    # Keep its evidence and make the remaining gap explicit.
+    key = qualifiers.target_language(question)
+    valid = [c["claim"] for c in claims if c["status"] == "anchored"]
+    if (
+        key
+        and valid
+        and all(qualifiers.language_subset(key, c) for c in valid)
+        and not any(c["status"] == "abstain" for c in claims)
+    ):
+        claims.append(
+            {
+                "status": "abstain",
+                "refs": [],
+                "missing": [],
+                "claim": "这些摘录仅说明了部分材料的语言，无法确认完整的语言范围。",
+                "reason": "没有直接的排他性依据",
+            }
         )
     return claims
 
