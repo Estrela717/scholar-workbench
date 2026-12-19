@@ -238,10 +238,17 @@ DETAIL = {
     "frontier": {1: (638, 100, 1278), 2: (638, 100, 1278)},
     "table": {1: (196, 90, 1520), 2: (196, 183, 1520)},
     "writing": {1: (268, 96, 1630), 2: (268, 96, 1630), 4: (268, 96, 1630)},
+    "clips": {
+        0: (266, 110, 1640),
+        1: (160, 85, 1600),
+        2: (160, 85, 1600),
+        3: (268, 96, 1630),
+        4: (551, 140, 1340),
+    },
 }
 # Duration in frames to keep before and after the longest pure loading intervals.
 # No result is revealed until after the corresponding click.
-TRIM = {"writing": {1: (35, 45), 3: (33, 85), 4: (35, 44)}, "science": {2: (44, 63)}}
+TRIM = {"clips": {3: (65, 76)}, "writing": {1: (35, 45), 3: (33, 85), 4: (35, 44)}, "science": {2: (44, 63)}}
 
 
 def encode(scene, number, plan, force=False):

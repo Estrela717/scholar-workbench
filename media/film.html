@@ -44,6 +44,28 @@ h1 b{font-weight:600;color:#86dec1}
 .ring.s{inset:66px;animation-duration:32s;animation-direction:reverse;transform:rotate(65deg)}
 .ring.t{inset:125px;animation-duration:26s;transform:rotate(135deg)}
 @keyframes turn{to{rotate:360deg}}
+.evaluation{display:none}
+.benchmark .lead,.benchmark .figure,.benchmark .who{display:none}
+.benchmark .evaluation{display:block;margin:65px 0 0}
+.evaluation h2{font-size:56px;line-height:1.2;margin:0 0 20px}
+.evaluation p{margin:0;color:#bbdcd6;font-size:27px;line-height:1.5}
+.results{margin-top:54px;display:grid;grid-template-columns:1fr 436px;gap:76px}
+.bars{display:grid;gap:28px}
+.row{display:grid;grid-template-columns:225px 1fr 120px;gap:26px;font-size:29px;align-items:center;color:#d5eae5}
+.row b{font-size:37px;font-weight:500;font-variant-numeric:tabular-nums;font-family:Calibri,sans-serif}
+.track{height:34px;border-radius:6px;background:#d3f1e911;position:relative}
+.track i{height:100%;display:block;background:#9ebfcb;border-radius:6px;transform:scaleX(0);transform-origin:left;transition:transform .6s ease}
+.row:first-child i{background:#f4c79d}
+.row:last-child i{background:#75dfc2}
+.row:last-child{color:#99f4d8}
+.bars.visible .track i{transform:scaleX(1)}
+.effect{background:#e6fff50a;padding:30px;border:1px solid #b6ebd73d;border-radius:22px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:20px}
+#gain:not(.shown){opacity:0}
+.effect strong{font-size:74px;color:#86dec1;letter-spacing:-3px;display:block;line-height:1.15}
+.effect small{color:#c1dfd7;font-size:23px;line-height:1.54}
+.effect span{font-size:28px}
+.evaluation .scope{border-top:1px solid #d2ffee37;padding-top:25px;margin-top:55px;font-size:23px}
+.benchmark .footer{display:none}
 </style>
 <main>
   <div class="grids"></div>
@@ -85,6 +107,25 @@ h1 b{font-weight:600;color:#86dec1}
       <div class="stat"><b>AI 协同说明</b><p>Codex 辅助设计、编程、测试与整理<br>合成配音，画面取自本机操作</p></div>
     </div>
   </section>
+  <section class="evaluation">
+    <h2>前八个段落中，有没有标注的证据？</h2>
+    <p>QASPER 测试集 · 408 篇论文 · 1,309 道可匹配文本证据的英文题 · 单篇检索</p>
+    <div class="results">
+      <div class="bars">
+        <div class="row">原混合检索<div class="track"><i style="width:81.742%"></i></div><b>81.74%</b></div>
+        <div class="row">仅用 BGE-M3<div class="track"><i style="width:85.256%"></i></div><b>85.26%</b></div>
+        <div class="row">调整融合权重<div class="track"><i style="width:85.332%"></i></div><b>85.33%</b></div>
+        <div class="row">调权＋重排<div class="track"><i style="width:86.860%"></i></div><b>86.86%</b></div>
+      </div>
+      <div class="effect point" id="gain">
+        <span>比原方案多命中 67 题</span>
+        <strong>+5.12</strong>
+        <span>个百分点</span>
+        <small>按论文配对重抽样<br>95% 区间为 3.64 至 6.69</small>
+      </div>
+    </div>
+    <p class="scope">每题命中任一标注段落即记一次，横条从 0 到 100%。这个指标只衡量检索表现，答案质量另行核查。</p>
+  </section>
   <div class="footer">2026　全国总决赛　/　普通话合成配音</div>
 </main>
 <script>
@@ -100,6 +141,8 @@ if(kind==="outro"){
  document.querySelector(".lead p").innerText="知研 · 科研文献工作台";
 }
 window.step=(i)=>{
+ document.querySelector(".bars").classList.toggle("visible",i>=0);
+ document.getElementById("gain").classList.toggle("shown",i>=1);
  document.getElementById("a").classList.toggle("shown",i>=0);
  document.getElementById("b").classList.toggle("shown",i>=1);
 };

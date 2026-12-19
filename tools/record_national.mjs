@@ -213,6 +213,7 @@ async function confirm() {
 const scripts = {
   intro: card,
   models: card,
+  benchmark: card,
   outro: card,
   async science() {
     await setup();
@@ -699,6 +700,67 @@ const scripts = {
       await button("填入示例").click();
       await button("翻译为英文").click();
       await expect(".translation-copy");
+    });
+  },
+  async clips() {
+    await setup();
+    await read("1810.04805v2.pdf");
+    await toPage(1);
+    const paragraph = page
+      .locator(".read-chunk")
+      .filter({ hasText: /We introduce a new/i })
+      .first();
+    await click(paragraph.locator(".clip-action"));
+    await button("原文已加入证据夹").waitFor();
+    await answer("实验条件");
+    await page.locator(".answer-lines .cite-id").first().click();
+    const image = page.locator(".crop-preview");
+    await expect(".crop-preview img");
+    await beat(async () => {
+      await point(image);
+      await wait(600);
+    });
+    await beat(async () => {
+      await click(page.locator(".evidence-rail .clip-action"));
+      await button("原文已加入证据夹").waitFor();
+      await click(button("证据夹"));
+      await expect(".clip-row");
+      assert.equal(await page.locator(".clip-row").count(), 2);
+    });
+    const choose = async (note) => {
+      await page
+        .locator(".clip-judgement button", { hasText: "可引用" })
+        .click();
+      await page.locator(".clip-shelf textarea").fill(note);
+      await button("保存核对").click();
+      await wait(390);
+      await button("选作写作依据").click();
+      await wait(390);
+    };
+    await beat(async () => {
+      await choose("核对训练卡型号，区分 base 与 big 的用时。");
+      await page.locator(".clip-row").last().click();
+      await wait(900);
+      await choose("保留双向上下文与预训练任务的限定。");
+    });
+    await beat(async () => {
+      await page.locator(".clip-shelf footer .primary").click();
+      await expect(".writing-direction");
+      await page
+        .locator(".studio-layout textarea")
+        .first()
+        .fill("Transformer 的训练条件与 BERT 的预训练目标");
+      await wait(700);
+      await click(button("生成综述"));
+      await expect(".manuscript");
+      await wait(1600);
+    });
+    await beat(async () => {
+      await click(page.locator(".draft-anchor"));
+      await click(button("查看原页"));
+      await expect(".pdf-image");
+      await expect(".area-highlight");
+      await wait(1200);
     });
   },
   async chart() {
