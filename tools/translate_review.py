@@ -95,6 +95,11 @@ def run(keys):
             ).fetchall()
         if len(result) != p["chunk_count"]:
             raise RuntimeError("Translation interrupted for " + key)
+        classified = []
+        for s in result:
+            value, model = language.classify(s["text"], s["translation"], s["model"])
+            classified.append({**dict(s), "model": model, "translation": value})
+        result = classified
         record = {
             "pages": p["page_count"],
             "touched_pages": len({s["page"] for s in result}),
@@ -116,7 +121,13 @@ def run(keys):
             "elapsed_s": round(time.monotonic() - start, 2),
             "updated": now(),
         }
-        if current != p["chunk_count"] or key not in data or retry or "unchecked_issues" not in data[key]:
+        if (
+            current != p["chunk_count"]
+            or key not in data
+            or retry
+            or "unchecked_issues" not in data[key]
+            or data[key].get("counts") != record["counts"]
+        ):
             data[key] = record
             out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf8")
         print(key, record["counts"], record["elapsed_s"], flush=True)

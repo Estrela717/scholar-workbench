@@ -75,6 +75,12 @@ def verify():
             "SELECT c.text,t.text AS translated,t.model,c.page FROM translations t JOIN chunks c ON c.id=t.chunk_id WHERE c.doc_id=? ORDER BY c.ordinal",
             (p["id"],),
         ).fetchall()
+    if "--audit" in sys.argv:
+        classified = []
+        for s in results:
+            value, model = language.classify(s["text"], s["translated"], s["model"])
+            classified.append({**dict(s), "model": model, "translated": value})
+        results = classified
     data["counts"] = Counter(s["model"] for s in results)
     data["pages_with_cache"] = len({s["page"] for s in results})
     data["keep_regions"] = sum(len(language.ISLAND.findall(s["text"])) for s in results)
@@ -87,6 +93,8 @@ def verify():
     )
     data["has_han"] = sum(bool(re.search(r"[\u4e00-\u9fff]", s["translated"])) for s in results)
     output = ROOT / "artifacts/national" / ("reading-retry.json" if retry else "reading.json")
+    if "--audit" in sys.argv:
+        output = output.with_name("reading-audit.json")
     output.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
     print(data, flush=True)
     if job["status"] != "done" or len(results) != p["chunk_count"]:

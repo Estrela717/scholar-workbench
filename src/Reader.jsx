@@ -1,4 +1,5 @@
 import { SavePassage } from "./ClipShelf";
+import { TranslationAudit, TranslationEdit } from "./TranslationCheck";
 import React, { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -1111,6 +1112,9 @@ export function Reader({
                         ...p,
                         translation: res.text,
                         translation_model: res.model,
+                        translation_revision:
+                          res.revision || p.translation_revision,
+                        temporary: res.preview,
                       }
                     : p,
                 ),
@@ -1330,6 +1334,7 @@ export function Reader({
           {paired ? "联动滚动" : "独立滚动"}
         </button>
         <div className="reader-spacer" />
+        {data && <TranslationAudit base={base} jump={jump} review={review} />}
         <button
           disabled={!!waiting || !data}
           onClick={() => translate(data.chunks.filter((c) => !c.translation))}
@@ -1546,34 +1551,66 @@ export function Reader({
                               {names[c.kind] || c.kind} {c.ordinal + 1}
                             </button>
                             <span>
-                              {c.translation_model === "original/review"
-                                ? "需要复核"
-                                : c.translation_model === "original/verbatim"
-                                  ? "保留原文"
-                                  : c.translation
-                                    ? "译文已缓存"
-                                    : ""}
+                              {c.temporary ? "本页预览 · " : ""}
+                              {c.translation_model === "reader/revised"
+                                ? "读者校订"
+                                : c.translation_model === "original/review"
+                                  ? "需要复核"
+                                  : c.translation_model === "original/verbatim"
+                                    ? "保留原文"
+                                    : c.translation
+                                      ? "机器译文"
+                                      : ""}
                             </span>
                             <SavePassage
                               compact
                               source={{ ...c, doc_id: active, page: data.page }}
                               notify={notify}
                             />
-                            <button
-                              className="translate-chunk"
-                              disabled={!!waiting}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                translate([c], !!c.translation);
-                              }}
-                            >
-                              {waiting === c.id ? (
-                                <Loader2 size={13} className="spin" />
-                              ) : (
-                                <Languages size={13} />
-                              )}
-                              {c.translation ? "重译" : "翻译"}
-                            </button>
+                            {!review && (
+                              <TranslationEdit
+                                base={base}
+                                chunk={c}
+                                disabled={!!waiting || running}
+                                saved={(res) => {
+                                  setData(
+                                    (previous) =>
+                                      previous && {
+                                        ...previous,
+                                        chunks: previous.chunks.map((s) =>
+                                          s.id === c.id
+                                            ? {
+                                                ...s,
+                                                translation: res.text,
+                                                translation_model: res.model,
+                                                translation_revision:
+                                                  res.revision,
+                                              }
+                                            : s,
+                                        ),
+                                      },
+                                  );
+                                  notify("校订已保存，导出时将注明读者校订");
+                                }}
+                              />
+                            )}
+                            {c.translation_model !== "reader/revised" && (
+                              <button
+                                className="translate-chunk"
+                                disabled={!!waiting}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  translate([c], !!c.translation);
+                                }}
+                              >
+                                {waiting === c.id ? (
+                                  <Loader2 size={13} className="spin" />
+                                ) : (
+                                  <Languages size={13} />
+                                )}
+                                {c.translation ? "重译" : "翻译"}
+                              </button>
+                            )}
                           </div>
                           <p className="passage-en">
                             <CitedPassage

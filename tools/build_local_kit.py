@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT))
 os.environ.update(
     SCHOLAR_DATA_DIR=str(ROOT / "data-review"), PUBLIC_REVIEW_TOKEN="", LLM_BASE_URL="", LLM_API_KEY=""
 )
-from app import db, math_ocr, rerank, review_access, scan
+from app import db, language, math_ocr, rerank, review_access, scan
 
 KIT_TITLE = "Zhiyan"
 SEED_TABLES = ("documents", "chunks", "paper_references", "translations", "translation_jobs")
@@ -56,6 +56,10 @@ def snapshot(folder):
                 totals[0] == totals[1] == dst.execute("SELECT COUNT(*) FROM main.passage_index").fetchone()[0]
             )
             assert totals[0] == dst.execute("SELECT COUNT(*) FROM main.translations").fetchone()[0]
+            assert not dst.execute(
+                "SELECT 1 FROM main.translations WHERE model=? LIMIT 1", (language.MANUAL,)
+            ).fetchone(), "Cannot distribute personal translation edits"
+            assert not dst.execute("SELECT 1 FROM main.clips LIMIT 1").fetchone()
             assert dst.execute("PRAGMA main.foreign_key_check").fetchone() is None
             assert (
                 dst.execute("SELECT COUNT(*) FROM main.translation_jobs WHERE status<>'done'").fetchone()[0]

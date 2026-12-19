@@ -322,13 +322,17 @@ def page_details(doc_id: str, page: int, words: bool = False):
         raise HTTPException(404, "页码不存在")
     with connect() as db:
         rows = db.execute(
-            "SELECT c.id,c.page,c.ordinal,c.text,c.bbox,c.kind,c.heading,t.text AS translation,t.model AS translation_model FROM chunks c LEFT JOIN translations t ON t.chunk_id=c.id WHERE c.doc_id=? AND c.page=? ORDER BY c.ordinal",
+            "SELECT c.id,c.page,c.ordinal,c.text,c.bbox,c.kind,c.heading,t.text AS translation,t.model AS translation_model,t.created_at AS stamp FROM chunks c LEFT JOIN translations t ON t.chunk_id=c.id WHERE c.doc_id=? AND c.page=? ORDER BY c.ordinal",
             (doc_id, page),
         ).fetchall()
         chunks = []
         for row in rows:
             entry = dict(row)
             entry["bbox"] = json.loads(entry["bbox"])
+            original = entry["text"]
+            value, model = entry["translation"], entry["translation_model"]
+            entry["translation_revision"] = language.revision(original, value, model, entry.pop("stamp"))
+            entry["translation"], entry["translation_model"] = language.classify(original, value, model)
             chunks.append(entry)
     sizes = item["metadata"].get("page_sizes", [])
     if page > len(sizes):
@@ -429,6 +433,7 @@ def export_translation(doc_id: str):
     output = [
         "# " + item["title"],
         "\n来源 " + (item["source_url"] or item["filename"]),
+        "\nPDF SHA-256　" + item["sha256"],
         "\n段落编号以 PDF 内容块为准。公式、书目和代码可保留原文，自动译文请核对。",
     ]
     previous = None
@@ -436,19 +441,76 @@ def export_translation(doc_id: str):
         if previous != r["page"]:
             previous = r["page"]
             output.append(f"\n## 第 {previous} 页\n")
-        flag = {language.ORIGINAL: "保留原文", language.REVIEW: "数值或公式需复核", None: "未翻译"}.get(
-            r["model"], ""
-        )
+        translated, model = language.classify(r["text"], r["translated"], r["model"])
+        flag = {
+            language.ORIGINAL: "保留原文",
+            language.REVIEW: "需要复核，保留原文",
+            language.MANUAL: "读者校订",
+            None: "未翻译",
+        }.get(model, "机器翻译")
         output.append(
             f"\n<!-- page={previous} block={r['ordinal'] + 1} -->\n"
             + (f"**[{flag}]** " if flag else "")
-            + (r["translated"] or r["text"])
+            + (translated or r["text"])
         )
     return Response(
         "\n".join(output),
         media_type="text/markdown;charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="translation.md"'},
     )
+
+
+@app.get("/api/documents/{doc_id}/translation/audit")
+def translation_summary(doc_id: str):
+    """Compute on demand. Avoid scanning a long book during job polling."""
+    require_document(doc_id)
+    counts = dict(generated=0, verbatim=0, review=0, manual=0, pending=0)
+    issues = []
+    with connect() as db:
+        rows = db.execute(
+            "SELECT c.id,c.ordinal,c.page,c.text,t.text AS translated,t.model FROM chunks c LEFT JOIN translations t "
+            "ON c.id=t.chunk_id WHERE c.doc_id=? ORDER BY c.ordinal",
+            (doc_id,),
+        )
+        for row in rows:
+            _, model = language.classify(row["text"], row["translated"], row["model"])
+            category = {
+                None: "pending",
+                language.ORIGINAL: "verbatim",
+                language.MANUAL: "manual",
+                language.REVIEW: "review",
+            }.get(model, "generated")
+            counts[category] += 1
+            if category in ("review", "manual"):
+                issues.append(
+                    {
+                        "page": row["page"],
+                        "id": row["id"],
+                        "ordinal": row["ordinal"],
+                        "preview": " ".join(row["text"][:160].split()),
+                        "status": category,
+                    }
+                )
+    return {"counts": counts, "total": sum(counts.values()), "issues": issues}
+
+
+class ManualTranslation(BaseModel):
+    text: str = Field(min_length=1, max_length=50000)
+    revision: str = Field(pattern="^[a-f0-9]{64}$")
+
+
+@app.put("/api/documents/{doc_id}/translation/{chunk_id}")
+def revise_translation(doc_id: str, chunk_id: int, data: ManualTranslation):
+    if os.environ.get("PUBLIC_REVIEW_TOKEN"):
+        raise HTTPException(403, "评审版不保存共享文献的人工校订。")
+    try:
+        return language.revise(doc_id, chunk_id, data.text, data.revision)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @app.post("/api/documents/{doc_id}/translation")
@@ -495,7 +557,9 @@ def export_bibtex():
 def translate(request: TranslationRequest):
     try:
         if request.chunk_id:
-            return language.translate_chunk(request.chunk_id, request.force)
+            return language.translate_chunk(
+                request.chunk_id, request.force, persist=not os.environ.get("PUBLIC_REVIEW_TOKEN")
+            )
         if not request.text.strip():
             raise HTTPException(400, "请输入需要翻译的正文")
         return {"text": language.translate(request.text), "cached": False, "model": llm.MODEL}

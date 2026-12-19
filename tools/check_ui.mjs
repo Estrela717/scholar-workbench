@@ -64,6 +64,44 @@ async function shot(name, selector = "") {
   console.log("View", name, width.join("/"));
 }
 const scenarios = {
+  async translationAudit() {
+    await page
+      .getByRole("searchbox", { name: "搜索文献" })
+      .fill("1706.03762v1");
+    await page.locator('.paper-title[title="1706.03762v1.pdf"]').click();
+    await page.locator(".pdf-image").first().waitFor();
+    await button("译文检查").click();
+    const modal = page.getByRole("dialog", { name: "译文检查" });
+    await modal.locator("dl dd").first().waitFor();
+    const values = await modal.locator("dd").allTextContents();
+    assert.ok(values.reduce((a, b) => a + Number(b), 0) > 100);
+    await shot("translation-audit");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await shot("translation-audit-mobile");
+    await page.setViewportSize({ width: 1536, height: 960 });
+    const target = modal.locator(".translation-jumps button").first();
+    if (await target.count()) {
+      const [p, n] = (await target.locator("b").innerText()).match(/\d+/g);
+      await target.click();
+      await page.getByAltText("PDF 第 " + p + " 页").waitFor();
+      await page.locator(".read-chunk.selected").first().waitFor();
+      await button("校订段落 " + n).click();
+      result.auditJump = true;
+    } else {
+      await page.keyboard.press("Escape");
+      await page
+        .getByRole("button", { name: /校订段落/ })
+        .first()
+        .click();
+    }
+    await shot("translation-editor", ".translation-check textarea");
+    assert.ok(await button("保存校订").isDisabled());
+    await page.keyboard.press("Escape");
+    await page
+      .locator("dialog.translation-check")
+      .waitFor({ state: "detached" });
+    result.translation = values.map(Number);
+  },
   async clips() {
     page.setDefaultTimeout(50000);
     const capture = async (target) => {

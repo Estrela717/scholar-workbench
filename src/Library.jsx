@@ -446,7 +446,7 @@ export function PaperLibrary({
                     ) : readable ? (
                       <small>
                         {num(p.chunk_count)} 块
-                        {p.translated ? " · 译 " + p.translated : ""}
+                        {p.translated ? " · 已处理 " + p.translated : ""}
                       </small>
                     ) : null}
                     {p.error && (
