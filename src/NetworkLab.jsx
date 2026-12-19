@@ -24,6 +24,7 @@ import {
 import { brief, label, post, saveFile } from "./client";
 import { layout, sortRank, palette, compactName } from "./network-layout";
 import { PaperPicker } from "./PaperPicker";
+import { InfluenceCheck } from "./InfluenceCheck";
 import "./network.css";
 
 const city = (n, d) => (d ? Number(n).toFixed(d) : n);
@@ -895,6 +896,9 @@ export function NetworkLab({
           <h1>引用图谱</h1>
         </div>
         <div className="desk-actions">
+          {graph && active && mode === "network" && (
+            <InfluenceCheck {...{ graph, active, openSource, pick }} />
+          )}
           <button
             className="button secondary small"
             disabled={!top.length}

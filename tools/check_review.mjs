@@ -142,7 +142,11 @@ try {
   assert.equal(mine[0].status, "include");
   assert.deepEqual((await request(second, "/clips")).value, []);
   const url = "/clips/" + mine[0].id + "?revision=" + mine[0].revision;
-  assert.equal((await request(second, url, "DELETE")).status, 404);
+  // As with runs and drafts, use the second profile's actual cookies and
+  // headers for the deliberate denial without generating a UI console error.
+  const denied = await second.request.delete(root + "/api" + url, { headers });
+  assert.equal(denied.status(), 404);
+  checks.crossProfileDeletionStatus = denied.status();
   assert.equal((await request(page, url, "DELETE")).status, 200);
   checks.clipIsolation = true;
   await page.keyboard.press("Escape");

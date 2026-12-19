@@ -1,0 +1,320 @@
+dialog.influence {
+  width: min(944px, 96vw);
+  max-width: 96vw;
+  max-height: min(880px, 94dvh);
+  padding: 0;
+  margin: auto;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  color: var(--ink, #13353e);
+  background: white;
+  box-shadow: 0 20px 82px #142f3d26;
+  overflow: hidden;
+}
+.influence[open] {
+  display: flex;
+  flex-direction: column;
+}
+.influence::backdrop {
+  background: #132e3b8f;
+  backdrop-filter: blur(3px);
+}
+.influence header,
+.influence footer,
+.influence-target,
+.influence-scale {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.influence header,
+.influence footer {
+  padding: 20px 26px;
+  flex-shrink: 0;
+}
+.influence header {
+  border-bottom: 1px solid var(--line);
+  background: #f5faf8;
+}
+.influence header span {
+  color: var(--teal);
+  font-size: 12px;
+  font-weight: 600;
+}
+.influence h2 {
+  font-size: 21px;
+  margin: 5px 0 0;
+  letter-spacing: 0.2px;
+}
+.influence footer {
+  border-top: 1px solid var(--line);
+  padding-block: 13px;
+}
+.influence-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 19px 26px 15px;
+}
+.influence-target label {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+.influence-target span {
+  flex-shrink: 0;
+}
+.influence-target select {
+  padding: 9px 24px 9px 10px;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  color: #133c44;
+  background-color: #fff;
+  border: 1px solid #bed5d1;
+  border-radius: 7px;
+  text-overflow: ellipsis;
+  font-size: 14px;
+}
+.influence-target button {
+  flex-shrink: 0;
+}
+.influence-basis,
+.influence details p {
+  font-size: 13px;
+  color: #526e76;
+  line-height: 1.65;
+  margin-top: 11px;
+}
+.influence-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 15px 0;
+  font-variant-numeric: tabular-nums;
+}
+.influence-summary div {
+  background: #edf6f2;
+  padding: 12px 16px;
+  border-radius: 9px;
+}
+.influence-summary dt,
+.influence-summary small,
+.impact-explained small,
+.impact-labels,
+.influence-scale span {
+  font-size: 12px;
+  color: #4a686d;
+  font-weight: 500;
+}
+.influence-summary dd {
+  color: #115f50;
+  font-weight: 700;
+  font-size: 23px;
+  margin: 6px 0 0;
+}
+.influence-grid {
+  display: grid;
+  grid-template-columns: 1.24fr 1fr;
+  gap: 18px;
+  margin: 20px 0 15px;
+}
+.influence-grid section {
+  min-width: 0;
+}
+.influence-grid section:first-child {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.impact-labels,
+.influence-list button {
+  display: grid;
+  grid-template-columns: 1fr 112px 82px;
+  text-align: center;
+  padding: 0 13px;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  font-size: 13px;
+}
+.impact-labels {
+  background: #f6f9f9;
+  height: 37px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.impact-labels strong,
+.influence-list b {
+  text-align: left;
+}
+.influence-list {
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: 261px;
+  scrollbar-width: thin;
+}
+.influence-list button {
+  background: white;
+  color: #234451;
+  height: 43px;
+  border-bottom: 1px solid #edf1f0;
+  padding-block: 7px;
+  font-variant-numeric: tabular-nums;
+}
+.influence-list button:hover {
+  background: #f3f9f6;
+}
+.influence-list button[aria-pressed="true"] {
+  background: #e7f3ee;
+  box-shadow: inset 3px 0 0 #268271;
+}
+.influence-list button:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: -2px;
+}
+.influence-list b {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  font-weight: 620;
+}
+.influence-list span {
+  display: flex;
+  gap: 9px;
+  justify-content: center;
+  align-items: center;
+}
+.influence-list svg {
+  color: #779394;
+}
+.influence-list em {
+  font-style: normal;
+  color: #63757c;
+  font-size: 12px;
+}
+.influence-list em.down {
+  color: #955014;
+  font-weight: 650;
+}
+.influence-list em.up {
+  color: #0d6a50;
+  font-weight: 650;
+}
+.impact-explained {
+  padding: 16px 19px;
+  border: 1px solid #d6e5e3;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.impact-explained h3 {
+  font-size: 16px;
+  line-height: 1.4;
+  margin: 6px 0 3px;
+  overflow-wrap: anywhere;
+}
+.impact-explained p {
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 7px 0;
+  color: #35535f;
+  overflow-wrap: anywhere;
+}
+.impact-explained button {
+  margin: 0 0 8px;
+  align-self: start;
+}
+.influence-scale {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: auto;
+  color: #4c6c71;
+}
+.influence-scale b {
+  display: block;
+  font-size: 17px;
+  color: var(--ink, #153b44);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.influence details {
+  font-size: 13px;
+}
+.influence summary {
+  font-weight: 600;
+  color: var(--teal);
+  cursor: pointer;
+}
+.influence small {
+  font-family: inherit;
+}
+@media (max-width: 740px) {
+  .network-lab .study-heading {
+    flex-wrap: wrap;
+  }
+  .network-lab .desk-actions {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .network-lab .desk-actions .button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .influence-body {
+    padding: 12px 15px;
+  }
+  .influence header,
+  .influence footer {
+    padding: 14px;
+  }
+  .influence h2 {
+    font-size: 17px;
+  }
+  .influence-target {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+  .influence-target button {
+    justify-self: start;
+  }
+  .influence-summary {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+  }
+  .influence-summary dd {
+    font-size: 18px;
+  }
+  .influence-summary div {
+    padding: 10px;
+  }
+  .influence-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .influence-list {
+    max-height: 178px;
+  }
+  .impact-labels,
+  .influence-list button {
+    grid-template-columns: minmax(0, 1fr) 95px 66px;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .influence footer {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .influence footer > button {
+    font-size: 12px;
+  }
+  .impact-explained {
+    padding: 14px;
+  }
+}

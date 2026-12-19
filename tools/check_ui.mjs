@@ -585,6 +585,40 @@ const scenarios = {
     await shot("network", ".net-node");
     const n = await page.locator(".net-node").count();
     assert.ok(n >= 20);
+    await button("排名敏感性").click();
+    const modal = page.getByRole("dialog", { name: "排名敏感性" });
+    await modal.locator(".impact-explained").waitFor();
+    assert.equal(await modal.locator(".influence-list button").count(), n - 1);
+    const changed = button("看变动最大的论文");
+    await changed.click();
+    await shot("influence");
+    const event = page.waitForEvent("download");
+    await button("导出复算记录").click();
+    const simulated = JSON.parse(
+      await fs.readFile(await (await event).path(), "utf8"),
+    );
+    assert.equal(simulated.results.length, n);
+    assert.ok(simulated.results.every((x) => x.runs.length === n - 1));
+    assert.ok(simulated.results.some((x) => x.changed > 0));
+    result.influence = {
+      nodes: n,
+      edges: simulated.edges.length,
+      comparisons: n * (n - 1),
+    };
+    await page.setViewportSize({ width: 390, height: 844 });
+    const bounds = await modal.evaluate((d) => [d.scrollWidth, d.clientWidth]);
+    assert.ok(bounds[0] <= bounds[1] + 1);
+    await shot("influence-mobile");
+    await page.setViewportSize({ width: 1536, height: 960 });
+    await page.keyboard.press("Escape");
+    await modal.waitFor({ state: "detached" });
+    await button("排名敏感性").click();
+    await modal
+      .locator(".impact-explained .text-button")
+      .click({ timeout: 5000 });
+    await page.locator(".pdf-image").first().waitFor();
+    await page.locator(".reader-return").click();
+    await page.locator(".net-node").first().waitFor();
     await page.getByLabel("定位节点").fill("1810.04805");
     await page.getByLabel("定位节点").press("Enter");
     await page.locator(".node-intro h3", { hasText: "BERT" }).waitFor();
@@ -848,6 +882,10 @@ try {
     console.log("Start", name);
     page.setDefaultTimeout(30000);
     await page.setViewportSize({ width: 1536, height: 960 });
+    // Each scenario starts from a fresh tab state in this disposable browser.
+    // Returning from a paper within the same scenario must still restore it.
+    if (page.url().startsWith(root))
+      await page.evaluate(() => sessionStorage.clear());
     await page.goto(root, { waitUntil: "domcontentloaded" });
     await page.locator(".shelf-row").first().waitFor();
     await scenarios[name]();

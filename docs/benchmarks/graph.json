@@ -1,0 +1,4591 @@
+{
+  "nodes": [
+    {
+      "id": 1,
+      "filename": "1706.03762v7.pdf",
+      "score": 0.236028,
+      "role": "基石"
+    },
+    {
+      "id": 2,
+      "filename": "1810.04805v2.pdf",
+      "score": 0.099189,
+      "role": "基石"
+    },
+    {
+      "id": 3,
+      "filename": "1901.02860v3.pdf",
+      "score": 0.04499,
+      "role": "基石"
+    },
+    {
+      "id": 4,
+      "filename": "1906.08237v2.pdf",
+      "score": 0.041479,
+      "role": "桥接"
+    },
+    {
+      "id": 5,
+      "filename": "1907.11692v1.pdf",
+      "score": 0.042108,
+      "role": "桥接"
+    },
+    {
+      "id": 6,
+      "filename": "1909.08053v4.pdf",
+      "score": 0.026071,
+      "role": "桥接"
+    },
+    {
+      "id": 7,
+      "filename": "1909.10351v5.pdf",
+      "score": 0.020397,
+      "role": "桥接"
+    },
+    {
+      "id": 8,
+      "filename": "1909.11942v6.pdf",
+      "score": 0.03152,
+      "role": "桥接"
+    },
+    {
+      "id": 9,
+      "filename": "1910.10683v4.pdf",
+      "score": 0.040604,
+      "role": "桥接"
+    },
+    {
+      "id": 10,
+      "filename": "2001.04451v2.pdf",
+      "score": 0.019731,
+      "role": "桥接"
+    },
+    {
+      "id": 11,
+      "filename": "2003.05997v5.pdf",
+      "score": 0.015821,
+      "role": "桥接"
+    },
+    {
+      "id": 12,
+      "filename": "2003.10555v1.pdf",
+      "score": 0.018402,
+      "role": "桥接"
+    },
+    {
+      "id": 13,
+      "filename": "2004.04906v3.pdf",
+      "score": 0.016069,
+      "role": "相关"
+    },
+    {
+      "id": 14,
+      "filename": "2004.05150v2.pdf",
+      "score": 0.01581,
+      "role": "桥接"
+    },
+    {
+      "id": 15,
+      "filename": "2005.11401v4.pdf",
+      "score": 0.020023,
+      "role": "桥接"
+    },
+    {
+      "id": 16,
+      "filename": "2005.14165v4.pdf",
+      "score": 0.031589,
+      "role": "桥接"
+    },
+    {
+      "id": 17,
+      "filename": "2010.11929v2.pdf",
+      "score": 0.014141,
+      "role": "桥接"
+    },
+    {
+      "id": 18,
+      "filename": "2101.00190v1.pdf",
+      "score": 0.015213,
+      "role": "桥接"
+    },
+    {
+      "id": 19,
+      "filename": "2101.03961v3.pdf",
+      "score": 0.017663,
+      "role": "桥接"
+    },
+    {
+      "id": 20,
+      "filename": "2106.09685v2.pdf",
+      "score": 0.01209,
+      "role": "衍生"
+    },
+    {
+      "id": 21,
+      "filename": "2109.01652v5.pdf",
+      "score": 0.017294,
+      "role": "桥接"
+    },
+    {
+      "id": 22,
+      "filename": "2112.04426v3.pdf",
+      "score": 0.01209,
+      "role": "衍生"
+    },
+    {
+      "id": 23,
+      "filename": "2203.02155v1.pdf",
+      "score": 0.017576,
+      "role": "桥接"
+    },
+    {
+      "id": 24,
+      "filename": "2205.14135v2.pdf",
+      "score": 0.013243,
+      "role": "桥接"
+    },
+    {
+      "id": 25,
+      "filename": "2302.13971v1.pdf",
+      "score": 0.013559,
+      "role": "桥接"
+    },
+    {
+      "id": 26,
+      "filename": "2307.09288v2.pdf",
+      "score": 0.01209,
+      "role": "衍生"
+    },
+    {
+      "id": 27,
+      "filename": "UnderstandingDeepLearning_02_09_26_C.pdf",
+      "score": 0.01209,
+      "role": "衍生"
+    },
+    {
+      "id": 28,
+      "filename": "gpt-1.pdf",
+      "score": 0.067588,
+      "role": "基石"
+    },
+    {
+      "id": 29,
+      "filename": "gpt-2.pdf",
+      "score": 0.055529,
+      "role": "基石"
+    }
+  ],
+  "edges": [
+    {
+      "source": 2,
+      "target": 1,
+      "page": 11,
+      "ordinal": 252,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 3,
+      "target": 1,
+      "page": 11,
+      "ordinal": 345,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 3,
+      "target": 2,
+      "page": 9,
+      "ordinal": 262,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 3,
+      "target": 28,
+      "page": 10,
+      "ordinal": 331,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 4,
+      "target": 1,
+      "page": 11,
+      "ordinal": 286,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 4,
+      "target": 2,
+      "page": 10,
+      "ordinal": 261,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 4,
+      "target": 3,
+      "page": 10,
+      "ordinal": 260,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 4,
+      "target": 5,
+      "page": 10,
+      "ordinal": 272,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 4,
+      "target": 8,
+      "page": 10,
+      "ordinal": 270,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 4,
+      "target": 28,
+      "page": 11,
+      "ordinal": 281,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 5,
+      "target": 1,
+      "page": 12,
+      "ordinal": 251,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 5,
+      "target": 2,
+      "page": 10,
+      "ordinal": 190,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 5,
+      "target": 4,
+      "page": 12,
+      "ordinal": 261,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 5,
+      "target": 29,
+      "page": 11,
+      "ordinal": 236,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 6,
+      "target": 1,
+      "page": 11,
+      "ordinal": 236,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 6,
+      "target": 2,
+      "page": 9,
+      "ordinal": 158,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 6,
+      "target": 3,
+      "page": 9,
+      "ordinal": 156,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 6,
+      "target": 4,
+      "page": 11,
+      "ordinal": 240,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 6,
+      "target": 5,
+      "page": 10,
+      "ordinal": 188,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 6,
+      "target": 8,
+      "page": 9,
+      "ordinal": 181,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 6,
+      "target": 9,
+      "page": 10,
+      "ordinal": 218,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 6,
+      "target": 28,
+      "page": 10,
+      "ordinal": 214,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 7,
+      "target": 1,
+      "page": 10,
+      "ordinal": 270,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 7,
+      "target": 2,
+      "page": 9,
+      "ordinal": 203,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 7,
+      "target": 4,
+      "page": 10,
+      "ordinal": 285,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 7,
+      "target": 5,
+      "page": 10,
+      "ordinal": 236,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 7,
+      "target": 8,
+      "page": 9,
+      "ordinal": 229,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 7,
+      "target": 9,
+      "page": 10,
+      "ordinal": 246,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 7,
+      "target": 12,
+      "page": 9,
+      "ordinal": 198,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 8,
+      "target": 1,
+      "page": 14,
+      "ordinal": 298,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 8,
+      "target": 2,
+      "page": 11,
+      "ordinal": 218,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 8,
+      "target": 3,
+      "page": 11,
+      "ordinal": 214,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 8,
+      "target": 4,
+      "page": 15,
+      "ordinal": 311,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 8,
+      "target": 5,
+      "page": 13,
+      "ordinal": 263,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 8,
+      "target": 6,
+      "page": 14,
+      "ordinal": 289,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 8,
+      "target": 9,
+      "page": 13,
+      "ordinal": 277,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 8,
+      "target": 28,
+      "page": 13,
+      "ordinal": 274,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 8,
+      "target": 29,
+      "page": 13,
+      "ordinal": 275,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 9,
+      "target": 1,
+      "page": 66,
+      "ordinal": 1042,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 9,
+      "target": 2,
+      "page": 59,
+      "ordinal": 845,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 9,
+      "target": 4,
+      "page": 67,
+      "ordinal": 1064,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 9,
+      "target": 5,
+      "page": 63,
+      "ordinal": 945,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 9,
+      "target": 7,
+      "page": 61,
+      "ordinal": 889,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 9,
+      "target": 8,
+      "page": 62,
+      "ordinal": 925,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 9,
+      "target": 12,
+      "page": 59,
+      "ordinal": 832,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 9,
+      "target": 28,
+      "page": 64,
+      "ordinal": 979,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 9,
+      "target": 29,
+      "page": 64,
+      "ordinal": 981,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 10,
+      "target": 1,
+      "page": 11,
+      "ordinal": 215,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 10,
+      "target": 2,
+      "page": 10,
+      "ordinal": 179,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 10,
+      "target": 29,
+      "page": 11,
+      "ordinal": 198,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 11,
+      "target": 1,
+      "page": 14,
+      "ordinal": 338,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 11,
+      "target": 2,
+      "page": 12,
+      "ordinal": 267,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 11,
+      "target": 3,
+      "page": 12,
+      "ordinal": 263,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 11,
+      "target": 4,
+      "page": 14,
+      "ordinal": 342,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 11,
+      "target": 10,
+      "page": 13,
+      "ordinal": 291,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 11,
+      "target": 28,
+      "page": 14,
+      "ordinal": 320,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 12,
+      "target": 1,
+      "page": 12,
+      "ordinal": 329,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 12,
+      "target": 2,
+      "page": 11,
+      "ordinal": 270,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 12,
+      "target": 4,
+      "page": 13,
+      "ordinal": 345,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 12,
+      "target": 5,
+      "page": 11,
+      "ordinal": 293,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 12,
+      "target": 7,
+      "page": 11,
+      "ordinal": 287,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 12,
+      "target": 8,
+      "page": 11,
+      "ordinal": 291,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 12,
+      "target": 28,
+      "page": 12,
+      "ordinal": 309,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 13,
+      "target": 2,
+      "page": 10,
+      "ordinal": 199,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 13,
+      "target": 9,
+      "page": 11,
+      "ordinal": 244,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 13,
+      "target": 15,
+      "page": 10,
+      "ordinal": 229,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 14,
+      "target": 1,
+      "page": 12,
+      "ordinal": 279,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 14,
+      "target": 2,
+      "page": 11,
+      "ordinal": 209,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 14,
+      "target": 3,
+      "page": 11,
+      "ordinal": 207,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 14,
+      "target": 5,
+      "page": 11,
+      "ordinal": 241,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 14,
+      "target": 9,
+      "page": 12,
+      "ordinal": 263,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 14,
+      "target": 10,
+      "page": 11,
+      "ordinal": 234,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 14,
+      "target": 11,
+      "page": 12,
+      "ordinal": 265,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 14,
+      "target": 29,
+      "page": 12,
+      "ordinal": 259,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 15,
+      "target": 1,
+      "page": 15,
+      "ordinal": 351,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 15,
+      "target": 2,
+      "page": 11,
+      "ordinal": 246,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 15,
+      "target": 9,
+      "page": 14,
+      "ordinal": 335,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 15,
+      "target": 13,
+      "page": 12,
+      "ordinal": 281,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 15,
+      "target": 28,
+      "page": 14,
+      "ordinal": 333,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 15,
+      "target": 29,
+      "page": 14,
+      "ordinal": 334,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 16,
+      "target": 1,
+      "page": 74,
+      "ordinal": 1087,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 16,
+      "target": 2,
+      "page": 68,
+      "ordinal": 871,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 16,
+      "target": 3,
+      "page": 69,
+      "ordinal": 888,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 16,
+      "target": 4,
+      "page": 74,
+      "ordinal": 1096,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 16,
+      "target": 5,
+      "page": 71,
+      "ordinal": 974,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 16,
+      "target": 6,
+      "page": 74,
+      "ordinal": 1071,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 16,
+      "target": 7,
+      "page": 70,
+      "ordinal": 933,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 16,
+      "target": 8,
+      "page": 71,
+      "ordinal": 952,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 16,
+      "target": 9,
+      "page": 73,
+      "ordinal": 1053,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 16,
+      "target": 15,
+      "page": 71,
+      "ordinal": 976,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 16,
+      "target": 28,
+      "page": 73,
+      "ordinal": 1046,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 16,
+      "target": 29,
+      "page": 73,
+      "ordinal": 1055,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 17,
+      "target": 1,
+      "page": 12,
+      "ordinal": 307,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 17,
+      "target": 2,
+      "page": 10,
+      "ordinal": 240,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 17,
+      "target": 16,
+      "page": 10,
+      "ordinal": 224,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 17,
+      "target": 29,
+      "page": 11,
+      "ordinal": 291,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 18,
+      "target": 1,
+      "page": 11,
+      "ordinal": 332,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 18,
+      "target": 2,
+      "page": 10,
+      "ordinal": 262,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 18,
+      "target": 5,
+      "page": 10,
+      "ordinal": 291,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 18,
+      "target": 9,
+      "page": 11,
+      "ordinal": 312,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 18,
+      "target": 16,
+      "page": 9,
+      "ordinal": 257,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 18,
+      "target": 29,
+      "page": 11,
+      "ordinal": 308,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 19,
+      "target": 1,
+      "page": 40,
+      "ordinal": 840,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 19,
+      "target": 2,
+      "page": 36,
+      "ordinal": 745,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 19,
+      "target": 4,
+      "page": 40,
+      "ordinal": 850,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 19,
+      "target": 6,
+      "page": 39,
+      "ordinal": 824,
+      "via": [
+        "arxiv"
+      ]
+    },
+    {
+      "source": 19,
+      "target": 9,
+      "page": 38,
+      "ordinal": 799,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 19,
+      "target": 10,
+      "page": 37,
+      "ordinal": 777,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 19,
+      "target": 14,
+      "page": 36,
+      "ordinal": 731,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 19,
+      "target": 16,
+      "page": 36,
+      "ordinal": 735,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 19,
+      "target": 28,
+      "page": 38,
+      "ordinal": 797,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 20,
+      "target": 1,
+      "page": 16,
+      "ordinal": 339,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 20,
+      "target": 2,
+      "page": 13,
+      "ordinal": 261,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 20,
+      "target": 5,
+      "page": 15,
+      "ordinal": 307,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 20,
+      "target": 6,
+      "page": 15,
+      "ordinal": 334,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 20,
+      "target": 16,
+      "page": 13,
+      "ordinal": 251,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 20,
+      "target": 18,
+      "page": 14,
+      "ordinal": 294,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 20,
+      "target": 28,
+      "page": 15,
+      "ordinal": 322,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 20,
+      "target": 29,
+      "page": 15,
+      "ordinal": 324,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 21,
+      "target": 2,
+      "page": 13,
+      "ordinal": 415,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 21,
+      "target": 9,
+      "page": 19,
+      "ordinal": 568,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 21,
+      "target": 16,
+      "page": 12,
+      "ordinal": 387,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 21,
+      "target": 18,
+      "page": 16,
+      "ordinal": 506,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 21,
+      "target": 19,
+      "page": 14,
+      "ordinal": 436,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 21,
+      "target": 23,
+      "page": 18,
+      "ordinal": 550,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 21,
+      "target": 28,
+      "page": 18,
+      "ordinal": 563,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 21,
+      "target": 29,
+      "page": 19,
+      "ordinal": 566,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 22,
+      "target": 1,
+      "page": 22,
+      "ordinal": 497,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 22,
+      "target": 2,
+      "page": 20,
+      "ordinal": 411,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 22,
+      "target": 3,
+      "page": 19,
+      "ordinal": 407,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 22,
+      "target": 6,
+      "page": 22,
+      "ordinal": 491,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 22,
+      "target": 9,
+      "page": 22,
+      "ordinal": 481,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 22,
+      "target": 13,
+      "page": 21,
+      "ordinal": 445,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 22,
+      "target": 15,
+      "page": 21,
+      "ordinal": 461,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 22,
+      "target": 16,
+      "page": 19,
+      "ordinal": 400,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 22,
+      "target": 29,
+      "page": 22,
+      "ordinal": 477,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 23,
+      "target": 16,
+      "page": 22,
+      "ordinal": 371,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 23,
+      "target": 19,
+      "page": 22,
+      "ordinal": 385,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 23,
+      "target": 21,
+      "page": 25,
+      "ordinal": 463,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 23,
+      "target": 29,
+      "page": 24,
+      "ordinal": 427,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 24,
+      "target": 1,
+      "page": 15,
+      "ordinal": 446,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 24,
+      "target": 2,
+      "page": 12,
+      "ordinal": 330,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 24,
+      "target": 3,
+      "page": 11,
+      "ordinal": 313,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 24,
+      "target": 5,
+      "page": 14,
+      "ordinal": 397,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 24,
+      "target": 6,
+      "page": 15,
+      "ordinal": 436,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 24,
+      "target": 10,
+      "page": 14,
+      "ordinal": 387,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 24,
+      "target": 11,
+      "page": 15,
+      "ordinal": 431,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 24,
+      "target": 14,
+      "page": 11,
+      "ordinal": 290,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 24,
+      "target": 16,
+      "page": 11,
+      "ordinal": 294,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 24,
+      "target": 17,
+      "page": 12,
+      "ordinal": 334,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 24,
+      "target": 29,
+      "page": 14,
+      "ordinal": 415,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 25,
+      "target": 1,
+      "page": 15,
+      "ordinal": 428,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 25,
+      "target": 2,
+      "page": 13,
+      "ordinal": 324,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 25,
+      "target": 3,
+      "page": 13,
+      "ordinal": 320,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 25,
+      "target": 6,
+      "page": 15,
+      "ordinal": 418,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 25,
+      "target": 9,
+      "page": 15,
+      "ordinal": 397,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 25,
+      "target": 16,
+      "page": 12,
+      "ordinal": 299,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 25,
+      "target": 23,
+      "page": 14,
+      "ordinal": 387,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 25,
+      "target": 24,
+      "page": 13,
+      "ordinal": 322,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 25,
+      "target": 28,
+      "page": 14,
+      "ordinal": 390,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 25,
+      "target": 29,
+      "page": 14,
+      "ordinal": 392,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 26,
+      "target": 1,
+      "page": 44,
+      "ordinal": 977,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 26,
+      "target": 5,
+      "page": 41,
+      "ordinal": 888,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 26,
+      "target": 6,
+      "page": 43,
+      "ordinal": 948,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 26,
+      "target": 16,
+      "page": 38,
+      "ordinal": 799,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 26,
+      "target": 21,
+      "page": 44,
+      "ordinal": 980,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 26,
+      "target": 23,
+      "page": 42,
+      "ordinal": 911,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 26,
+      "target": 25,
+      "page": 44,
+      "ordinal": 976,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 27,
+      "target": 1,
+      "page": 518,
+      "ordinal": 10691,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 27,
+      "target": 2,
+      "page": 486,
+      "ordinal": 9159,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 27,
+      "target": 6,
+      "page": 514,
+      "ordinal": 10475,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 27,
+      "target": 9,
+      "page": 509,
+      "ordinal": 10268,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 27,
+      "target": 10,
+      "page": 498,
+      "ordinal": 9721,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 27,
+      "target": 11,
+      "page": 511,
+      "ordinal": 10364,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 27,
+      "target": 14,
+      "page": 480,
+      "ordinal": 8871,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 27,
+      "target": 16,
+      "page": 482,
+      "ordinal": 8949,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 27,
+      "target": 17,
+      "page": 487,
+      "ordinal": 9197,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 27,
+      "target": 23,
+      "page": 507,
+      "ordinal": 10179,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 28,
+      "target": 1,
+      "page": 11,
+      "ordinal": 236,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 29,
+      "target": 1,
+      "page": 12,
+      "ordinal": 289,
+      "via": [
+        "title"
+      ]
+    },
+    {
+      "source": 29,
+      "target": 2,
+      "page": 10,
+      "ordinal": 191,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 29,
+      "target": 3,
+      "page": 10,
+      "ordinal": 186,
+      "via": [
+        "arxiv",
+        "title"
+      ]
+    },
+    {
+      "source": 29,
+      "target": 28,
+      "page": 12,
+      "ordinal": 266,
+      "via": [
+        "title"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "removed": 1,
+      "before": [
+        1,
+        4,
+        6,
+        5,
+        10,
+        11,
+        9,
+        7,
+        13,
+        19,
+        14,
+        18,
+        20,
+        12,
+        8,
+        22,
+        21,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        2,
+        3
+      ],
+      "after": [
+        1,
+        4,
+        5,
+        6,
+        10,
+        11,
+        8,
+        7,
+        12,
+        19,
+        14,
+        18,
+        20,
+        13,
+        9,
+        22,
+        21,
+        16,
+        25,
+        17,
+        25,
+        15,
+        24,
+        23,
+        25,
+        25,
+        2,
+        3
+      ],
+      "scores": [
+        0.15434679373,
+        0.065385694154,
+        0.057457756656,
+        0.056016508761,
+        0.031554664413,
+        0.024688046849,
+        0.041784976605,
+        0.05040062952,
+        0.023076669021,
+        0.017947068251,
+        0.022127450078,
+        0.018573473256,
+        0.017857283048,
+        0.022871201132,
+        0.037831562095,
+        0.015778683881,
+        0.016946446704,
+        0.019563286275,
+        0.013274909888,
+        0.019384315036,
+        0.013274909888,
+        0.019900201951,
+        0.014706264755,
+        0.015155522122,
+        0.013274909888,
+        0.013274909888,
+        0.106473767276,
+        0.077072094881
+      ]
+    },
+    {
+      "removed": 2,
+      "before": [
+        1,
+        4,
+        6,
+        5,
+        10,
+        11,
+        9,
+        7,
+        13,
+        19,
+        14,
+        18,
+        20,
+        12,
+        8,
+        22,
+        21,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        2,
+        3
+      ],
+      "after": [
+        1,
+        4,
+        5,
+        6,
+        10,
+        12,
+        8,
+        7,
+        13,
+        19,
+        14,
+        18,
+        20,
+        11,
+        9,
+        22,
+        21,
+        16,
+        25,
+        17,
+        25,
+        15,
+        24,
+        23,
+        25,
+        25,
+        2,
+        3
+      ],
+      "scores": [
+        0.220348051749,
+        0.059818178581,
+        0.052807452298,
+        0.051263458977,
+        0.028452763253,
+        0.022825164431,
+        0.038490974678,
+        0.049129260617,
+        0.020966224152,
+        0.016286792411,
+        0.020499829044,
+        0.017292330703,
+        0.016227042815,
+        0.023330195856,
+        0.034355690471,
+        0.014316365783,
+        0.015614617821,
+        0.017982842652,
+        0.012046280142,
+        0.017340030151,
+        0.012046280142,
+        0.018028176092,
+        0.013322134178,
+        0.013509042731,
+        0.012046280142,
+        0.012046280142,
+        0.098427453574,
+        0.071180806413
+      ]
+    },
+    {
+      "removed": 3,
+      "before": [
+        1,
+        2,
+        6,
+        5,
+        10,
+        11,
+        9,
+        7,
+        13,
+        19,
+        14,
+        18,
+        20,
+        12,
+        8,
+        22,
+        21,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        6,
+        5,
+        10,
+        11,
+        8,
+        7,
+        12,
+        19,
+        14,
+        18,
+        20,
+        13,
+        9,
+        22,
+        21,
+        16,
+        25,
+        17,
+        25,
+        15,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.237860011869,
+        0.100926197836,
+        0.046351987417,
+        0.047777890113,
+        0.028466658488,
+        0.021712887377,
+        0.035685955807,
+        0.044494940222,
+        0.021442608347,
+        0.01684117333,
+        0.019416758023,
+        0.016929813876,
+        0.016567804098,
+        0.021286020031,
+        0.033322818434,
+        0.014829368546,
+        0.015828886262,
+        0.01840696466,
+        0.012577893217,
+        0.018019688375,
+        0.012577893217,
+        0.018421080247,
+        0.013910051828,
+        0.014105208822,
+        0.012577893217,
+        0.012577893217,
+        0.066271297359,
+        0.060812355765
+      ]
+    },
+    {
+      "removed": 4,
+      "before": [
+        1,
+        2,
+        5,
+        6,
+        10,
+        11,
+        9,
+        7,
+        13,
+        19,
+        14,
+        18,
+        20,
+        12,
+        8,
+        22,
+        21,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        6,
+        7,
+        10,
+        11,
+        9,
+        5,
+        12,
+        20,
+        14,
+        18,
+        19,
+        13,
+        8,
+        22,
+        21,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.243961887364,
+        0.103739198259,
+        0.043215467818,
+        0.040899397178,
+        0.027985318082,
+        0.023026977053,
+        0.029687349332,
+        0.044515262969,
+        0.021549177903,
+        0.016724863182,
+        0.020755030497,
+        0.01699711216,
+        0.016909334384,
+        0.021378189423,
+        0.033566896678,
+        0.014928246404,
+        0.016058876806,
+        0.01864553393,
+        0.012763128724,
+        0.018255676762,
+        0.012763128724,
+        0.018554068472,
+        0.013979728387,
+        0.014312937211,
+        0.012763128724,
+        0.012763128724,
+        0.067353030822,
+        0.061947924031
+      ]
+    },
+    {
+      "removed": 5,
+      "before": [
+        1,
+        2,
+        5,
+        6,
+        10,
+        11,
+        9,
+        7,
+        13,
+        19,
+        14,
+        18,
+        20,
+        12,
+        8,
+        22,
+        21,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        7,
+        10,
+        11,
+        8,
+        6,
+        13,
+        18,
+        14,
+        19,
+        20,
+        12,
+        9,
+        22,
+        21,
+        16,
+        25,
+        17,
+        25,
+        15,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.240860368942,
+        0.099050244972,
+        0.04825427074,
+        0.037948676867,
+        0.028959456959,
+        0.023131137846,
+        0.036375829596,
+        0.045773374396,
+        0.021112390287,
+        0.016953199843,
+        0.02080930771,
+        0.01688295437,
+        0.016684689023,
+        0.021299749647,
+        0.0343039021,
+        0.01492720189,
+        0.016167005317,
+        0.018608687288,
+        0.012668975486,
+        0.018443804579,
+        0.012668975486,
+        0.018729682662,
+        0.013898393982,
+        0.014463747013,
+        0.012668975486,
+        0.012668975486,
+        0.073606826109,
+        0.05207919592
+      ]
+    },
+    {
+      "removed": 6,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        10,
+        8,
+        13,
+        19,
+        14,
+        18,
+        20,
+        12,
+        9,
+        22,
+        21,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        8,
+        6,
+        11,
+        10,
+        7,
+        13,
+        20,
+        14,
+        18,
+        19,
+        12,
+        9,
+        22,
+        21,
+        16,
+        25,
+        17,
+        25,
+        15,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.239799330853,
+        0.101141860099,
+        0.044806945108,
+        0.040461254295,
+        0.041597478508,
+        0.021482170824,
+        0.029822731164,
+        0.040872359691,
+        0.021188712645,
+        0.016826307858,
+        0.019105482019,
+        0.017020610482,
+        0.016998857128,
+        0.021467214759,
+        0.034491945934,
+        0.015020179288,
+        0.01613180603,
+        0.018622850265,
+        0.012636765401,
+        0.018452482438,
+        0.012636765401,
+        0.018943569908,
+        0.01399931293,
+        0.014426973833,
+        0.012636765401,
+        0.012636765401,
+        0.067858545648,
+        0.058913956688
+      ]
+    },
+    {
+      "removed": 7,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        10,
+        8,
+        13,
+        19,
+        14,
+        18,
+        20,
+        12,
+        9,
+        22,
+        21,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        10,
+        8,
+        13,
+        19,
+        17,
+        18,
+        20,
+        12,
+        9,
+        22,
+        21,
+        14,
+        25,
+        16,
+        25,
+        15,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.240023511935,
+        0.100214379379,
+        0.046533255698,
+        0.040457252802,
+        0.041286156375,
+        0.02723946243,
+        0.030451101436,
+        0.039884415017,
+        0.020633375217,
+        0.016545025292,
+        0.016881289994,
+        0.016835405848,
+        0.016532878314,
+        0.021160375914,
+        0.033034401914,
+        0.014788406971,
+        0.015908446263,
+        0.018470873034,
+        0.012643570898,
+        0.018084667829,
+        0.012643570898,
+        0.018380264373,
+        0.013848774138,
+        0.01417886165,
+        0.012643570898,
+        0.012643570898,
+        0.070333114055,
+        0.057720020527
+      ]
+    },
+    {
+      "removed": 8,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        10,
+        11,
+        8,
+        13,
+        19,
+        14,
+        18,
+        20,
+        12,
+        9,
+        22,
+        21,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        10,
+        11,
+        8,
+        13,
+        19,
+        14,
+        18,
+        20,
+        12,
+        9,
+        22,
+        21,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.243106579688,
+        0.102591512533,
+        0.04491698795,
+        0.042075788598,
+        0.043816984244,
+        0.024543874322,
+        0.022480938575,
+        0.040531940554,
+        0.0207861123,
+        0.016667498657,
+        0.020228482342,
+        0.016960028735,
+        0.016655261761,
+        0.021317014082,
+        0.033278936709,
+        0.014897877095,
+        0.016026207397,
+        0.018607602349,
+        0.012737164026,
+        0.018218538288,
+        0.012737164026,
+        0.018516322964,
+        0.013951288697,
+        0.014283819658,
+        0.012737164026,
+        0.012737164026,
+        0.068831396515,
+        0.05576034988
+      ]
+    },
+    {
+      "removed": 9,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        10,
+        11,
+        9,
+        13,
+        19,
+        14,
+        18,
+        20,
+        12,
+        8,
+        22,
+        21,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        10,
+        17,
+        9,
+        12,
+        18,
+        21,
+        16,
+        19,
+        11,
+        8,
+        22,
+        20,
+        14,
+        25,
+        15,
+        25,
+        13,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.246142586367,
+        0.105927966451,
+        0.048216067939,
+        0.039588263787,
+        0.040922318225,
+        0.028607012915,
+        0.017402534964,
+        0.028949940165,
+        0.021697277117,
+        0.01722253989,
+        0.015294687635,
+        0.018395989553,
+        0.017172219248,
+        0.024726734609,
+        0.035148162556,
+        0.015137341839,
+        0.01643488916,
+        0.01915178738,
+        0.012829328515,
+        0.018467189923,
+        0.012829328515,
+        0.019200067645,
+        0.014188117317,
+        0.014387175549,
+        0.012829328515,
+        0.012829328515,
+        0.06903381347,
+        0.057268002239
+      ]
+    },
+    {
+      "removed": 10,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        19,
+        14,
+        18,
+        20,
+        13,
+        9,
+        22,
+        21,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        18,
+        14,
+        20,
+        19,
+        13,
+        9,
+        22,
+        21,
+        16,
+        25,
+        17,
+        25,
+        15,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.234940533438,
+        0.097597270298,
+        0.046666957789,
+        0.044011944026,
+        0.044294762189,
+        0.0274436194,
+        0.021192117385,
+        0.03291635589,
+        0.042730713634,
+        0.016868331086,
+        0.019098273243,
+        0.016604349638,
+        0.016773181021,
+        0.020721470377,
+        0.033149599698,
+        0.014831587676,
+        0.01571702106,
+        0.018273819718,
+        0.012489266194,
+        0.017889603137,
+        0.012489266194,
+        0.018276626782,
+        0.013679760889,
+        0.014005819946,
+        0.012489266194,
+        0.012489266194,
+        0.069969841998,
+        0.052389374906
+      ]
+    },
+    {
+      "removed": 11,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        14,
+        15,
+        19,
+        20,
+        13,
+        9,
+        22,
+        21,
+        16,
+        25,
+        18,
+        25,
+        17,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        8,
+        6,
+        11,
+        12,
+        10,
+        7,
+        15,
+        14,
+        19,
+        20,
+        13,
+        9,
+        22,
+        21,
+        17,
+        25,
+        18,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.235999086165,
+        0.099622956463,
+        0.044372533655,
+        0.040752540367,
+        0.043760964151,
+        0.027228990914,
+        0.021193343063,
+        0.032433177271,
+        0.042489474152,
+        0.018615770825,
+        0.019107772983,
+        0.016644811156,
+        0.016600050417,
+        0.020758825278,
+        0.033018605297,
+        0.01486974906,
+        0.015757460646,
+        0.018320837897,
+        0.01252140083,
+        0.017935632734,
+        0.01252140083,
+        0.018323652183,
+        0.013714958645,
+        0.014041856645,
+        0.01252140083,
+        0.01252140083,
+        0.066821001998,
+        0.057530344716
+      ]
+    },
+    {
+      "removed": 12,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        14,
+        19,
+        18,
+        20,
+        13,
+        9,
+        22,
+        21,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        8,
+        7,
+        11,
+        14,
+        10,
+        6,
+        13,
+        19,
+        18,
+        20,
+        12,
+        9,
+        22,
+        21,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.238318414076,
+        0.100431849263,
+        0.046278808093,
+        0.040858111216,
+        0.041650527539,
+        0.026962124215,
+        0.019410957839,
+        0.030813801652,
+        0.042247450127,
+        0.020548903615,
+        0.01647729111,
+        0.016735215661,
+        0.01646519386,
+        0.020853037105,
+        0.032899161372,
+        0.014727864263,
+        0.015843318191,
+        0.018395254566,
+        0.012591808999,
+        0.018010630458,
+        0.012591808999,
+        0.01830501685,
+        0.013792078221,
+        0.014120814377,
+        0.012591808999,
+        0.012591808999,
+        0.067818542923,
+        0.057668397413
+      ]
+    },
+    {
+      "removed": 13,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        14,
+        19,
+        15,
+        20,
+        13,
+        9,
+        22,
+        21,
+        16,
+        25,
+        18,
+        25,
+        17,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        13,
+        18,
+        14,
+        19,
+        20,
+        9,
+        22,
+        21,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.239398620545,
+        0.097677650671,
+        0.046819100844,
+        0.042520063394,
+        0.043223669402,
+        0.027318330489,
+        0.020782492348,
+        0.032232328966,
+        0.037497725503,
+        0.020602417712,
+        0.016520201786,
+        0.01868964119,
+        0.016508073032,
+        0.016312947918,
+        0.033133878823,
+        0.014766219026,
+        0.015884577855,
+        0.018443160062,
+        0.012624600981,
+        0.018057534304,
+        0.012624600981,
+        0.018352687347,
+        0.013827995981,
+        0.014157588243,
+        0.012624600981,
+        0.012624600981,
+        0.069506579483,
+        0.05726811115
+      ]
+    },
+    {
+      "removed": 14,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        14,
+        20,
+        15,
+        19,
+        13,
+        9,
+        22,
+        21,
+        16,
+        25,
+        18,
+        25,
+        17,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        6,
+        7,
+        11,
+        12,
+        10,
+        8,
+        14,
+        21,
+        15,
+        19,
+        13,
+        9,
+        21,
+        20,
+        17,
+        25,
+        18,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.237562082577,
+        0.099502707289,
+        0.044399502328,
+        0.042662841737,
+        0.041988339161,
+        0.027571984132,
+        0.021098296909,
+        0.032633658856,
+        0.040874035899,
+        0.018994591512,
+        0.014926095904,
+        0.018991110601,
+        0.016710154066,
+        0.020853509473,
+        0.033360831967,
+        0.014926095904,
+        0.01581717135,
+        0.018390262162,
+        0.012568848935,
+        0.018003597317,
+        0.012568848935,
+        0.018393087112,
+        0.013766929571,
+        0.014095066306,
+        0.012568848935,
+        0.012568848935,
+        0.068945038339,
+        0.055257613786
+      ]
+    },
+    {
+      "removed": 15,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        13,
+        19,
+        14,
+        18,
+        20,
+        9,
+        22,
+        21,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        13,
+        18,
+        14,
+        23,
+        19,
+        9,
+        21,
+        20,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        22,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.237671090644,
+        0.10113460855,
+        0.046672900019,
+        0.043317596836,
+        0.0439613702,
+        0.027496479128,
+        0.021292817378,
+        0.032936534233,
+        0.040886222939,
+        0.020516834812,
+        0.016451576502,
+        0.019019191116,
+        0.013907949908,
+        0.016439498131,
+        0.032996239957,
+        0.014704879826,
+        0.015818592967,
+        0.018366546767,
+        0.012572158109,
+        0.017982522907,
+        0.012572158109,
+        0.018276449877,
+        0.01377055418,
+        0.014098777308,
+        0.012572158109,
+        0.012572158109,
+        0.066902314586,
+        0.055089818794
+      ]
+    },
+    {
+      "removed": 16,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        10,
+        11,
+        9,
+        8,
+        13,
+        19,
+        14,
+        18,
+        20,
+        12,
+        22,
+        21,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        8,
+        6,
+        10,
+        15,
+        9,
+        7,
+        11,
+        19,
+        15,
+        20,
+        18,
+        17,
+        22,
+        21,
+        12,
+        25,
+        13,
+        25,
+        14,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.243341947287,
+        0.103074696687,
+        0.044894901204,
+        0.040339845536,
+        0.041802935085,
+        0.026241512794,
+        0.01894826076,
+        0.02975209318,
+        0.041326850228,
+        0.02160100692,
+        0.016991486731,
+        0.01894826076,
+        0.016768742858,
+        0.017350399669,
+        0.018849535767,
+        0.015148006766,
+        0.016731803121,
+        0.020728403791,
+        0.012744309114,
+        0.020093876825,
+        0.012744309114,
+        0.019567496187,
+        0.014118452444,
+        0.014549752905,
+        0.012744309114,
+        0.012744309114,
+        0.068281681402,
+        0.059570814639
+      ]
+    },
+    {
+      "removed": 17,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        14,
+        20,
+        15,
+        19,
+        21,
+        13,
+        9,
+        22,
+        16,
+        25,
+        18,
+        25,
+        17,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        9,
+        8,
+        13,
+        19,
+        15,
+        20,
+        21,
+        14,
+        10,
+        22,
+        17,
+        25,
+        18,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.235975824942,
+        0.098687359195,
+        0.045810567232,
+        0.0426780595,
+        0.043422573576,
+        0.026996400955,
+        0.020902086174,
+        0.032354622669,
+        0.041901910349,
+        0.020719050383,
+        0.01663256637,
+        0.019016207794,
+        0.016610840459,
+        0.016599114257,
+        0.020524487434,
+        0.029857099736,
+        0.015756572004,
+        0.018319804693,
+        0.012520694686,
+        0.017934621254,
+        0.012520694686,
+        0.018322618821,
+        0.01371418519,
+        0.014041064755,
+        0.012520694686,
+        0.012520694686,
+        0.068818586668,
+        0.054320996845
+      ]
+    },
+    {
+      "removed": 18,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        14,
+        20,
+        15,
+        19,
+        21,
+        13,
+        9,
+        22,
+        16,
+        25,
+        18,
+        25,
+        17,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        6,
+        7,
+        11,
+        12,
+        9,
+        8,
+        14,
+        21,
+        15,
+        19,
+        20,
+        13,
+        10,
+        22,
+        16,
+        25,
+        18,
+        25,
+        17,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.237548207565,
+        0.099428149126,
+        0.045911716123,
+        0.042155390362,
+        0.04115174074,
+        0.027156258247,
+        0.020851701913,
+        0.032241060362,
+        0.04005628003,
+        0.020546712675,
+        0.016450102982,
+        0.018883513219,
+        0.016686599917,
+        0.016466695068,
+        0.020690498917,
+        0.031160231096,
+        0.014700516631,
+        0.018700712865,
+        0.01256842773,
+        0.018036707468,
+        0.01256842773,
+        0.018551122418,
+        0.013766468216,
+        0.014094593954,
+        0.01256842773,
+        0.01256842773,
+        0.069409420066,
+        0.055081889124
+      ]
+    },
+    {
+      "removed": 19,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        14,
+        19,
+        15,
+        18,
+        20,
+        13,
+        9,
+        22,
+        21,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        17,
+        19,
+        15,
+        18,
+        21,
+        13,
+        9,
+        21,
+        20,
+        25,
+        14,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.237788625695,
+        0.100200669634,
+        0.046170204681,
+        0.04074660121,
+        0.042894047542,
+        0.025328736955,
+        0.021050308295,
+        0.032070030633,
+        0.040561372968,
+        0.018577074444,
+        0.016271890024,
+        0.018962631337,
+        0.016715877361,
+        0.014709053129,
+        0.020840779446,
+        0.03305196125,
+        0.014709053129,
+        0.016268683459,
+        0.012575726137,
+        0.01940882934,
+        0.012575726137,
+        0.018727237919,
+        0.013774462318,
+        0.014102778597,
+        0.012575726137,
+        0.012575726137,
+        0.068215630687,
+        0.058550555398
+      ]
+    },
+    {
+      "removed": 20,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        14,
+        20,
+        15,
+        19,
+        21,
+        13,
+        9,
+        23,
+        22,
+        16,
+        18,
+        26,
+        17,
+        25,
+        24,
+        26,
+        26,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        6,
+        7,
+        11,
+        12,
+        9,
+        8,
+        14,
+        20,
+        15,
+        19,
+        21,
+        13,
+        10,
+        22,
+        23,
+        16,
+        18,
+        26,
+        17,
+        25,
+        24,
+        26,
+        26,
+        3,
+        4
+      ],
+      "scores": [
+        0.236924535464,
+        0.099763612741,
+        0.045811319968,
+        0.042233628339,
+        0.041679515501,
+        0.025576251218,
+        0.021004429908,
+        0.032255541865,
+        0.041606546622,
+        0.020479850007,
+        0.016421919961,
+        0.019029539925,
+        0.016663063325,
+        0.016409863364,
+        0.020670624221,
+        0.031266325446,
+        0.014678371979,
+        0.014456693652,
+        0.018333438192,
+        0.017950106595,
+        0.012549494827,
+        0.018243503716,
+        0.013745730601,
+        0.014073362056,
+        0.012549494827,
+        0.012549494827,
+        0.067607511488,
+        0.055466229363
+      ]
+    },
+    {
+      "removed": 21,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        14,
+        19,
+        15,
+        18,
+        20,
+        13,
+        9,
+        22,
+        21,
+        16,
+        25,
+        25,
+        17,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        9,
+        8,
+        14,
+        19,
+        15,
+        17,
+        20,
+        13,
+        10,
+        21,
+        23,
+        16,
+        25,
+        25,
+        18,
+        24,
+        22,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.239607009938,
+        0.100084396352,
+        0.046399736004,
+        0.042679823014,
+        0.043440305158,
+        0.027284461128,
+        0.02095942623,
+        0.032449781671,
+        0.039953925045,
+        0.020500040485,
+        0.01651945733,
+        0.018949426527,
+        0.016774878152,
+        0.016415623982,
+        0.020830801218,
+        0.031822180182,
+        0.014775297281,
+        0.01397296309,
+        0.017368165063,
+        0.012630927087,
+        0.012630927087,
+        0.016719663443,
+        0.013856653304,
+        0.014420308425,
+        0.012630927087,
+        0.012630927087,
+        0.067546326463,
+        0.056145642166
+      ]
+    },
+    {
+      "removed": 22,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        14,
+        20,
+        15,
+        19,
+        21,
+        13,
+        9,
+        23,
+        22,
+        16,
+        26,
+        18,
+        17,
+        25,
+        24,
+        26,
+        26,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        9,
+        8,
+        13,
+        19,
+        15,
+        22,
+        20,
+        14,
+        10,
+        23,
+        21,
+        16,
+        26,
+        18,
+        17,
+        25,
+        24,
+        26,
+        26,
+        3,
+        4
+      ],
+      "scores": [
+        0.237675918959,
+        0.099562769148,
+        0.04481166649,
+        0.042441978131,
+        0.043136941486,
+        0.02578270655,
+        0.020894009004,
+        0.032183164808,
+        0.040074005601,
+        0.02051707401,
+        0.016451768305,
+        0.018894201543,
+        0.015284595361,
+        0.016439689793,
+        0.019145581259,
+        0.031660817275,
+        0.014705051264,
+        0.01581877739,
+        0.018366760895,
+        0.012572304683,
+        0.017982732558,
+        0.018276662955,
+        0.013770714725,
+        0.01409894168,
+        0.012572304683,
+        0.012572304683,
+        0.068469952617,
+        0.055836604145
+      ]
+    },
+    {
+      "removed": 23,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        14,
+        19,
+        15,
+        18,
+        20,
+        13,
+        9,
+        22,
+        21,
+        16,
+        25,
+        17,
+        25,
+        24,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        9,
+        8,
+        14,
+        17,
+        15,
+        16,
+        18,
+        13,
+        10,
+        20,
+        19,
+        23,
+        25,
+        21,
+        25,
+        24,
+        21,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.241904489405,
+        0.101764091808,
+        0.04597089021,
+        0.042635488049,
+        0.043838095883,
+        0.027217403277,
+        0.021061227315,
+        0.032550538633,
+        0.041878513604,
+        0.020460108508,
+        0.016724944531,
+        0.019213299697,
+        0.016838843015,
+        0.016353212534,
+        0.020743504261,
+        0.029256265828,
+        0.014987415699,
+        0.015810824655,
+        0.014461378255,
+        0.012700672,
+        0.014499933866,
+        0.012700672,
+        0.014070110198,
+        0.014499933866,
+        0.012700672,
+        0.012700672,
+        0.068674552318,
+        0.053782246588
+      ]
+    },
+    {
+      "removed": 24,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        14,
+        20,
+        15,
+        19,
+        21,
+        13,
+        9,
+        23,
+        22,
+        16,
+        25,
+        18,
+        25,
+        17,
+        24,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        6,
+        7,
+        11,
+        12,
+        9,
+        8,
+        14,
+        22,
+        15,
+        19,
+        21,
+        13,
+        10,
+        24,
+        20,
+        17,
+        25,
+        18,
+        25,
+        16,
+        23,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.237799816903,
+        0.099648662581,
+        0.044814460383,
+        0.042393982154,
+        0.042257224553,
+        0.026079144123,
+        0.021112075529,
+        0.032452407902,
+        0.04201239246,
+        0.019182276543,
+        0.015279498005,
+        0.019107512107,
+        0.016702563273,
+        0.015383214456,
+        0.020744173046,
+        0.03173611333,
+        0.013645031469,
+        0.015826586602,
+        0.018404290451,
+        0.01257606587,
+        0.01801707043,
+        0.01257606587,
+        0.018418403987,
+        0.014103159583,
+        0.01257606587,
+        0.01257606587,
+        0.068905181266,
+        0.055670495382
+      ]
+    },
+    {
+      "removed": 25,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        14,
+        20,
+        15,
+        19,
+        21,
+        13,
+        9,
+        23,
+        22,
+        16,
+        25,
+        18,
+        25,
+        17,
+        24,
+        25,
+        25,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        9,
+        8,
+        14,
+        20,
+        15,
+        19,
+        21,
+        13,
+        10,
+        23,
+        22,
+        16,
+        24,
+        17,
+        24,
+        18,
+        24,
+        24,
+        24,
+        3,
+        4
+      ],
+      "scores": [
+        0.237849391576,
+        0.100156356591,
+        0.04472880469,
+        0.042573093574,
+        0.0434134985,
+        0.025929720892,
+        0.020963159213,
+        0.03229490679,
+        0.040706047804,
+        0.020388162458,
+        0.01635423038,
+        0.018967557362,
+        0.01670303907,
+        0.016335650309,
+        0.020735905174,
+        0.031594234353,
+        0.014618567534,
+        0.015831259085,
+        0.018180876436,
+        0.012577570816,
+        0.018045377598,
+        0.012577570816,
+        0.017345808237,
+        0.012577570816,
+        0.012577570816,
+        0.012577570816,
+        0.067562539361,
+        0.055833958934
+      ]
+    },
+    {
+      "removed": 26,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        14,
+        20,
+        15,
+        19,
+        21,
+        13,
+        9,
+        23,
+        22,
+        16,
+        26,
+        18,
+        26,
+        17,
+        25,
+        24,
+        26,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        6,
+        7,
+        11,
+        12,
+        9,
+        8,
+        14,
+        18,
+        15,
+        17,
+        20,
+        13,
+        10,
+        23,
+        22,
+        16,
+        25,
+        21,
+        25,
+        19,
+        24,
+        25,
+        25,
+        3,
+        4
+      ],
+      "scores": [
+        0.238972457503,
+        0.101086810746,
+        0.045834084405,
+        0.042142470893,
+        0.041612610852,
+        0.025236142723,
+        0.021006844383,
+        0.032209199028,
+        0.041423096104,
+        0.020504905238,
+        0.01648610971,
+        0.019074676291,
+        0.016736920345,
+        0.016424292004,
+        0.020711681412,
+        0.030589955341,
+        0.014741028685,
+        0.015663446383,
+        0.017822788085,
+        0.012611663888,
+        0.016110994879,
+        0.012611663888,
+        0.016467439955,
+        0.013683655319,
+        0.012611663888,
+        0.012611663888,
+        0.068724445011,
+        0.056287289151
+      ]
+    },
+    {
+      "removed": 27,
+      "before": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        10,
+        8,
+        14,
+        20,
+        15,
+        19,
+        21,
+        13,
+        9,
+        23,
+        22,
+        16,
+        26,
+        18,
+        26,
+        17,
+        25,
+        24,
+        26,
+        3,
+        4
+      ],
+      "after": [
+        1,
+        2,
+        5,
+        7,
+        6,
+        11,
+        12,
+        9,
+        8,
+        14,
+        22,
+        15,
+        19,
+        21,
+        13,
+        10,
+        25,
+        20,
+        16,
+        26,
+        17,
+        26,
+        18,
+        24,
+        23,
+        26,
+        3,
+        4
+      ],
+      "scores": [
+        0.238171343789,
+        0.099824340157,
+        0.045816199797,
+        0.042323530561,
+        0.043089073238,
+        0.025881997212,
+        0.020950428583,
+        0.032240204896,
+        0.040677517506,
+        0.019163085755,
+        0.015285262898,
+        0.018973090521,
+        0.016712738816,
+        0.015365128598,
+        0.020728868506,
+        0.031305083266,
+        0.013652717984,
+        0.015812985781,
+        0.018131406501,
+        0.012587344365,
+        0.017771633668,
+        0.012587344365,
+        0.017203887333,
+        0.013787188012,
+        0.014115807609,
+        0.012587344365,
+        0.068931015683,
+        0.056323430234
+      ]
+    },
+    {
+      "removed": 28,
+      "before": [
+        1,
+        2,
+        4,
+        6,
+        5,
+        10,
+        11,
+        9,
+        7,
+        13,
+        19,
+        14,
+        18,
+        20,
+        12,
+        8,
+        22,
+        21,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3
+      ],
+      "after": [
+        1,
+        2,
+        4,
+        6,
+        5,
+        10,
+        11,
+        8,
+        7,
+        13,
+        20,
+        14,
+        18,
+        19,
+        12,
+        9,
+        22,
+        21,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3
+      ],
+      "scores": [
+        0.226816760617,
+        0.12554730019,
+        0.055391135561,
+        0.047277432853,
+        0.048364170485,
+        0.02812103361,
+        0.022328186923,
+        0.036491327287,
+        0.044662582442,
+        0.020726683823,
+        0.016058004424,
+        0.019699330887,
+        0.016925350726,
+        0.01626831464,
+        0.02074381547,
+        0.0329922008,
+        0.014329495993,
+        0.015866095761,
+        0.018247704912,
+        0.012242651662,
+        0.017597476216,
+        0.012242651662,
+        0.018203373425,
+        0.013539303935,
+        0.013729259363,
+        0.012242651662,
+        0.012242651662,
+        0.061103053009
+      ]
+    },
+    {
+      "removed": 29,
+      "before": [
+        1,
+        2,
+        4,
+        6,
+        5,
+        10,
+        11,
+        9,
+        7,
+        13,
+        19,
+        14,
+        18,
+        20,
+        12,
+        8,
+        22,
+        21,
+        15,
+        25,
+        17,
+        25,
+        16,
+        24,
+        23,
+        25,
+        25,
+        3
+      ],
+      "after": [
+        1,
+        2,
+        7,
+        4,
+        5,
+        10,
+        11,
+        9,
+        6,
+        13,
+        19,
+        14,
+        18,
+        20,
+        12,
+        8,
+        22,
+        21,
+        15,
+        25,
+        16,
+        25,
+        17,
+        24,
+        23,
+        25,
+        25,
+        3
+      ],
+      "scores": [
+        0.239680469872,
+        0.104604597544,
+        0.03799098285,
+        0.05093495493,
+        0.049041549301,
+        0.029287870908,
+        0.022978772961,
+        0.0360966741,
+        0.046892623802,
+        0.021260500433,
+        0.01693681158,
+        0.020405777974,
+        0.017694039179,
+        0.016818832044,
+        0.021874171258,
+        0.037340860018,
+        0.014894524831,
+        0.016539500184,
+        0.020375017547,
+        0.012633157121,
+        0.019536726928,
+        0.012633157121,
+        0.0189513303,
+        0.013971168881,
+        0.014167183343,
+        0.012633157121,
+        0.012633157121,
+        0.061192430747
+      ]
+    }
+  ]
+}
