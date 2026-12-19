@@ -215,3 +215,66 @@
     padding: 12px;
   }
 }
+
+.reading-guide {
+  margin: 16px 0;
+  padding: 13px 0;
+  border-block: 1px solid #dce9e5;
+  color: #254e52;
+  overflow-wrap: anywhere;
+}
+.reading-guide .guide-title,
+.reading-guide .guide-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.reading-guide .guide-title small {
+  color: #566e72;
+  font-size: 12px;
+  margin-inline-start: 3px;
+}
+.reading-guide .guide-row {
+  margin-top: 9px;
+}
+.reading-guide .guide-row span {
+  color: #51666b;
+  font-size: 12px;
+  font-weight: 600;
+  max-width: 100%;
+}
+.reading-guide > p {
+  color: #85550e;
+  font-size: 13px;
+  margin: 8px 0;
+}
+.reading-guide button {
+  background: #f2f8f6;
+  border: 1px solid #cee4dc;
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: #1e625a;
+  font-size: 13px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.reading-guide button:hover {
+  background: #e1f1ed;
+  border-color: #78aaa0;
+}
+.reading-guide button[aria-pressed="true"] {
+  color: #fff;
+  border-color: #196659;
+  background: #196659;
+}
+@media (max-width: 700px) {
+  .reading-guide .guide-row span {
+    flex-basis: 100%;
+  }
+  .reading-guide button {
+    min-height: 38px;
+  }
+}

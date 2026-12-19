@@ -11,7 +11,7 @@ from collections import defaultdict
 
 import httpx
 
-from . import crossread, focus, frontmatter, grounding, llm, measurements, streaming, visual
+from . import crossread, evidence_windows, focus, frontmatter, grounding, llm, measurements, streaming, visual
 from .db import connect, now
 from .retrieval import FIELDS, diversify, retrieve, source
 
@@ -427,9 +427,13 @@ def run(
         push({"type": "step", "step": entry})
 
     sources, mode, extras = evidence_text(query, scope, agent, allow_external, send, trace, history)
+    probes = []
+    if agent and mode not in ("byline", "bibliography"):
+        sources, probes = evidence_windows.extend(query, scope, sources)
     context, n = context_for(sources)
     if mode != "byline":
         sources = sources[:n]
+    checks = evidence_windows.describe_checks(probes, sources)
     instructions = STRUCTURED if agent else PROMPT
     audit = {
         "version": VERSION,
@@ -441,6 +445,15 @@ def run(
         "passes": 0,
         "model": llm.MODEL,
     }
+    if checks:
+        audit["section_checks"] = checks
+        for check in checks:
+            label = evidence_windows.LABELS[check["kind"]]
+            item = sources[check["ref"] - 1]
+            send(
+                "continuation" if check["kind"] == "continuation" else "repair",
+                f"补查{label} · 第 {item['page']} 页，证据 [{check['ref']}]",
+            )
     result = {
         "sources": sources,
         "trace": trace,
@@ -490,6 +503,18 @@ def run(
         "优先采用直接描述实验设置或定义的正文。每行必须引原文编号，请勿重复同一事实。"
     )
     prompt_refs = None
+    if checks:
+        labels = {}
+        if evidence_windows.intent(query) == "collection":
+            labels = evidence_windows.version_mentions(query, sources)
+            if labels:
+                audit["version_mentions"] = labels
+                if not all(labels.values()):
+                    send("guard", "本轮摘录未核实提问中的数据集版本，停止生成跨版本结论。", "warning")
+                    return finish(
+                        "本次原文摘录未能核实指定版本。请确认版本名称或选择相应论文后再提问。", "insufficient"
+                    )
+        prompt += evidence_windows.hint(query, checks, labels)
     paired = visual.caption_context(query, sources) if agent and len(scope) == 1 else None
     if paired:
         prompt, prompt_refs = paired

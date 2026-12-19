@@ -24,6 +24,7 @@ import { PaperPicker } from "./PaperPicker";
 import { Calculator } from "lucide-react";
 import { MeasurementPanel, priorMeasurements } from "./MeasurementPanel";
 import { ClipShelf, SavePassage } from "./ClipShelf";
+import reviewExamples from "./review-examples.json";
 import "./proofs.css";
 
 const states = {
@@ -121,45 +122,6 @@ const examples = [
   ["读图核对", "图 2 的左半部分，自下而上有哪些计算步骤？", ["1706.03762v1"]],
 ];
 
-const reviewExamples = [
-  ["作者机构", "这篇论文有哪些作者，他们的署名单位是什么？", ["N19-1423"]],
-  [
-    "预训练策略",
-    "BERT 的掩码语言模型随机选出多少比例的 token？被选中后如何替换？",
-    ["N19-1423"],
-  ],
-  [
-    "无答案问题",
-    "SQuAD 2.0 如何构造无答案问题？与早期版本相比，模型需要具备什么新能力？",
-    ["D16-1264", "P18-2124"],
-  ],
-  [
-    "多跳问答",
-    "HotpotQA 如何利用 supporting facts 来评估模型回答的可解释性？",
-    ["D18-1259"],
-  ],
-  [
-    "评估指标",
-    "ARES 评估检索增强生成时使用哪三个维度？",
-    ["2024.naacl-long.20"],
-  ],
-  [
-    "引用评价",
-    "ALCE 从哪些维度评估带有出处的长文本回答？",
-    ["2023.emnlp-main.398"],
-  ],
-  [
-    "归一化",
-    "LLaMA 使用哪种归一化，放在 Transformer 子层的哪个位置？",
-    ["2302.13971"],
-  ],
-  [
-    "核查假设",
-    "BERT 论文报告了使用 NVIDIA H100 训练时的每小时电费吗？",
-    ["N19-1423"],
-  ],
-];
-
 function Trace({ steps, live = false }) {
   return (
     <ol className="run-trace">
@@ -224,6 +186,20 @@ function fullAnswer(item) {
   return lines.join("\n");
 }
 
+const sectionNames = {
+  collection: "构造方法",
+  dimensions: "评价维度",
+  normalization: "归一化位置",
+  requirement: "能力要求",
+};
+
+function pagePairs(item) {
+  const pairs = (item.audit?.section_checks || [])
+    .filter((c) => c.kind === "continuation" && c.from_ref)
+    .map((c) => [c.from_ref, c.ref]);
+  return [...(item.audit?.page_neighbors || []), ...pairs];
+}
+
 function exportRun(item) {
   const lines = [
     "# " + item.question,
@@ -243,11 +219,35 @@ function exportRun(item) {
       "段落序号 " + (s.ordinal + 1) + " · PDF 坐标 " + JSON.stringify(s.bbox),
     ),
   );
-  for (const [a, b] of item.audit?.page_neighbors || [])
+  for (const [a, b] of pagePairs(item))
     lines.push(
       "",
       "可能跨页接续的原文 [" + a + "] → [" + b + "]。请逐页核对。",
     );
+  if (item.audit?.section_checks?.length) {
+    lines.push(
+      "",
+      "## 补查段落",
+      "",
+      "这些位置供回看原文，只有回答中标出的编号用于支持相应结论。",
+      "",
+    );
+    for (const [name, refs] of Object.entries(
+      item.audit.version_mentions || {},
+    )) {
+      lines.push(
+        "- " +
+          name +
+          (refs.length
+            ? " 出现于 " + refs.map((n) => "[" + n + "]").join(" ")
+            : " 在本次摘录中未找到"),
+      );
+    }
+    for (const { kind, ref } of item.audit.section_checks) {
+      if (sectionNames[kind])
+        lines.push("- " + sectionNames[kind] + " [" + ref + "]");
+    }
+  }
   lines.push("", "## 核验情况");
   for (const c of item.claims || [])
     lines.push(
@@ -513,6 +513,67 @@ function ExtraEvidence({ item, select, openSource }) {
   );
 }
 
+function ReadingGuide({ item, index, select }) {
+  const checks = item.audit?.section_checks;
+  if (!checks?.length) return null;
+  const entries = [];
+  const missing = [];
+  for (const [name, refs] of Object.entries(
+    item.audit.version_mentions || {},
+  )) {
+    if (!refs.length) missing.push(name);
+    for (const ref of refs) entries.push([ref, name + " 版本"]);
+  }
+  for (const { kind, ref, from_ref: from } of checks) {
+    if (from) entries.push([from, "断词处"], [ref, "可能续文"]);
+    else if (sectionNames[kind]) entries.push([ref, sectionNames[kind]]);
+  }
+  const groups = new Map();
+  for (const [ref, title] of entries) {
+    const source = item.sources[ref - 1];
+    if (!source) continue;
+    const key = source.doc_id;
+    if (!groups.has(key)) groups.set(key, { source, links: [] });
+    groups.get(key).links.push({ ref, title, page: source.page });
+  }
+  if (!groups.size && !missing.length) return null;
+  return (
+    <section className="reading-guide" aria-label="补查段落">
+      <div className="guide-title">
+        <BookOpen size={15} aria-hidden="true" />
+        <strong>补查段落</strong>
+        <small>点击回看原文，结论依据以句末引用为准</small>
+      </div>
+      {missing.length > 0 && (
+        <p>本次摘录中未找到 {missing.join("、")} 的版本名。</p>
+      )}
+      {[...groups].map(([key, { source, links }]) => (
+        <div className="guide-row" key={key}>
+          {groups.size > 1 && (
+            <span title={source.title}>
+              {brief(
+                source.filename?.replace(/\.pdf$/i, "") || source.title,
+                28,
+              )}
+            </span>
+          )}
+          {links.map(({ ref, title, page }) => (
+            <button
+              key={ref + title}
+              type="button"
+              title={source.title + " · PDF 第 " + page + " 页"}
+              aria-pressed={index + 1 === ref}
+              onClick={() => select(ref - 1)}
+            >
+              {title} <b>[{ref}]</b>
+            </button>
+          ))}
+        </div>
+      ))}
+    </section>
+  );
+}
+
 function AnswerLines({ item, select }) {
   const body = (
     <div className="answer-lines">
@@ -568,9 +629,7 @@ function EvidenceRail({ item, index, setIndex, openSource, notify }) {
       </aside>
     );
   const quote = claim?.quote;
-  const pair = item.audit?.page_neighbors?.find((refs) =>
-    refs.includes(index + 1),
-  );
+  const pair = pagePairs(item).find((refs) => refs.includes(index + 1));
   const neighbor = pair?.find((ref) => ref !== index + 1);
   const other = sources[neighbor - 1];
   return (
@@ -1072,6 +1131,7 @@ export function ResearchDesk({
                         : "没有检索到相关段落，请调整关键词。"}
                     </p>
                   )}
+                  <ReadingGuide {...{ item, index, select }} />
                   <ExtraEvidence {...{ item, select, openSource }} />
                   {item.measurements_available === 2 &&
                     item.scope?.length === 2 && (
