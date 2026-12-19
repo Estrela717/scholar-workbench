@@ -86,10 +86,27 @@ def paper_prompt(query, ids, sources):
             + " 每篇只给出作者的一个基准估计和配对的不确定度，保留单位和限定语。不要列出纳入额外样本或改变条件后的变体。"
         )
     elif ENCODER.search(query) and re.search(r"解码器|抛弃|舍弃|decoder", query, re.I):
+        # A general definition of "decoder" in a footnote is not evidence
+        # that this model uses one. Prefer affirmative self-descriptions.
+        definitions = [
+            (i, s)
+            for i, s in lines
+            if re.search(
+                r"(?:model|our) architecture (?:is|consists)|"
+                r"(?:we|our model) (?:use|employ|adopt)s? .{0,90}(?:encoder|decoder)|"
+                r"(?:encoder|decoder)\s*:\s*(?:the )?(?:encoder|decoder) (?:is|has)|"
+                r"using stacked .{0,80}encoder|本(?:文|模型).{0,26}(?:编码器|解码器)",
+                tidy(s),
+                re.I,
+            )
+        ]
+        if any(ENCODER.search(s) for _, s in definitions):
+            lines = definitions
         task = (
-            "原问题为 " + query + "。仅据这篇文献的实际架构，写出作者使用的编码器及组成。"
-            "再说明方法是否明确搭配了解码器，若未明确，不可把缺少描述说成作者明确移除了它。"
-            "保留任何双向上下文、原始实现和输出方式的限定。不讨论递归网络或研究意义。"
+            "原问题为 " + query + "。只写这篇论文对自身架构的直接定义。"
+            "第一句概括编码器的组成和方向，保留原始实现的限定。"
+            "仅在明确使用配对解码器时，第二句写出两者的连接方式。"
+            "没有提及解码器就只写第一句。禁止推断作者明确移除了某个模块，跨文差异由后续步骤说明。"
         )
     elif ENCODER.search(query) and re.search(r"承袭|继承|抛弃|双向|掩码", query):
         task = (

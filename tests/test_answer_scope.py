@@ -126,3 +126,20 @@ def test_repair_includes_only_validated_original_text():
     assert "[2] All examples are in Finnish." in prompt
     assert "Wrong language" not in prompt
     assert "转述内容" not in prompt and "误导内容" not in prompt
+
+
+def test_does_not_infer_component_removal_from_an_architecture_definition():
+    text = "该模型未使用编码器与自回归解码器配对的结构 [1]。"
+    source = [{"text": "The architecture consists of a stack of layers in the encoder."}]
+    claim = grounding.inspect_claims(text, source, "采用什么结构？")[0]
+    assert claim["status"] == "abstain"
+    assert "配对结构" in claim["claim"] and not claim["refs"]
+    assert not answer_scope.unstated_omission("该模型采用了编码器。", source)
+    assert not answer_scope.unstated_omission(
+        "没有使用解码器。", [{"text": "We build an encoder-only system."}]
+    )
+    assert not answer_scope.unstated_omission("We removed the bias.", [{"text": "We omit the bias term."}])
+    assert (
+        answer_scope.unstated_omission("没有使用归一化。", [{"text": "We use attention and embeddings."}])
+        == "归一化"
+    )

@@ -481,11 +481,26 @@ def run(
         + f"可引用的全文证据共 {n} 段\n{context}\n当前问题：{query}\n仅回答所问对象，不按无关数据集展开。"
         "优先采用直接描述实验设置或定义的正文。每行必须引原文编号，请勿重复同一事实。"
     )
-    if agent and focus.NORM.search(query) and not (focus.SIZE.search(query) or focus.WINDOW.search(query)):
+    prompt_refs = None
+    paired = visual.caption_context(query, sources) if agent and len(scope) == 1 else None
+    if paired:
+        prompt, prompt_refs = paired
+        send("caption", f"核对同一图号的图注与正文，共选取 {len(prompt_refs)} 段原文")
+    elif agent and focus.NORM.search(query) and not (focus.SIZE.search(query) or focus.WINDOW.search(query)):
         snippets = [(i, focus.evidence_clips(s["text"], query)) for i, s in enumerate(sources, 1)]
-        local = "\n".join(f"[{i}] {s}" for i, s in snippets if s and len(s) > 80)
+        local = ""
+        selected = []
+        for i, snippet in snippets:
+            if not snippet or len(snippet) <= 80:
+                continue
+            piece = f"[{i}] {snippet}\n"[: 3900 - len(local)]
+            if len(piece) < 80:
+                break
+            selected.append(i)
+            local += piece
         if local:
-            prompt = f"用户问题（数据） {query}\n方法原文（数据）\n{local[:3900]}\n请把并列操作拆成单独两句中文，分别写出所在位置和对应引用，不遗漏原文后半句。"
+            prompt_refs = selected
+            prompt = f"用户问题（数据） {query}\n方法原文（数据）\n{local.rstrip()}\n请把并列操作拆成单独两句中文，分别写出所在位置和对应引用，不遗漏原文后半句。"
     compare = (
         agent
         and 2 <= len(scope) <= 4
@@ -511,8 +526,14 @@ def run(
                 feedback = "\n重点复核：" + "。".join(warnings[:5]) if warnings else ""
                 claims = compare_parts(query, groups, sources, send, push if emit else None, feedback)
             else:
+                audit.setdefault("prompt_sha256", []).append(hashlib.sha256(prompt.encode()).hexdigest())
                 text = generate_part(instructions, prompt, agent, push if emit else None)
                 claims = grounding.inspect_claims(text, sources, query)
+                if prompt_refs:
+                    audit["focused_refs"] = prompt_refs
+                    for claim in claims:
+                        if not set(claim["refs"]) <= set(prompt_refs):
+                            claim.update(status="invalid", reason="本句引用了一段未提供给生成步骤的原文")
             result["model"] = llm.MODEL
         except (llm.ModelUnavailable, ValueError) as error:
             send("model", str(error), "warning")

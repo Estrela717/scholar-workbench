@@ -180,6 +180,12 @@ def inspect_claims(text, sources, question=""):
             for i in refs
         ):
             status, reason = "overclaim", "请保留原文描述的程度和条件，例如下降不能推出消失"
+        elif question and (
+            omitted := answer_scope.unstated_omission(fragment, [sources[i - 1] for i in refs])
+        ):
+            status, reason = "abstain", "仅凭部件列表无法证明作者主动删去了某个组件"
+            fragment = f"仅凭所引段落，无法确认是否省略了{omitted}。"
+            refs = []
         elif not measurements.consistent_pairs(fragment, [sources[i - 1] for i in refs]):
             status, reason = "mismatch", "数值和不确定度须在同一原文中配对，单位也要一致"
         elif wrong_endpoint(fragment, [sources[i - 1] for i in refs]):

@@ -119,3 +119,44 @@ def issue(question, claim, passages):
     if not answer <= supported:
         return f"所引原文未能将这个数与{target}直接对应，请核对计数对象"
     return ""
+
+
+_COMPONENTS = (
+    ("解码器", r"(?:解码器|\bdecoder(?:s)?\b)", r"\bencoder[- ]only\b|仅含编码器|纯编码器"),
+    ("编码器", r"(?:编码器|\bencoder(?:s)?\b)", r"\bdecoder[- ]only\b|仅含解码器|纯解码器"),
+    ("归一化", r"(?:归一化|\b(?:layer[- ]?)?norm(?:ali[sz]ation)?\b)", r"norm[- ]free"),
+    ("偏置项", r"(?:偏置项?|\bbias(?:es)?\b)", r"bias[- ]free"),
+)
+_NEGATION = (
+    r"(?:未(?:使用|搭配|包含|采用|接入|引入)|不(?:再)?(?:含|使用|搭配|包含|采用|需要)|"
+    r"没有(?:使用|搭配|包含|采用|引入)?|(?:移除|删去|去除|舍弃|抛弃|取消)了?|"
+    r"\b(?:without|omits?|removed?|removing|no|not (?:use|employ|include|need|have)(?:d)?)\b)"
+)
+
+
+def unstated_omission(claim, passages):
+    """Do not report absence from a component list as an explicit design decision."""
+    if not re.search(_NEGATION, claim, re.I):
+        return None
+    for name, term, equivalent in _COMPONENTS:
+        # Negation cannot cross a clause boundary or jump across another named component.
+        action = re.compile(
+            _NEGATION
+            + r"(?:(?!(?:编码器|解码器|归一化|偏置|\bencoder|\bdecoder))[^。；;，,.]){0,26}?"
+            + term,
+            re.I,
+        )
+        if not action.search(claim):
+            continue
+        explicit = re.compile(
+            term + r"(?:(?![。；;，,.]).){0,30}(?:omitted|removed|not (?:used|included)|被移除|未采用)", re.I
+        )
+        for passage in passages:
+            text = " ".join(passage["text"].split())
+            if action.search(text) or explicit.search(text) or re.search(equivalent, text, re.I):
+                break
+        else:
+            if re.search(r"编码器.{0,14}解码器.{0,8}(?:搭配|配对|组合|结构)|encoder.decoder", claim, re.I):
+                return "编码器与解码器的配对结构"
+            return name
+    return None

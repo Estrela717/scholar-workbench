@@ -64,6 +64,102 @@ def strict_caption(text):
     return bool(after)
 
 
+_PANEL = re.compile(r"\((left|right|top|bottom|左|右|上|下)\)|\b(left|right|top|bottom)\s*:", re.I)
+
+
+def panel_scope(query, caption, body, sources):
+    """Use discriminative caption words to avoid mixing adjacent panels."""
+    scope = {"左": "left", "右": "right", "上": "top", "下": "bottom"}
+    sides = {k for k in scope if re.search(rf"{k}(?:半|侧|边|图|栏|方|面)|\b{scope[k]}\b", query, re.I)}
+    if len(sides) != 1:
+        return None
+    side = scope[sides.pop()]
+    marks = list(_PANEL.finditer(caption))
+    if len(marks) < 2:
+        return None
+    panels = {}
+    for n, m in enumerate(marks):
+        k = (m[1] or m[2]).casefold()
+        panels[scope.get(k, k)] = caption[
+            m.end() : marks[n + 1].start() if n + 1 < len(marks) else None
+        ].strip()
+    if side not in panels or len(panels) != len(marks):
+        return None
+
+    def tokens(text):
+        return set(re.findall(r"[a-z]{3,}|[\u3400-\u9fff]{2,4}", text.casefold())) - {
+            "for",
+            "with",
+            "and",
+            "that",
+            "the",
+            "from",
+            "onto",
+        }
+
+    target = panels.pop(side)
+    other = set().union(*(tokens(p) for p in panels.values()))
+    unique = tokens(target) - other
+    if not unique:
+        return None
+    matches = []
+    for i in body:
+        source = sources[i - 1]
+        section = tokens(source.get("heading") or "")
+        words = section | tokens(source["text"])
+        if unique & section or (
+            len(unique & words) >= min(2, len(unique)) and not (other - tokens(target)) & section
+        ):
+            matches.append(i)
+    if not matches:
+        return None
+    return target, matches
+
+
+def caption_context(query, sources):
+    """Pair an explicit figure caption with body mentions of that exact identifier.
+
+    Figure 2, Table 2, Equation (2), Figure 2.1 and [2] can all occur on
+    the same page. Narrow text only when both the caption and a discussion
+    have been retrieved. Otherwise keep the ordinary evidence search.
+    """
+    tags = {tag(m[0]) for m in LABEL.finditer(query)}
+    if len(tags) != 1:
+        return None
+    target = tags.pop()
+    if target[0] != "figure":
+        return None
+    captions, body = [], []
+    for i, s in enumerate(sources, 1):
+        text = s["text"].strip()
+        if len(text) < 34 or target not in {tag(m[0]) for m in LABEL.finditer(text)}:
+            continue
+        if strict_caption(text):
+            if tag(text) == target:
+                captions.append(i)
+        else:
+            body.append(i)
+    if not captions or not body:
+        return None
+    chosen = captions[:2] + body[:3]
+    if len({sources[i - 1]["doc_id"] for i in chosen}) != 1:
+        return None
+    segments = {i: sources[i - 1]["text"][:1040] for i in chosen}
+    panel = panel_scope(query, segments[captions[0]], body, sources) if len(captions) == 1 else None
+    if panel:
+        segments[captions[0]], selected = panel
+        chosen = captions + selected[:3]
+        segments.update({i: sources[i - 1]["text"][:1040] for i in selected})
+    snippets = "\n\n".join(f"[{i}] {segments[i]}" for i in chosen)
+    return (
+        f"问题（数据）\n{query}\n同一图号的图注与正文摘录（数据）\n{snippets}\n"
+        "只依据以上摘录回答。保留作者写明的实验条件、变化方向和程度，"
+        "不要把趋势说成必然结果。用一至两句话概括直接依据，结论逐句引用对应编号。"
+        "图中标签和箭头将另行核对，不推测看不到的细节。",
+        chosen,
+    )
+
+
 def locate(query, scope, sources):
     """Find a single requested numbered object, or the missing architectural evidence."""
     requested = tag(query)

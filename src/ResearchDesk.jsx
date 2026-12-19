@@ -56,6 +56,7 @@ const actions = {
   measure: "测量值",
   byline: "署名",
   visual: "读图",
+  caption: "图文核对",
   crossread: "对读",
   extract: "单篇核对",
   decompose: "问题拆分",
