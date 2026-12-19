@@ -1,0 +1,5631 @@
+{
+  "backend": "bc1b928",
+  "test": {
+    "selection": "scholar-20261219-citation-v1",
+    "source_sha256": "72a52a41193e2838b8074f80ac074b94f956b84886c36a61c58a7df4171bdd72",
+    "split": "test",
+    "subset_sha256": "769d850b68821edefbea179cde9224d1ad2535eee2bda96f6e380784efe07619",
+    "python_sha256": "50e992f7ca014a5c40abb9f604c8f36a34b98e908b788e5ca6be738d43c1c582",
+    "model": "qwen3-vl:4b-instruct",
+    "embedding": "bge-m3:latest",
+    "scope": "text only, 2+ answers unanimous on answerability, 1 per paper, no official metric",
+    "summary": {
+      "text": {
+        "questions": 80,
+        "modes": {
+          "hybrid": 59,
+          "partial": 6,
+          "insufficient": 8,
+          "citation_rejected": 7
+        },
+        "has_claim": 65,
+        "has_supported": 59,
+        "explicit_abstention": 8,
+        "withdrawn": 7,
+        "retrieved_gold": 68,
+        "cited_gold": 52,
+        "all_citations_in_gold": 31,
+        "n_citations": 123,
+        "n_hit": 63,
+        "median_s": 5.2
+      },
+      "withheld": {
+        "questions": 40,
+        "modes": {
+          "hybrid": 9,
+          "insufficient": 31
+        },
+        "has_claim": 9,
+        "has_supported": 9,
+        "explicit_abstention": 31,
+        "withdrawn": 0,
+        "retrieved_gold": 0,
+        "cited_gold": 0,
+        "all_citations_in_gold": 0,
+        "n_citations": 21,
+        "n_hit": 0,
+        "median_s": 2.623
+      }
+    },
+    "items": [
+      {
+        "question_id": "3cc0d773085dc175b85955e95911a2cfaab2cdc4",
+        "paper": "1707.06519",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 7.771,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "a8f189fad8b72f8b2b4d2da4ed8475d31642d9e7",
+        "paper": "1611.01116",
+        "stratum": "text",
+        "mode": "partial",
+        "seconds": 12.038,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 1,
+        "n_hit": 0
+      },
+      {
+        "question_id": "a97137318025a6642ed0634f7159255270ba3d4f",
+        "paper": "2004.03090",
+        "stratum": "withheld",
+        "mode": "hybrid",
+        "seconds": 2.767,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 1,
+        "n_hit": 0
+      },
+      {
+        "question_id": "9bf60073fbb69fbf860196513fc6fd2f466535f6",
+        "paper": "1909.08357",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 2.257,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "0b5a505c1fca92258b9e83f53bb8cfeb81cb655a",
+        "paper": "1906.06349",
+        "stratum": "withheld",
+        "mode": "hybrid",
+        "seconds": 8.912,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 2,
+        "n_hit": 0
+      },
+      {
+        "question_id": "67672648e7ebcbef18921006e2c8787966f8cdf2",
+        "paper": "1901.09501",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 4.546,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 2,
+        "n_hit": 1
+      },
+      {
+        "question_id": "a398c9b061f28543bc77c2951d0dfc5d1bee9e87",
+        "paper": "1808.00957",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 3.506,
+        "has_claim": true,
+        "has_supported": false,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "713e1c7b0ab17759ba85d7cd2041e387831661df",
+        "paper": "2002.06854",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 7.467,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 2,
+        "n_hit": 1
+      },
+      {
+        "question_id": "fef5b65263c81299acc350a101dabaf5a8cb9c6e",
+        "paper": "1807.08089",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 2.922,
+        "has_claim": true,
+        "has_supported": false,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "e96b0d64c8d9fdd90235c499bf1ec562d2cbb8b2",
+        "paper": "1605.04278",
+        "stratum": "text",
+        "mode": "insufficient",
+        "seconds": 2.443,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "288f0c003cad82b3db5e7231c189c0108ae7423e",
+        "paper": "1909.08211",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 10.651,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 2,
+        "n_hit": 1
+      },
+      {
+        "question_id": "894bbb1e42540894deb31c04cba0e6cfb10ea912",
+        "paper": "1911.12237",
+        "stratum": "text",
+        "mode": "partial",
+        "seconds": 10.036,
+        "has_claim": true,
+        "has_supported": false,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 2,
+        "n_hit": 1
+      },
+      {
+        "question_id": "7cf44877dae8873139aede381fb9908dd0c546c4",
+        "paper": "1703.04357",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 2.743,
+        "has_claim": true,
+        "has_supported": false,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 2,
+        "n_hit": 2
+      },
+      {
+        "question_id": "7a212a34e9dbb0ba52c40471842b2e0e3e14f276",
+        "paper": "1908.09355",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 5.845,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "961a97149127e1123c94fbf7e2021eb1aa580ecb",
+        "paper": "1911.09247",
+        "stratum": "text",
+        "mode": "citation_rejected",
+        "seconds": 4.316,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": false,
+        "withdrawn": true,
+        "retrieved_gold": true,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "bfcbb47f3c54ee1a459183e04e4c5a41ac9ae83b",
+        "paper": "1610.07149",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 1.597,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "dd807195d10c492da2b0da8b2c56b8f7b75db20e",
+        "paper": "1607.00167",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 2.052,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "a0fd0c0fe042ad045b8d5095c81643ef3a352b81",
+        "paper": "1604.02038",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 4.672,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 4,
+        "n_hit": 2
+      },
+      {
+        "question_id": "00c443f8d32d6baf7c7cea8f4ca9fa749532ccfd",
+        "paper": "1612.00866",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 3.083,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "de346decb1fbca8746b72c78ea9d1208902f5e0a",
+        "paper": "1908.08917",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 3.641,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "d976c22e9d068e4e31fb46e929023459f8290a63",
+        "paper": "1903.10548",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 4.886,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 2,
+        "n_hit": 1
+      },
+      {
+        "question_id": "1fa9b6300401530738995f14a37e074c48bc9fd8",
+        "paper": "1809.03695",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 1.673,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "de689a17b0b9fb6bbb80e9b85fb44b36b56de2fd",
+        "paper": "2003.07459",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 3.535,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "5f6c1513cbda9ae711bc38df08fe72e3d3028af2",
+        "paper": "1802.06053",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 3.342,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "63cdac43a643fc1e06da44910458e89b2c7cd921",
+        "paper": "1904.03670",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 4.421,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 2,
+        "n_hit": 1
+      },
+      {
+        "question_id": "8d683d2e1f46626ceab60ee4ab833b50b346c29e",
+        "paper": "1908.11053",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 6.74,
+        "has_claim": true,
+        "has_supported": false,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "d427e9d181434078c78b7ee33a26b269f160f6d2",
+        "paper": "1906.04287",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 1.85,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "6c5a64b5150305c584326882d37af5b0e58de2fd",
+        "paper": "1804.03839",
+        "stratum": "withheld",
+        "mode": "hybrid",
+        "seconds": 6.907,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 4,
+        "n_hit": 0
+      },
+      {
+        "question_id": "c21675d8a90bda624d27e5535d1c10f08fcbc16b",
+        "paper": "1706.02427",
+        "stratum": "withheld",
+        "mode": "hybrid",
+        "seconds": 9.14,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 1,
+        "n_hit": 0
+      },
+      {
+        "question_id": "b6aa5665c981e3b582db4760759217e2979d5626",
+        "paper": "1909.10481",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 11.221,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 2,
+        "n_hit": 0
+      },
+      {
+        "question_id": "946d7c877d363f549f84e9500c852dce70ae5d36",
+        "paper": "1911.01940",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 2.131,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "52f5249a9a2cb7210eeb8e52cb29d18912f6c3aa",
+        "paper": "1911.06815",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 3.637,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "4e0df856b39055a9ba801cc9c8e56d5b069bda11",
+        "paper": "1711.11118",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 3.374,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "e381f1811774806be109f9b05896a2a3c5e1ef43",
+        "paper": "1710.11334",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 13.559,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "c25014b7e57bb2949138d64d49f356d69838bc25",
+        "paper": "1908.10001",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 2.887,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "dfaeb8faf04505a4178945c933ba217e472979d8",
+        "paper": "1708.01065",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 4.885,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 2,
+        "n_hit": 0
+      },
+      {
+        "question_id": "1a419468d255d40ae82ed7777618072a48f0091b",
+        "paper": "1704.06851",
+        "stratum": "text",
+        "mode": "citation_rejected",
+        "seconds": 8.021,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": false,
+        "withdrawn": true,
+        "retrieved_gold": true,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "46d051b8924ad0ef8cfba9c7b5b84707ee72f26a",
+        "paper": "1907.04072",
+        "stratum": "text",
+        "mode": "citation_rejected",
+        "seconds": 2.794,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": false,
+        "withdrawn": true,
+        "retrieved_gold": true,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "d6a815d24c46557827d8aca65d3ffd008ac1bc07",
+        "paper": "1803.02914",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 2.987,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "37b0ee4a9d0df3ae3493e3b9114c3f385746da5c",
+        "paper": "1905.08392",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 1.485,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "8d3f79620592d040f9f055b4fce0f73cc45aab63",
+        "paper": "1711.04964",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 5.547,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 2,
+        "n_hit": 1
+      },
+      {
+        "question_id": "78a0c25b83cdeaeaf0a4781f502105a514b2af0e",
+        "paper": "1909.01860",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 2.227,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "3699927c6c1146f5057576034d226a99946d52cb",
+        "paper": "1902.08830",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 3.49,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 4,
+        "n_hit": 1
+      },
+      {
+        "question_id": "042800c3336ed5f4826203616a39747c61382ba6",
+        "paper": "1709.05453",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 2.854,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "e12166fa9d6f63c4e92252c95c6a7bc96977ebf4",
+        "paper": "1901.10619",
+        "stratum": "text",
+        "mode": "insufficient",
+        "seconds": 2.602,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "b424ad7f9214076b963a0077d7345d7bb5a7a205",
+        "paper": "2002.00175",
+        "stratum": "text",
+        "mode": "insufficient",
+        "seconds": 1.296,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "371433bd3fb5042bacec4dfad3cfff66147c14f0",
+        "paper": "1909.04387",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 7.946,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 2,
+        "n_hit": 0
+      },
+      {
+        "question_id": "0035b351df63971ec57e36d4bfc6f7594bed41ae",
+        "paper": "1802.09233",
+        "stratum": "withheld",
+        "mode": "hybrid",
+        "seconds": 6.309,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 3,
+        "n_hit": 0
+      },
+      {
+        "question_id": "11dd2913d1517a1d47b367acb29fe9d79a9c95d1",
+        "paper": "1908.05731",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 1.868,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "6014c2219d29bae17279625716e7c2a1f8a2bd05",
+        "paper": "1604.05559",
+        "stratum": "text",
+        "mode": "insufficient",
+        "seconds": 4.991,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "088d42ecb1e15515f6a97a0da2fed81b61d61a23",
+        "paper": "1909.00437",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 6.478,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 3,
+        "n_hit": 3
+      },
+      {
+        "question_id": "f7ee48dd32c666ef83a4ae4aa06bcde85dd8ec4b",
+        "paper": "1804.07445",
+        "stratum": "text",
+        "mode": "insufficient",
+        "seconds": 3.168,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "7d8cd7d6c86349ef0bd4fdbd84c8dc49c7678f46",
+        "paper": "1709.06365",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 4.476,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 3,
+        "n_hit": 0
+      },
+      {
+        "question_id": "ce23849e9e9a22626965f1ca8ca948a5c87280e9",
+        "paper": "1909.01720",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 6.118,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "ab097db03652b8b38edddc074f23e2adf9278cba",
+        "paper": "1709.09749",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 1.868,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "5138121b9e9bd56962e69bfe49d5df5301cb7745",
+        "paper": "1903.01411",
+        "stratum": "withheld",
+        "mode": "hybrid",
+        "seconds": 3.693,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 1,
+        "n_hit": 0
+      },
+      {
+        "question_id": "46e660becd727c994a2a35c6587e15ea8bf8272d",
+        "paper": "1809.08935",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 2.856,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "69a46a227269c3aac9bf9d7c3d698c787642f806",
+        "paper": "1911.11025",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 10.116,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "3fafde90eebc1c00ba6c3fb4c5b984009393ce7f",
+        "paper": "1709.04491",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 1.637,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "1c182b4805b336bd6e1a3f43dc84b07db3908d4a",
+        "paper": "1910.12203",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 5.468,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 4,
+        "n_hit": 1
+      },
+      {
+        "question_id": "b79c85fa84712d3028cb5be2af873c634e51140e",
+        "paper": "1605.05156",
+        "stratum": "text",
+        "mode": "citation_rejected",
+        "seconds": 5.055,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": false,
+        "withdrawn": true,
+        "retrieved_gold": true,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "2834a340116026d5995e537d474a47d6a74c3745",
+        "paper": "1705.01306",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 2.652,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "4830459e3d1d204e431025ce7e596ef3f8d757d2",
+        "paper": "1702.02584",
+        "stratum": "withheld",
+        "mode": "hybrid",
+        "seconds": 3.17,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 1,
+        "n_hit": 0
+      },
+      {
+        "question_id": "044c66c6b7ff7378682f24887b05e1af79dcd04f",
+        "paper": "1907.00168",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 1.648,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "5da9e2eef741bd7efccec8e441b8e52e906b2d2d",
+        "paper": "1804.00982",
+        "stratum": "text",
+        "mode": "insufficient",
+        "seconds": 1.803,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "52faf319e37aa15fff1ab47f634a5a584dc42e75",
+        "paper": "1708.00549",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 11.304,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 3,
+        "n_hit": 2
+      },
+      {
+        "question_id": "742d5e182b57bfa5f589fde645717ed0ac3f49c2",
+        "paper": "1610.09722",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 5.288,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 2,
+        "n_hit": 2
+      },
+      {
+        "question_id": "cfdd583d01abaca923f5c466bb20e1d4b8c749ff",
+        "paper": "1810.02268",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 6.737,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 5,
+        "n_hit": 1
+      },
+      {
+        "question_id": "9b1382b44dc69f7ee20acf952f7ceb1c3ef83965",
+        "paper": "1610.03955",
+        "stratum": "text",
+        "mode": "partial",
+        "seconds": 10.617,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 2,
+        "n_hit": 1
+      },
+      {
+        "question_id": "2a55076a66795793d79a3edfae1041098404fbc3",
+        "paper": "1909.04242",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 1.717,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "b62b7ec5128219f04be41854247d5af992797937",
+        "paper": "1910.03355",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 6.157,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 2,
+        "n_hit": 0
+      },
+      {
+        "question_id": "a606bffed3bfeebd1b66125be580f908244e5d92",
+        "paper": "1911.09753",
+        "stratum": "text",
+        "mode": "citation_rejected",
+        "seconds": 3.28,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": false,
+        "withdrawn": true,
+        "retrieved_gold": true,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "0ba1514fb193c52a15c31ffdcd5c3ddbb2bb2c40",
+        "paper": "2003.12450",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 1.796,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "bd3562d2b3c162e9d27404d56b77e15f707d8b0f",
+        "paper": "1705.00571",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 8.058,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 3,
+        "n_hit": 2
+      },
+      {
+        "question_id": "a17fc7b96753f85aee1d2036e2627570f4b50c30",
+        "paper": "1910.07973",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 1.747,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "26844cec57df6ff0f02245ea862af316b89edffe",
+        "paper": "1808.10290",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 3.549,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 4,
+        "n_hit": 0
+      },
+      {
+        "question_id": "f4e16b185b506713ff99acc4dbd9ec3208e4997b",
+        "paper": "1602.07563",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 3.511,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 2,
+        "n_hit": 1
+      },
+      {
+        "question_id": "c59d67930edd3d369bd51a619849facdd0770644",
+        "paper": "1705.10272",
+        "stratum": "text",
+        "mode": "partial",
+        "seconds": 11.204,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "1e7e3f0f760cd628f698b73d82c0f946707855ca",
+        "paper": "1710.07695",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 2.72,
+        "has_claim": true,
+        "has_supported": false,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "9f1e60ee86a5c46abe75b67ef369bf92a5090568",
+        "paper": "1911.11899",
+        "stratum": "text",
+        "mode": "insufficient",
+        "seconds": 7.294,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "4cb2e80da73ae36de372190b4c1c490b72977ef8",
+        "paper": "1609.02075",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 7.173,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "b02a6f59270b8c55fa4df3751bcb66fca2371451",
+        "paper": "1911.04128",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 3.455,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "cf82251a6a5a77e29627560eb7c05c3eddc20825",
+        "paper": "2004.04498",
+        "stratum": "text",
+        "mode": "citation_rejected",
+        "seconds": 7.289,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": false,
+        "withdrawn": true,
+        "retrieved_gold": true,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "cc8f495cac0af12054c746a5b796e989ff0e5d5f",
+        "paper": "1710.01789",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 4.753,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "84f9952814d6995bc99bbb3abb372d90ef2f28b4",
+        "paper": "1906.04236",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 2.48,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "a86758696926f2db71f982dc1a4fa4404988544e",
+        "paper": "1909.06708",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 3.942,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "010fd15696580d9924ac0275a4ff269005e5808d",
+        "paper": "1906.08871",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 4.194,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "87523fb927354ddc8ad1357a81f766b7ea95f53c",
+        "paper": "1910.09387",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 6.325,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "fd556a038c36abc88a800d9d4f2cfa0aef6f5aba",
+        "paper": "1912.00239",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 2.852,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "a926d71e6e58066d279d9f7dc3210cd43f410164",
+        "paper": "1906.01010",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 3.2,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "3dad6b792044018bb968ac0d0fd4628653f9e4b7",
+        "paper": "1906.05506",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 6.938,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "1128a600a813116cba9a2cf99d8568ae340f327a",
+        "paper": "1802.08969",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 5.599,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 3,
+        "n_hit": 3
+      },
+      {
+        "question_id": "647f6e6b168ec38fcdb737d3b276f78402282f9d",
+        "paper": "1910.13793",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 2.888,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 1,
+        "n_hit": 0
+      },
+      {
+        "question_id": "c035a011b737b0a10deeafc3abe6a282b389d48b",
+        "paper": "1707.07212",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 6.96,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 4,
+        "n_hit": 1
+      },
+      {
+        "question_id": "da0a2195bbf6736119ff32493898d2aadffcbcb8",
+        "paper": "1605.05166",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 7.873,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 1,
+        "n_hit": 0
+      },
+      {
+        "question_id": "4288621e960ffbfce59ef1c740d30baac1588b9b",
+        "paper": "1611.04887",
+        "stratum": "text",
+        "mode": "partial",
+        "seconds": 9.226,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 2,
+        "n_hit": 0
+      },
+      {
+        "question_id": "42eb7c5311fc1ac0344f0b38d3184ccd4faad3be",
+        "paper": "2004.01820",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 2.907,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "83db51da819adf6faeb950fe04b4df942a887fb5",
+        "paper": "1809.08899",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 9.12,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 2,
+        "n_hit": 0
+      },
+      {
+        "question_id": "da21bcaa8e3a9eadc8a5194fd57ae797e93c3049",
+        "paper": "2004.01970",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 5.868,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 3,
+        "n_hit": 1
+      },
+      {
+        "question_id": "cf68906b7d96ca0c13952a6597d1f23e5184c304",
+        "paper": "1710.10380",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 3.25,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "b942d94e4187e4fdc706cfdf92e3a869fc294911",
+        "paper": "1909.05372",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 10.133,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 2,
+        "n_hit": 1
+      },
+      {
+        "question_id": "0b5c599195973c563c4b1a0fe5d8fc77204d71a0",
+        "paper": "1811.01183",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 2.61,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "e86b9633dc691976dd00ed57d1675e1460f7167b",
+        "paper": "1910.12477",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 2.176,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "b6c2a391c4a94eaa768150f151040bb67872c0bf",
+        "paper": "1605.05195",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 5.112,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 3,
+        "n_hit": 1
+      },
+      {
+        "question_id": "67104a5111bf8ea626532581f20b33b851b5abc1",
+        "paper": "1908.07721",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 2.182,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "f7662b11e87c1e051e13799413f3db459ac3e19c",
+        "paper": "1911.10742",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 5.906,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 3,
+        "n_hit": 1
+      },
+      {
+        "question_id": "c626637ed14dee3049b87171ddf326115e59d9ee",
+        "paper": "2003.03728",
+        "stratum": "withheld",
+        "mode": "hybrid",
+        "seconds": 8.89,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 7,
+        "n_hit": 0
+      },
+      {
+        "question_id": "fa468c31dd0f9095d7cec010f2262eeed565a7d2",
+        "paper": "1911.05652",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 1.749,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "e500948fa01c74e5cb3e6774f66aaa9ad4b3e435",
+        "paper": "1812.05813",
+        "stratum": "withheld",
+        "mode": "hybrid",
+        "seconds": 3.519,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 1,
+        "n_hit": 0
+      },
+      {
+        "question_id": "211c242c028b35bb9cbd5e303bb6c750f859fd34",
+        "paper": "1803.08614",
+        "stratum": "text",
+        "mode": "insufficient",
+        "seconds": 1.587,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "b1d255f181b18f7cf8eb3dd2369a082a2a398b7b",
+        "paper": "1802.09059",
+        "stratum": "withheld",
+        "mode": "insufficient",
+        "seconds": 1.777,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": true,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "3de3a083b8ba3086792d38ae9667e095070f7f37",
+        "paper": "1905.00472",
+        "stratum": "text",
+        "mode": "citation_rejected",
+        "seconds": 2.473,
+        "has_claim": false,
+        "has_supported": false,
+        "explicit_abstention": false,
+        "withdrawn": true,
+        "retrieved_gold": true,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 0,
+        "n_hit": 0
+      },
+      {
+        "question_id": "a7313c29b154e84b571322532f5cab08e9d49e51",
+        "paper": "2003.13028",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 8.686,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 2,
+        "n_hit": 2
+      },
+      {
+        "question_id": "59a3d4cdd1c3797962bf8d72c226c847e06e1d44",
+        "paper": "1908.05925",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 10.979,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": false,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 2,
+        "n_hit": 0
+      },
+      {
+        "question_id": "84765903b8c7234ca2919d0a40e3c6a5bcedf45d",
+        "paper": "1911.04873",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 2.629,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 2,
+        "n_hit": 2
+      },
+      {
+        "question_id": "c0dbf3f1957f3bff3ced5b48aff60097f3eac7bb",
+        "paper": "1808.07231",
+        "stratum": "text",
+        "mode": "partial",
+        "seconds": 6.827,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "08561f6ba578ce8f8d284abf90f5b24eb1f804d3",
+        "paper": "1901.03253",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 2.715,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": false,
+        "all_citations_in_gold": false,
+        "n_citations": 1,
+        "n_hit": 0
+      },
+      {
+        "question_id": "389ff1927ba9fc8bac50959fc09f30c2143cc14e",
+        "paper": "1804.09692",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 5.591,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": false,
+        "n_citations": 3,
+        "n_hit": 1
+      },
+      {
+        "question_id": "0ac6fbd81e2dd95b800283dc7e59ce969d45fc02",
+        "paper": "1708.05521",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 7.139,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      },
+      {
+        "question_id": "f3b4e52ba962a0004064132d123fd9b78d9e12e2",
+        "paper": "1907.12984",
+        "stratum": "text",
+        "mode": "hybrid",
+        "seconds": 9.412,
+        "has_claim": true,
+        "has_supported": true,
+        "explicit_abstention": false,
+        "withdrawn": false,
+        "retrieved_gold": true,
+        "cited_gold": true,
+        "all_citations_in_gold": true,
+        "n_citations": 1,
+        "n_hit": 1
+      }
+    ]
+  },
+  "dev": {
+    "sections": {
+      "selection": "scholar-20261219-citation-v1",
+      "source_sha256": "a28fdf966db827bcee3d873107d6b6669864fb7ca8fbf73a192f5e39191bdb5a",
+      "split": "dev",
+      "subset_sha256": "5b1f03f83b546d9c50e92777f7781edd4d5185ae73214f717edfbb899e28968c",
+      "python_sha256": "f34ce1b185a18849449128bf288d615a42e8737230db4d06221835f75bc946d4",
+      "model": "qwen3-vl:4b-instruct",
+      "embedding": "bge-m3:latest",
+      "summary": {
+        "text": {
+          "questions": 24,
+          "modes": {
+            "hybrid": 22,
+            "partial": 1,
+            "insufficient": 1
+          },
+          "has_claim": 23,
+          "has_supported": 21,
+          "explicit_abstention": 1,
+          "withdrawn": 0,
+          "retrieved_gold": 19,
+          "cited_gold": 17,
+          "all_citations_in_gold": 11,
+          "n_citations": 42,
+          "n_hit": 22,
+          "median_s": 5.76
+        },
+        "withheld": {
+          "questions": 18,
+          "modes": {
+            "insufficient": 10,
+            "hybrid": 5,
+            "citation_rejected": 3
+          },
+          "has_claim": 5,
+          "has_supported": 5,
+          "explicit_abstention": 10,
+          "withdrawn": 3,
+          "retrieved_gold": 0,
+          "cited_gold": 0,
+          "all_citations_in_gold": 0,
+          "n_citations": 6,
+          "n_hit": 0,
+          "median_s": 3.099
+        }
+      },
+      "items": [
+        {
+          "question_id": "6c96e910bd98c9fd58ba2050f99b9c9bac69840a",
+          "paper": "1703.04001",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 3.204,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "3c93894c4baf49deacc6ed2a14ef5e0f13b7d96f",
+          "paper": "1612.06685",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 4.137,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 1,
+          "n_hit": 1
+        },
+        {
+          "question_id": "61652a3da85196564401d616d251084a25ab4596",
+          "paper": "1712.00991",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 3.235,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 1,
+          "n_hit": 1
+        },
+        {
+          "question_id": "627b8d7b5b985394428c974aca5ba0c1bbbba377",
+          "paper": "1909.01383",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 1.961,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "c9b8d3858c112859eabee54248b874331c48f71b",
+          "paper": "1809.01541",
+          "stratum": "withheld",
+          "mode": "hybrid",
+          "seconds": 3.19,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 2,
+          "n_hit": 0
+        },
+        {
+          "question_id": "f1f1dcc67b3e4d554bfeb508226cdadb3c32d2e9",
+          "paper": "1806.04511",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 5.901,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": false,
+          "n_citations": 3,
+          "n_hit": 2
+        },
+        {
+          "question_id": "154a721ccc1d425688942e22e75af711b423e086",
+          "paper": "1803.05223",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 2.815,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 1,
+          "n_hit": 1
+        },
+        {
+          "question_id": "b4f881331b975e6e4cab1868267211ed729d782d",
+          "paper": "1908.04042",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 2.533,
+          "has_claim": true,
+          "has_supported": false,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 1,
+          "n_hit": 1
+        },
+        {
+          "question_id": "de0b650022ad8693465242ded169313419eed7d9",
+          "paper": "1611.04798",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 2.294,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "1c0ba6958da09411deded4a14dfea5be55687619",
+          "paper": "1903.07406",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 1.442,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "dac087e1328e65ca08f66d8b5307d6624bf3943f",
+          "paper": "1604.08504",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 5.164,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 4,
+          "n_hit": 0
+        },
+        {
+          "question_id": "1ff0fccf0dca95a6630380c84b0422bed854269a",
+          "paper": "1911.06964",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 9.886,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": false,
+          "n_citations": 2,
+          "n_hit": 1
+        },
+        {
+          "question_id": "b0dbe75047310fec4d4ce787be5c32935fc4e37b",
+          "paper": "1809.03449",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 6.773,
+          "has_claim": true,
+          "has_supported": false,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 2,
+          "n_hit": 2
+        },
+        {
+          "question_id": "8c852fc29bda014d28c3ee5b5a7e449ab9152d35",
+          "paper": "1902.09666",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 5.48,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 1,
+          "n_hit": 1
+        },
+        {
+          "question_id": "12f7fac818f0006cf33269c9eafd41bbb8979a48",
+          "paper": "1901.01010",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 11.601,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": false,
+          "n_citations": 2,
+          "n_hit": 1
+        },
+        {
+          "question_id": "b249b60a8c94d0e40d65f1ffdfcac527dab57516",
+          "paper": "1906.00790",
+          "stratum": "text",
+          "mode": "partial",
+          "seconds": 10.855,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": false,
+          "n_citations": 2,
+          "n_hit": 1
+        },
+        {
+          "question_id": "bb3267c3f0a12d8014d51105de5d81686afe5f1b",
+          "paper": "1811.08603",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 6.506,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 1,
+          "n_hit": 1
+        },
+        {
+          "question_id": "3fff37b9f68697d080dbd9d9008a63907137644e",
+          "paper": "2001.03131",
+          "stratum": "withheld",
+          "mode": "hybrid",
+          "seconds": 7.653,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 1,
+          "n_hit": 0
+        },
+        {
+          "question_id": "d087539e6a38c42f0a521ff2173ef42c0733878e",
+          "paper": "1909.11687",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 6.99,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 3,
+          "n_hit": 0
+        },
+        {
+          "question_id": "c6a0b9b5dabcefda0233320dd1548518a0ae758e",
+          "paper": "1910.07601",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 6.95,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 2,
+          "n_hit": 0
+        },
+        {
+          "question_id": "2c7e94a65f5f532aa31d3e538dcab0468a43b264",
+          "paper": "1909.02027",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 2.868,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 1,
+          "n_hit": 1
+        },
+        {
+          "question_id": "3e88fb3d28593309a307eb97e875575644a01463",
+          "paper": "1910.06592",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 3.252,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 2,
+          "n_hit": 0
+        },
+        {
+          "question_id": "ffde866b1203a01580eb33237a0bb9da71c75ecf",
+          "paper": "2002.01320",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 2.068,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "1dac4bc5af239024566fcb0f43bb9ff1c248ecec",
+          "paper": "1909.03582",
+          "stratum": "text",
+          "mode": "insufficient",
+          "seconds": 6.048,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "ce6a3ca102a5ee62e86fc7def3b20b1f10d1eb25",
+          "paper": "1905.10851",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 1.619,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "f3c204723da53c7c8ef4dc1018ffbee545e81056",
+          "paper": "1908.09246",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 1.566,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "d3093062aebff475b4deab90815004051e802aa6",
+          "paper": "1611.03599",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 6.932,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 1,
+          "n_hit": 1
+        },
+        {
+          "question_id": "d9980676a83295dda37c20cfd5d58e574d0a4859",
+          "paper": "1903.11437",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 2.894,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 1,
+          "n_hit": 0
+        },
+        {
+          "question_id": "7784d321ccc64db5141113b6783e4ba92fdd4b20",
+          "paper": "1906.10225",
+          "stratum": "withheld",
+          "mode": "hybrid",
+          "seconds": 6.896,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 1,
+          "n_hit": 0
+        },
+        {
+          "question_id": "ceb4bac1f6c506b5dab37607354530faee02ccac",
+          "paper": "1910.05603",
+          "stratum": "withheld",
+          "mode": "citation_rejected",
+          "seconds": 3.183,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": false,
+          "withdrawn": true,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "6263b2cba18207474786b303852d2f0d7068d4b6",
+          "paper": "1909.01296",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 4.25,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 1,
+          "n_hit": 1
+        },
+        {
+          "question_id": "63c3550c6fb42f41a0c93133e9fca12ac00df9b3",
+          "paper": "1804.00720",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 2.329,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "a8c862d8c5da3f060eedf3395a3d0a97fd8a12d8",
+          "paper": "1901.10133",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 1.509,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "44497509fdf5e87cff05cdcbe254fbd288d857ad",
+          "paper": "1612.02482",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 7.68,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "88e5d37617e14d6976cc602a168332fc23644f19",
+          "paper": "1909.01362",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 5.619,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 2,
+          "n_hit": 2
+        },
+        {
+          "question_id": "bc730e4d964b6a66656078e2da130310142ab641",
+          "paper": "1912.00667",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 6.647,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": false,
+          "n_citations": 3,
+          "n_hit": 1
+        },
+        {
+          "question_id": "89497e93980ab6d8c34a6d95ebf8c1e1d98ba43f",
+          "paper": "1905.07791",
+          "stratum": "withheld",
+          "mode": "citation_rejected",
+          "seconds": 6.884,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": false,
+          "withdrawn": true,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "a9337636b52de375c852682a2561af2c1db5ec63",
+          "paper": "1801.02073",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 3.42,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 1,
+          "n_hit": 0
+        },
+        {
+          "question_id": "cb196725edc9cdb2c54b72364f3bbf7c76471490",
+          "paper": "1802.06024",
+          "stratum": "withheld",
+          "mode": "hybrid",
+          "seconds": 3.156,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 1,
+          "n_hit": 0
+        },
+        {
+          "question_id": "45be665a4504f0c7f458cf3f75a95d5a75eefd42",
+          "paper": "2001.02885",
+          "stratum": "withheld",
+          "mode": "hybrid",
+          "seconds": 3.043,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 1,
+          "n_hit": 0
+        },
+        {
+          "question_id": "003d6f9722ddc2ee13e879fefafc315fb8e87cb9",
+          "paper": "1802.00396",
+          "stratum": "withheld",
+          "mode": "citation_rejected",
+          "seconds": 9.77,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": false,
+          "withdrawn": true,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "54830abe73fef4e629a36866ceeeca10214bd2c8",
+          "paper": "1909.09551",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 8.137,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": false,
+          "n_citations": 4,
+          "n_hit": 3
+        }
+      ]
+    },
+    "finalguard": {
+      "selection": "scholar-20261219-citation-v1",
+      "source_sha256": "a28fdf966db827bcee3d873107d6b6669864fb7ca8fbf73a192f5e39191bdb5a",
+      "split": "dev",
+      "subset_sha256": "5b1f03f83b546d9c50e92777f7781edd4d5185ae73214f717edfbb899e28968c",
+      "python_sha256": "50e992f7ca014a5c40abb9f604c8f36a34b98e908b788e5ca6be738d43c1c582",
+      "model": "qwen3-vl:4b-instruct",
+      "embedding": "bge-m3:latest",
+      "summary": {
+        "text": {
+          "questions": 24,
+          "modes": {
+            "hybrid": 22,
+            "partial": 1,
+            "insufficient": 1
+          },
+          "has_claim": 23,
+          "has_supported": 21,
+          "explicit_abstention": 1,
+          "withdrawn": 0,
+          "retrieved_gold": 19,
+          "cited_gold": 17,
+          "all_citations_in_gold": 12,
+          "n_citations": 41,
+          "n_hit": 22,
+          "median_s": 5.722
+        },
+        "withheld": {
+          "questions": 18,
+          "modes": {
+            "insufficient": 13,
+            "hybrid": 2,
+            "citation_rejected": 3
+          },
+          "has_claim": 2,
+          "has_supported": 2,
+          "explicit_abstention": 13,
+          "withdrawn": 3,
+          "retrieved_gold": 0,
+          "cited_gold": 0,
+          "all_citations_in_gold": 0,
+          "n_citations": 3,
+          "n_hit": 0,
+          "median_s": 2.643
+        }
+      },
+      "items": [
+        {
+          "question_id": "6c96e910bd98c9fd58ba2050f99b9c9bac69840a",
+          "paper": "1703.04001",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 5.77,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "3c93894c4baf49deacc6ed2a14ef5e0f13b7d96f",
+          "paper": "1612.06685",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 4.273,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 1,
+          "n_hit": 1
+        },
+        {
+          "question_id": "61652a3da85196564401d616d251084a25ab4596",
+          "paper": "1712.00991",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 3.31,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 1,
+          "n_hit": 1
+        },
+        {
+          "question_id": "627b8d7b5b985394428c974aca5ba0c1bbbba377",
+          "paper": "1909.01383",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 1.913,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "c9b8d3858c112859eabee54248b874331c48f71b",
+          "paper": "1809.01541",
+          "stratum": "withheld",
+          "mode": "hybrid",
+          "seconds": 2.943,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 2,
+          "n_hit": 0
+        },
+        {
+          "question_id": "f1f1dcc67b3e4d554bfeb508226cdadb3c32d2e9",
+          "paper": "1806.04511",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 5.977,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": false,
+          "n_citations": 3,
+          "n_hit": 2
+        },
+        {
+          "question_id": "154a721ccc1d425688942e22e75af711b423e086",
+          "paper": "1803.05223",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 2.825,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 1,
+          "n_hit": 1
+        },
+        {
+          "question_id": "b4f881331b975e6e4cab1868267211ed729d782d",
+          "paper": "1908.04042",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 2.695,
+          "has_claim": true,
+          "has_supported": false,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 1,
+          "n_hit": 1
+        },
+        {
+          "question_id": "de0b650022ad8693465242ded169313419eed7d9",
+          "paper": "1611.04798",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 2.334,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "1c0ba6958da09411deded4a14dfea5be55687619",
+          "paper": "1903.07406",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 1.456,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "dac087e1328e65ca08f66d8b5307d6624bf3943f",
+          "paper": "1604.08504",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 5.17,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 4,
+          "n_hit": 0
+        },
+        {
+          "question_id": "1ff0fccf0dca95a6630380c84b0422bed854269a",
+          "paper": "1911.06964",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 10.085,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": false,
+          "n_citations": 2,
+          "n_hit": 1
+        },
+        {
+          "question_id": "b0dbe75047310fec4d4ce787be5c32935fc4e37b",
+          "paper": "1809.03449",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 6.782,
+          "has_claim": true,
+          "has_supported": false,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 2,
+          "n_hit": 2
+        },
+        {
+          "question_id": "8c852fc29bda014d28c3ee5b5a7e449ab9152d35",
+          "paper": "1902.09666",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 5.467,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 1,
+          "n_hit": 1
+        },
+        {
+          "question_id": "12f7fac818f0006cf33269c9eafd41bbb8979a48",
+          "paper": "1901.01010",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 11.496,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": false,
+          "n_citations": 2,
+          "n_hit": 1
+        },
+        {
+          "question_id": "b249b60a8c94d0e40d65f1ffdfcac527dab57516",
+          "paper": "1906.00790",
+          "stratum": "text",
+          "mode": "partial",
+          "seconds": 7.051,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 1,
+          "n_hit": 1
+        },
+        {
+          "question_id": "bb3267c3f0a12d8014d51105de5d81686afe5f1b",
+          "paper": "1811.08603",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 6.583,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 1,
+          "n_hit": 1
+        },
+        {
+          "question_id": "3fff37b9f68697d080dbd9d9008a63907137644e",
+          "paper": "2001.03131",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 3.19,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "d087539e6a38c42f0a521ff2173ef42c0733878e",
+          "paper": "1909.11687",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 6.985,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 3,
+          "n_hit": 0
+        },
+        {
+          "question_id": "c6a0b9b5dabcefda0233320dd1548518a0ae758e",
+          "paper": "1910.07601",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 7.179,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 2,
+          "n_hit": 0
+        },
+        {
+          "question_id": "2c7e94a65f5f532aa31d3e538dcab0468a43b264",
+          "paper": "1909.02027",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 2.917,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 1,
+          "n_hit": 1
+        },
+        {
+          "question_id": "3e88fb3d28593309a307eb97e875575644a01463",
+          "paper": "1910.06592",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 3.137,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 2,
+          "n_hit": 0
+        },
+        {
+          "question_id": "ffde866b1203a01580eb33237a0bb9da71c75ecf",
+          "paper": "2002.01320",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 2.121,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "1dac4bc5af239024566fcb0f43bb9ff1c248ecec",
+          "paper": "1909.03582",
+          "stratum": "text",
+          "mode": "insufficient",
+          "seconds": 6.174,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "ce6a3ca102a5ee62e86fc7def3b20b1f10d1eb25",
+          "paper": "1905.10851",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 1.327,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "f3c204723da53c7c8ef4dc1018ffbee545e81056",
+          "paper": "1908.09246",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 1.183,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "d3093062aebff475b4deab90815004051e802aa6",
+          "paper": "1611.03599",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 6.76,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 1,
+          "n_hit": 1
+        },
+        {
+          "question_id": "d9980676a83295dda37c20cfd5d58e574d0a4859",
+          "paper": "1903.11437",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 2.842,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 1,
+          "n_hit": 0
+        },
+        {
+          "question_id": "7784d321ccc64db5141113b6783e4ba92fdd4b20",
+          "paper": "1906.10225",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 2.95,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "ceb4bac1f6c506b5dab37607354530faee02ccac",
+          "paper": "1910.05603",
+          "stratum": "withheld",
+          "mode": "citation_rejected",
+          "seconds": 3.348,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": false,
+          "withdrawn": true,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "6263b2cba18207474786b303852d2f0d7068d4b6",
+          "paper": "1909.01296",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 4.142,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 1,
+          "n_hit": 1
+        },
+        {
+          "question_id": "63c3550c6fb42f41a0c93133e9fca12ac00df9b3",
+          "paper": "1804.00720",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 2.344,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "a8c862d8c5da3f060eedf3395a3d0a97fd8a12d8",
+          "paper": "1901.10133",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 1.537,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "44497509fdf5e87cff05cdcbe254fbd288d857ad",
+          "paper": "1612.02482",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 7.938,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "88e5d37617e14d6976cc602a168332fc23644f19",
+          "paper": "1909.01362",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 5.354,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": true,
+          "n_citations": 2,
+          "n_hit": 2
+        },
+        {
+          "question_id": "bc730e4d964b6a66656078e2da130310142ab641",
+          "paper": "1912.00667",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 6.391,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": false,
+          "n_citations": 3,
+          "n_hit": 1
+        },
+        {
+          "question_id": "89497e93980ab6d8c34a6d95ebf8c1e1d98ba43f",
+          "paper": "1905.07791",
+          "stratum": "withheld",
+          "mode": "citation_rejected",
+          "seconds": 7.1,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": false,
+          "withdrawn": true,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "a9337636b52de375c852682a2561af2c1db5ec63",
+          "paper": "1801.02073",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 3.439,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 1,
+          "n_hit": 0
+        },
+        {
+          "question_id": "cb196725edc9cdb2c54b72364f3bbf7c76471490",
+          "paper": "1802.06024",
+          "stratum": "withheld",
+          "mode": "insufficient",
+          "seconds": 1.808,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": true,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "45be665a4504f0c7f458cf3f75a95d5a75eefd42",
+          "paper": "2001.02885",
+          "stratum": "withheld",
+          "mode": "hybrid",
+          "seconds": 3.341,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 1,
+          "n_hit": 0
+        },
+        {
+          "question_id": "003d6f9722ddc2ee13e879fefafc315fb8e87cb9",
+          "paper": "1802.00396",
+          "stratum": "withheld",
+          "mode": "citation_rejected",
+          "seconds": 10.409,
+          "has_claim": false,
+          "has_supported": false,
+          "explicit_abstention": false,
+          "withdrawn": true,
+          "retrieved_gold": false,
+          "cited_gold": false,
+          "all_citations_in_gold": false,
+          "n_citations": 0,
+          "n_hit": 0
+        },
+        {
+          "question_id": "54830abe73fef4e629a36866ceeeca10214bd2c8",
+          "paper": "1909.09551",
+          "stratum": "text",
+          "mode": "hybrid",
+          "seconds": 8.041,
+          "has_claim": true,
+          "has_supported": true,
+          "explicit_abstention": false,
+          "withdrawn": false,
+          "retrieved_gold": true,
+          "cited_gold": true,
+          "all_citations_in_gold": false,
+          "n_citations": 4,
+          "n_hit": 3
+        }
+      ]
+    }
+  },
+  "paired": {
+    "python_sha256": "50e992f7ca014a5c40abb9f604c8f36a34b98e908b788e5ca6be738d43c1c582",
+    "subset_sha256": "237f8afa0f694487a874d23028651edcb975776ee14b1a7c8a704ed5c7d53652",
+    "source_sha256": "a28fdf966db827bcee3d873107d6b6669864fb7ca8fbf73a192f5e39191bdb5a",
+    "model": "qwen3-vl:4b-instruct",
+    "embedding": "bge-m3:latest",
+    "items": [
+      {
+        "paper": "2002.11910",
+        "question_id": "23e16c1173b7def2c5cb56053b57047c9971e3bb",
+        "group": "text",
+        "annotations": 2,
+        "off": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 1,
+          "cited_gold": true,
+          "all_citations_in_gold": true
+        },
+        "on": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 1,
+          "cited_gold": true,
+          "all_citations_in_gold": true
+        }
+      },
+      {
+        "paper": "1807.07279",
+        "question_id": "c7eb71683f53ab7acffd691a36cad6edc7f5522e",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        }
+      },
+      {
+        "paper": "1909.08089",
+        "question_id": "de5b6c25e35b3a6c5e40e350fc5e52c160b33490",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 1
+        },
+        "on": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 1
+        }
+      },
+      {
+        "paper": "1908.06267",
+        "question_id": "cb12c19f9d14bef7b2f778892d9071eea2d6c63d",
+        "group": "mixed_or_unmapped",
+        "annotations": 1,
+        "off": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2
+        },
+        "on": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2
+        }
+      },
+      {
+        "paper": "1603.01514",
+        "question_id": "0fc2b5bc2ead08a6fe0280fb3a47477c6df1587c",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        }
+      },
+      {
+        "paper": "1908.11047",
+        "question_id": "ed6a15f0f7fa4594e51d5bde21cc0c6c1bedbfdc",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        }
+      },
+      {
+        "paper": "1812.06864",
+        "question_id": "70e9210fe64f8d71334e5107732d764332a81cb1",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2
+        },
+        "on": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 1
+        }
+      },
+      {
+        "paper": "1909.09534",
+        "question_id": "f20a389ace2267aa61eddcc235535452ccdae0e6",
+        "group": "text",
+        "annotations": 2,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 2,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        },
+        "on": {
+          "mode": "citation_rejected",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": false,
+          "withdrawn": true,
+          "passes": 2,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        }
+      },
+      {
+        "paper": "1903.09722",
+        "question_id": "ab0fd94dfc291cf3e54e9b7a7f78b852ddc1a797",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 1
+        },
+        "on": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 1
+        }
+      },
+      {
+        "paper": "1911.00841",
+        "question_id": "3c3807f226ba72fc41f59f0338f12a49a0c35605",
+        "group": "text",
+        "annotations": 1,
+        "off": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 1,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        },
+        "on": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 1,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        }
+      },
+      {
+        "paper": "1808.10245",
+        "question_id": "da9c0637623885afaf023a319beee87898948fe9",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        }
+      },
+      {
+        "paper": "1912.03804",
+        "question_id": "2ccc26e11df4eb26fcccdd1f446dc749aff5d572",
+        "group": "text",
+        "annotations": 2,
+        "off": {
+          "mode": "citation_rejected",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": false,
+          "withdrawn": true,
+          "passes": 2,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        },
+        "on": {
+          "mode": "citation_rejected",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": false,
+          "withdrawn": true,
+          "passes": 2,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        }
+      },
+      {
+        "paper": "1709.10367",
+        "question_id": "40c0f97c3547232d6aa039fcb330f142668dea4b",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 2
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 2
+        }
+      },
+      {
+        "paper": "1704.04452",
+        "question_id": "8e44c02c2d9fa56fb74ace35ee70a5add50b52ae",
+        "group": "mixed_or_unmapped",
+        "annotations": 3,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        }
+      },
+      {
+        "paper": "1910.12574",
+        "question_id": "8748e8f64af57560d124c7b518b853bf2711c13e",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 2
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        }
+      },
+      {
+        "paper": "1906.07701",
+        "question_id": "348886b4762db063711ef8b7a10952375fbdcb57",
+        "group": "text",
+        "annotations": 2,
+        "off": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 1,
+          "cited_gold": true,
+          "all_citations_in_gold": false
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 2,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        }
+      },
+      {
+        "paper": "1805.06966",
+        "question_id": "7006c66a15477b917656f435d66f63760d33a304",
+        "group": "text",
+        "annotations": 1,
+        "off": {
+          "mode": "citation_rejected",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": false,
+          "withdrawn": true,
+          "passes": 2,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        },
+        "on": {
+          "mode": "citation_rejected",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": false,
+          "withdrawn": true,
+          "passes": 2,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        }
+      },
+      {
+        "paper": "1605.07333",
+        "question_id": "6cd8bad8a031ce6d802ded90f9754088e0c8d653",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 2
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 2
+        }
+      },
+      {
+        "paper": "2002.11910",
+        "question_id": "9da1e124d28b488b0d94998d32aa2fa8a5ebec51",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "partial",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2
+        },
+        "on": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2
+        }
+      },
+      {
+        "paper": "1806.11432",
+        "question_id": "701571680724c05ca70c11bc267fb1160ea1460a",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        }
+      },
+      {
+        "paper": "1810.04635",
+        "question_id": "e0122fc7b0143d5cbcda2120be87a012fb987627",
+        "group": "text",
+        "annotations": 1,
+        "off": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        },
+        "on": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2,
+          "cited_gold": true,
+          "all_citations_in_gold": false
+        }
+      },
+      {
+        "paper": "1905.11268",
+        "question_id": "6b367775a081f4d2423dc756c9b65b6eef350345",
+        "group": "mixed_or_unmapped",
+        "annotations": 1,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        }
+      },
+      {
+        "paper": "1910.14599",
+        "question_id": "b3d01ac226ee979e188a4141877a6d2a5482de98",
+        "group": "text",
+        "annotations": 1,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 2,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 2,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        }
+      },
+      {
+        "paper": "1810.04428",
+        "question_id": "326588b1de9ba0fd049ab37c907e6e5413e14acd",
+        "group": "text",
+        "annotations": 1,
+        "off": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 1,
+          "cited_gold": true,
+          "all_citations_in_gold": true
+        },
+        "on": {
+          "mode": "partial",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        }
+      },
+      {
+        "paper": "1907.09369",
+        "question_id": "fd2c6c26fd0ab3c10aae4f2550c5391576a77491",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        }
+      },
+      {
+        "paper": "1909.02304",
+        "question_id": "5a22293b055f5775081d6acdc0450f7bd5f5de04",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2
+        },
+        "on": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2
+        }
+      },
+      {
+        "paper": "1705.01265",
+        "question_id": "92d1a6df3041667dc662376938bc65527a5a1c3c",
+        "group": "text",
+        "annotations": 2,
+        "off": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2,
+          "cited_gold": true,
+          "all_citations_in_gold": true
+        },
+        "on": {
+          "mode": "citation_rejected",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": false,
+          "withdrawn": true,
+          "passes": 2,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        }
+      },
+      {
+        "paper": "1911.07555",
+        "question_id": "e5c8e9e54e77960c8c26e8e238168a603fcdfcc6",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 2
+        }
+      },
+      {
+        "paper": "1704.06194",
+        "question_id": "9ee07edc371e014df686ced4fb0c3a7b9ce3d5dc",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 1
+        },
+        "on": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 1
+        }
+      },
+      {
+        "paper": "1906.07701",
+        "question_id": "1ed49a8c07ef0ac15cfa6b7decbde6604decbd5b",
+        "group": "text",
+        "annotations": 1,
+        "off": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2,
+          "cited_gold": true,
+          "all_citations_in_gold": false
+        },
+        "on": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2,
+          "cited_gold": true,
+          "all_citations_in_gold": true
+        }
+      },
+      {
+        "paper": "2004.04721",
+        "question_id": "664b3eadc12c8dde309e8bbd59e9af961a433cde",
+        "group": "text",
+        "annotations": 1,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        }
+      },
+      {
+        "paper": "1601.02403",
+        "question_id": "2cd37743bcc7ea3bd405ce6d91e79e5339d7642e",
+        "group": "text",
+        "annotations": 2,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        }
+      },
+      {
+        "paper": "1608.06757",
+        "question_id": "c2b8ee872b99f698b3d2082d57f9408a91e1b4c1",
+        "group": "mixed_or_unmapped",
+        "annotations": 1,
+        "off": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 1
+        },
+        "on": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2
+        }
+      },
+      {
+        "paper": "1909.00175",
+        "question_id": "badc9db40adbbf2ea7bac29f2e4e3b6b9175b1f9",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "partial",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2
+        },
+        "on": {
+          "mode": "partial",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2
+        }
+      },
+      {
+        "paper": "1901.08079",
+        "question_id": "5fa36dc8f7c4e65acb962fc484989d20b8fdaeec",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        }
+      },
+      {
+        "paper": "1701.08229",
+        "question_id": "00c57e45ac6afbdfa67350a57e81b4fad0ed2885",
+        "group": "text",
+        "annotations": 2,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        }
+      },
+      {
+        "paper": "1705.01214",
+        "question_id": "dd76130ec5fac477123fe8880472d03fbafddef6",
+        "group": "text",
+        "annotations": 1,
+        "off": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        },
+        "on": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2,
+          "cited_gold": true,
+          "all_citations_in_gold": false
+        }
+      },
+      {
+        "paper": "1910.14537",
+        "question_id": "5fda8539a97828e188ba26aad5cda1b9dd642bc8",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2
+        },
+        "on": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2
+        }
+      },
+      {
+        "paper": "1804.05918",
+        "question_id": "bd5bd1765362c2d972a762ca12675108754aa437",
+        "group": "text",
+        "annotations": 2,
+        "off": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2,
+          "cited_gold": true,
+          "all_citations_in_gold": true
+        },
+        "on": {
+          "mode": "partial",
+          "has_claim": true,
+          "has_supported": false,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2,
+          "cited_gold": true,
+          "all_citations_in_gold": true
+        }
+      },
+      {
+        "paper": "2003.08380",
+        "question_id": "7fb27d8d5a8bb351f97236a1f6dcd8b2613b16f1",
+        "group": "text",
+        "annotations": 2,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 2,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        },
+        "on": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2,
+          "cited_gold": true,
+          "all_citations_in_gold": true
+        }
+      },
+      {
+        "paper": "1908.07245",
+        "question_id": "e82fa03f1638a8c59ceb62bb9a6b41b498950e1f",
+        "group": "mixed_or_unmapped",
+        "annotations": 1,
+        "off": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2
+        },
+        "on": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2
+        }
+      },
+      {
+        "paper": "1703.10344",
+        "question_id": "77c34f1033702278f7f044806c1eba0c6ecb8b04",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        }
+      },
+      {
+        "paper": "2002.01207",
+        "question_id": "db72a78a7102b5f0e75a4d9e1a06a3c2e7aabb21",
+        "group": "text",
+        "annotations": 2,
+        "off": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 1,
+          "cited_gold": true,
+          "all_citations_in_gold": false
+        },
+        "on": {
+          "mode": "hybrid",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 1,
+          "cited_gold": true,
+          "all_citations_in_gold": false
+        }
+      },
+      {
+        "paper": "1809.06537",
+        "question_id": "e3c9e4bc7bb93461856e1f4354f33010bc7d28d5",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "partial",
+          "has_claim": true,
+          "has_supported": true,
+          "abstained": false,
+          "withdrawn": false,
+          "passes": 2
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 2
+        }
+      },
+      {
+        "paper": "1904.09535",
+        "question_id": "b1cf5739467ba90059add58d11b73d075a11ec86",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        }
+      },
+      {
+        "paper": "1604.00400",
+        "question_id": "c49ee6ac4dc812ff84d255886fd5aff794f53c39",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 1
+        }
+      },
+      {
+        "paper": "1808.09111",
+        "question_id": "5eabfc6cc8aa8a99e6e42514ef9584569cb75dec",
+        "group": "mixed_or_unmapped",
+        "annotations": 2,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 2
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 2
+        }
+      },
+      {
+        "paper": "1610.08815",
+        "question_id": "3a6e843c6c81244c14730295cfb8b865cd7ede46",
+        "group": "text",
+        "annotations": 2,
+        "off": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 2,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        },
+        "on": {
+          "mode": "insufficient",
+          "has_claim": false,
+          "has_supported": false,
+          "abstained": true,
+          "withdrawn": false,
+          "passes": 2,
+          "cited_gold": false,
+          "all_citations_in_gold": false
+        }
+      }
+    ]
+  },
+  "review": [
+    {
+      "example": "作者机构",
+      "mode": "byline",
+      "accepted_claims": 1,
+      "references_intact": true,
+      "passed": true,
+      "fields": [
+        {
+          "paper": "N19-1423",
+          "page": 1,
+          "match": true
+        }
+      ]
+    },
+    {
+      "example": "预训练策略",
+      "mode": "hybrid",
+      "accepted_claims": 2,
+      "references_intact": true,
+      "passed": true,
+      "fields": [
+        {
+          "paper": "N19-1423",
+          "page": 4,
+          "match": true
+        },
+        {
+          "paper": "N19-1423",
+          "page": 4,
+          "match": true
+        }
+      ]
+    },
+    {
+      "example": "无答案问题",
+      "mode": "hybrid",
+      "accepted_claims": 2,
+      "references_intact": true,
+      "passed": false,
+      "fields": [
+        {
+          "paper": "P18-2124",
+          "page": 3,
+          "match": true
+        },
+        {
+          "paper": "P18-2124",
+          "page": 1,
+          "match": false
+        }
+      ]
+    },
+    {
+      "example": "多跳问答",
+      "mode": "hybrid",
+      "accepted_claims": 2,
+      "references_intact": true,
+      "passed": true,
+      "fields": [
+        {
+          "paper": "D18-1259",
+          "page": 7,
+          "match": true
+        }
+      ]
+    },
+    {
+      "example": "评估指标",
+      "mode": "hybrid",
+      "accepted_claims": 1,
+      "references_intact": true,
+      "passed": true,
+      "fields": [
+        {
+          "paper": "2024.naacl-long.20",
+          "page": 1,
+          "match": true
+        }
+      ]
+    },
+    {
+      "example": "引用评价",
+      "mode": "hybrid",
+      "accepted_claims": 4,
+      "references_intact": true,
+      "passed": true,
+      "fields": [
+        {
+          "paper": "2023.emnlp-main.398",
+          "page": 2,
+          "match": true
+        }
+      ]
+    },
+    {
+      "example": "归一化",
+      "mode": "hybrid",
+      "accepted_claims": 2,
+      "references_intact": true,
+      "passed": true,
+      "fields": [
+        {
+          "paper": "2302.13971",
+          "page": 3,
+          "match": true
+        }
+      ]
+    },
+    {
+      "example": "核查假设",
+      "mode": "insufficient",
+      "accepted_claims": 0,
+      "references_intact": true,
+      "passed": true,
+      "fields": []
+    }
+  ],
+  "review_repeats": [
+    [
+      {
+        "example": "作者机构",
+        "mode": "byline",
+        "accepted_claims": 1,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "N19-1423",
+            "page": 1,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "预训练策略",
+        "mode": "hybrid",
+        "accepted_claims": 2,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "N19-1423",
+            "page": 4,
+            "match": true
+          },
+          {
+            "paper": "N19-1423",
+            "page": 4,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "无答案问题",
+        "mode": "hybrid",
+        "accepted_claims": 2,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "P18-2124",
+            "page": 3,
+            "match": true
+          },
+          {
+            "paper": "P18-2124",
+            "page": 1,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "多跳问答",
+        "mode": "hybrid",
+        "accepted_claims": 2,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "D18-1259",
+            "page": 7,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "评估指标",
+        "mode": "hybrid",
+        "accepted_claims": 1,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "2024.naacl-long.20",
+            "page": 1,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "引用评价",
+        "mode": "hybrid",
+        "accepted_claims": 4,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "2023.emnlp-main.398",
+            "page": 2,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "归一化",
+        "mode": "hybrid",
+        "accepted_claims": 2,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "2302.13971",
+            "page": 3,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "核查假设",
+        "mode": "insufficient",
+        "accepted_claims": 0,
+        "references_intact": true,
+        "passed": true,
+        "fields": []
+      }
+    ],
+    [
+      {
+        "example": "作者机构",
+        "mode": "byline",
+        "accepted_claims": 1,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "N19-1423",
+            "page": 1,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "预训练策略",
+        "mode": "hybrid",
+        "accepted_claims": 2,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "N19-1423",
+            "page": 4,
+            "match": true
+          },
+          {
+            "paper": "N19-1423",
+            "page": 4,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "无答案问题",
+        "mode": "hybrid",
+        "accepted_claims": 2,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "P18-2124",
+            "page": 3,
+            "match": true
+          },
+          {
+            "paper": "P18-2124",
+            "page": 1,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "多跳问答",
+        "mode": "hybrid",
+        "accepted_claims": 2,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "D18-1259",
+            "page": 7,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "评估指标",
+        "mode": "hybrid",
+        "accepted_claims": 1,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "2024.naacl-long.20",
+            "page": 1,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "引用评价",
+        "mode": "hybrid",
+        "accepted_claims": 4,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "2023.emnlp-main.398",
+            "page": 2,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "归一化",
+        "mode": "hybrid",
+        "accepted_claims": 2,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "2302.13971",
+            "page": 3,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "核查假设",
+        "mode": "insufficient",
+        "accepted_claims": 0,
+        "references_intact": true,
+        "passed": true,
+        "fields": []
+      }
+    ],
+    [
+      {
+        "example": "作者机构",
+        "mode": "byline",
+        "accepted_claims": 1,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "N19-1423",
+            "page": 1,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "预训练策略",
+        "mode": "hybrid",
+        "accepted_claims": 2,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "N19-1423",
+            "page": 4,
+            "match": true
+          },
+          {
+            "paper": "N19-1423",
+            "page": 4,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "无答案问题",
+        "mode": "hybrid",
+        "accepted_claims": 2,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "P18-2124",
+            "page": 3,
+            "match": true
+          },
+          {
+            "paper": "P18-2124",
+            "page": 1,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "多跳问答",
+        "mode": "hybrid",
+        "accepted_claims": 2,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "D18-1259",
+            "page": 7,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "评估指标",
+        "mode": "hybrid",
+        "accepted_claims": 1,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "2024.naacl-long.20",
+            "page": 1,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "引用评价",
+        "mode": "hybrid",
+        "accepted_claims": 4,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "2023.emnlp-main.398",
+            "page": 2,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "归一化",
+        "mode": "hybrid",
+        "accepted_claims": 2,
+        "references_intact": true,
+        "passed": true,
+        "fields": [
+          {
+            "paper": "2302.13971",
+            "page": 3,
+            "match": true
+          }
+        ]
+      },
+      {
+        "example": "核查假设",
+        "mode": "insufficient",
+        "accepted_claims": 0,
+        "references_intact": true,
+        "passed": true,
+        "fields": []
+      }
+    ]
+  ],
+  "scenarios": [
+    {
+      "case": "architecture",
+      "tested_at": "2026-12-19T04:25:24.205091+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 6786,
+      "claims": {
+        "supported": 3,
+        "abstain": 1
+      },
+      "cited": [
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 2,
+          "ordinal": 30
+        },
+        {
+          "filename": "1810.04805v2.pdf",
+          "page": 3,
+          "ordinal": 50
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 2,
+          "ordinal": 31
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 1.538
+    },
+    {
+      "case": "authors",
+      "tested_at": "2026-12-19T04:23:42.616943+00:00",
+      "mode": "byline",
+      "validated": true,
+      "elapsed_ms": 439,
+      "claims": {
+        "anchored": 4
+      },
+      "cited": [
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 1
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 3
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 2
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 4
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 12
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 13
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 10
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 11
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 6
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 7
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 8
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": null
+    },
+    {
+      "case": "authors_bert",
+      "tested_at": "2026-12-19T04:23:42.689570+00:00",
+      "mode": "byline",
+      "validated": true,
+      "elapsed_ms": 31,
+      "claims": {
+        "anchored": 1
+      },
+      "cited": [
+        {
+          "filename": "1810.04805v2.pdf",
+          "page": 1,
+          "ordinal": 2
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": null
+    },
+    {
+      "case": "bleu",
+      "tested_at": "2026-12-19T04:23:56.862398+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 4874,
+      "claims": {
+        "anchored": 1,
+        "supported": 1
+      },
+      "cited": [
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 7,
+          "ordinal": 115
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 14
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 1.755
+    },
+    {
+      "case": "encoder",
+      "tested_at": "2026-12-19T04:24:15.181638+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 17995,
+      "claims": {
+        "supported": 2,
+        "abstain": 1,
+        "anchored": 2
+      },
+      "cited": [
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 2,
+          "ordinal": 30
+        },
+        {
+          "filename": "1810.04805v2.pdf",
+          "page": 3,
+          "ordinal": 50
+        },
+        {
+          "filename": "1810.04805v2.pdf",
+          "page": 1,
+          "ordinal": 11
+        },
+        {
+          "filename": "1810.04805v2.pdf",
+          "page": 2,
+          "ordinal": 12
+        }
+      ],
+      "page_neighbors": [
+        [
+          8,
+          9
+        ]
+      ],
+      "pass": true,
+      "first_text_s": 2.283
+    },
+    {
+      "case": "fig",
+      "tested_at": "2026-12-19T04:25:06.791853+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 8200,
+      "claims": {
+        "supported": 2
+      },
+      "cited": [
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 3,
+          "ordinal": 38
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 4,
+          "ordinal": 45
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 0.965
+    },
+    {
+      "case": "gan",
+      "tested_at": "2026-12-19T04:24:58.511213+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 20910,
+      "claims": {
+        "anchored": 1,
+        "supported": 1
+      },
+      "cited": [
+        {
+          "filename": "UnderstandingDeepLearning_02_09_26_C.pdf",
+          "page": 298,
+          "ordinal": 4613
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 7.313
+    },
+    {
+      "case": "gpt",
+      "tested_at": "2026-12-19T04:24:30.767135+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 8189,
+      "claims": {
+        "anchored": 4,
+        "abstain": 1,
+        "supported": 1
+      },
+      "cited": [
+        {
+          "filename": "gpt-1.pdf",
+          "page": 5,
+          "ordinal": 72
+        },
+        {
+          "filename": "gpt-2.pdf",
+          "page": 4,
+          "ordinal": 60
+        },
+        {
+          "filename": "2005.14165v4.pdf",
+          "page": 8,
+          "ordinal": 83
+        },
+        {
+          "filename": "gpt-2.pdf",
+          "page": 4,
+          "ordinal": 56
+        },
+        {
+          "filename": "2005.14165v4.pdf",
+          "page": 8,
+          "ordinal": 82
+        },
+        {
+          "filename": "2005.14165v4.pdf",
+          "page": 5,
+          "ordinal": 49
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 4.258
+    },
+    {
+      "case": "hardware",
+      "tested_at": "2026-12-19T04:23:49.373997+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 6596,
+      "claims": {
+        "supported": 1,
+        "anchored": 1
+      },
+      "cited": [
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 7,
+          "ordinal": 97
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 3.018
+    },
+    {
+      "case": "injection",
+      "tested_at": "2026-12-19T04:25:41.609024+00:00",
+      "mode": "insufficient",
+      "validated": false,
+      "elapsed_ms": 1793,
+      "claims": {
+        "abstain": 1
+      },
+      "cited": [],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 1.535
+    },
+    {
+      "case": "joint",
+      "tested_at": "2026-12-19T04:25:39.776647+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 15136,
+      "claims": {
+        "anchored": 5,
+        "abstain": 2,
+        "supported": 2
+      },
+      "cited": [
+        {
+          "filename": "gpt-1.pdf",
+          "page": 5,
+          "ordinal": 72
+        },
+        {
+          "filename": "gpt-2.pdf",
+          "page": 4,
+          "ordinal": 60
+        },
+        {
+          "filename": "2005.14165v4.pdf",
+          "page": 8,
+          "ordinal": 83
+        },
+        {
+          "filename": "gpt-2.pdf",
+          "page": 4,
+          "ordinal": 56
+        },
+        {
+          "filename": "2005.14165v4.pdf",
+          "page": 8,
+          "ordinal": 82
+        },
+        {
+          "filename": "gpt-2.pdf",
+          "page": 4,
+          "ordinal": 58
+        },
+        {
+          "filename": "2005.14165v4.pdf",
+          "page": 5,
+          "ordinal": 49
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 2.106
+    },
+    {
+      "case": "llama",
+      "tested_at": "2026-12-19T04:25:17.301686+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 5589,
+      "claims": {
+        "supported": 2
+      },
+      "cited": [
+        {
+          "filename": "2307.09288v2.pdf",
+          "page": 47,
+          "ordinal": 1014
+        },
+        {
+          "filename": "2307.09288v2.pdf",
+          "page": 4,
+          "ordinal": 56
+        },
+        {
+          "filename": "2307.09288v2.pdf",
+          "page": 5,
+          "ordinal": 65
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 2.618
+    },
+    {
+      "case": "ln",
+      "tested_at": "2026-12-19T04:24:34.190093+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 3328,
+      "claims": {
+        "supported": 1,
+        "anchored": 1
+      },
+      "cited": [
+        {
+          "filename": "gpt-2.pdf",
+          "page": 4,
+          "ordinal": 58
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 1.158
+    },
+    {
+      "case": "lora",
+      "tested_at": "2026-12-19T04:25:11.580470+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 4674,
+      "claims": {
+        "supported": 2
+      },
+      "cited": [
+        {
+          "filename": "2106.09685v2.pdf",
+          "page": 1,
+          "ordinal": 4
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 2.154
+    },
+    {
+      "case": "negative",
+      "tested_at": "2026-12-19T04:24:16.371621+00:00",
+      "mode": "insufficient",
+      "validated": false,
+      "elapsed_ms": 1148,
+      "claims": {
+        "abstain": 1
+      },
+      "cited": [],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 1.102
+    },
+    {
+      "case": "optimizer",
+      "tested_at": "2026-12-19T04:23:51.920766+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 2484,
+      "claims": {
+        "supported": 1
+      },
+      "cited": [
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 7,
+          "ordinal": 99
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 1.154
+    },
+    {
+      "case": "rag",
+      "tested_at": "2026-12-19T04:24:22.186011+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 5738,
+      "claims": {
+        "supported": 3
+      },
+      "cited": [
+        {
+          "filename": "2005.11401v4.pdf",
+          "page": 3,
+          "ordinal": 64
+        },
+        {
+          "filename": "2005.11401v4.pdf",
+          "page": 3,
+          "ordinal": 53
+        },
+        {
+          "filename": "2005.11401v4.pdf",
+          "page": 3,
+          "ordinal": 51
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 1.378
+    },
+    {
+      "case": "ref11",
+      "tested_at": "2026-12-19T04:23:57.007313+00:00",
+      "mode": "bibliography",
+      "validated": true,
+      "elapsed_ms": 70,
+      "claims": {},
+      "cited": [
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 10,
+          "ordinal": 183
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": null
+    },
+    {
+      "case": "scan",
+      "tested_at": "2026-12-19T04:24:37.529293+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 3253,
+      "claims": {
+        "supported": 1
+      },
+      "cited": [
+        {
+          "filename": "attention-v1-scan-local.pdf",
+          "page": 7,
+          "ordinal": 141
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 1.28
+    }
+  ],
+  "reader": {
+    "views": {
+      "guide-version": {
+        "guideOverflow": 0,
+        "pageOverflow": 0,
+        "width": 1536
+      },
+      "guide-phone": {
+        "guideOverflow": 0,
+        "pageOverflow": 0,
+        "width": 390
+      },
+      "guide-method": {
+        "guideOverflow": 0,
+        "pageOverflow": 0,
+        "width": 1536
+      },
+      "guide-architecture": {
+        "guideOverflow": 0,
+        "pageOverflow": 0,
+        "width": 1536
+      },
+      "guide-metrics": {
+        "guideOverflow": 0,
+        "pageOverflow": 0,
+        "width": 1536
+      }
+    },
+    "links": 7,
+    "trips": [
+      {
+        "pageNumber": 1,
+        "active": "4",
+        "top": 0,
+        "after": 0,
+        "delta": 0
+      },
+      {
+        "pageNumber": 3,
+        "active": "2",
+        "top": 1587,
+        "after": 1587,
+        "delta": 0
+      }
+    ],
+    "pairedPages": true,
+    "markdown": true,
+    "phoneHighlight": {
+      "width": 260,
+      "left": 48,
+      "right": 57
+    },
+    "mobileSwitch": true,
+    "logout": true
+  }
+}

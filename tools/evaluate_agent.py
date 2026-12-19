@@ -269,6 +269,12 @@ def evaluate(key):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cases", nargs="*")
+    ap.add_argument("--name", help="Save a new named run separately from the initial 19 scenarios")
     args = ap.parse_args()
+    if args.name:
+        if not re.fullmatch("[a-z0-9]{1,32}", args.name):
+            ap.error("Use a short lowercase alphanumeric name")
+        OUT = OUT.with_name("qa-" + args.name)
+        OUT.mkdir(exist_ok=True)
     for name in args.cases or list(CASES):
         evaluate(name)

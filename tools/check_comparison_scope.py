@@ -98,8 +98,16 @@ def execute():
     version = signature()
     batch = selection()
     subset = hashlib.sha256("\n".join(x[0] for x in batch).encode()).hexdigest()
-    output = private / "contrasts" / version / subset
+    # Keep paths below the legacy Windows limit. The manifest checks both
+    # full identities before any cached completion is used.
+    short_id = hashlib.sha256((version + subset).encode()).hexdigest()[:24]
+    output = private / "contrasts" / short_id
     output.mkdir(parents=True, exist_ok=True)
+    identity = output / "identity.json"
+    keys = {"python_sha256": version, "subset_sha256": subset}
+    if identity.exists() and json.loads(identity.read_text(encoding="utf8")) != keys:
+        raise ValueError("Cached source or selection has changed")
+    identity.write_text(json.dumps(keys, indent=2), encoding="utf8")
     items = []
     print("Paired review:", len(batch), len({x[1] for x in batch}), subset, flush=True)
     for n, (qid, paper, query, group, annotation_count, gold) in enumerate(batch):

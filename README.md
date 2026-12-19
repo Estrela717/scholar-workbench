@@ -6,7 +6,9 @@
 
 **参赛者**　曲珈莹，云南大学人工智能专业，2025 级。个人作品。省赛版本获本届同赛道三等奖，源码曾在 GitHub 公开。国赛分支为 `national/2026-research-agent`。迭代范围见[版本说明](docs/publication-status.json)，参赛信息见[项目资料](docs/participant.json)。
 
-[功能与复测](docs/verification.md) · [评审环境](docs/online-review.md) · [实验摘要](docs/benchmarks/README.md) · [视频制作记录](media/README.md)
+[功能与复测](docs/verification.md) · [评审环境](docs/online-review.md) · [实验摘要](docs/benchmarks/README.md) · [国赛复测数据](docs/benchmarks/national.json) · [视频制作记录](media/README.md)
+
+**如何检查回答**　在 1,309 道可对齐的 QASPER 题目中，前八段检索命中 1,137 题。另按固定规则抽取 120 题观察生成后的引用，国赛版本有 52/80 道可回答题的引文命中标注，31/40 道无答案题明确拒答。与首轮相比，分别少 2 题、多 3 题。两项实验有重叠，使用公开样本。核对出处时仍需判断原句是否支持整条陈述。详情见[逐轮对比](docs/benchmarks/README.md#国赛复测)。
 
 ## 从这里开始
 

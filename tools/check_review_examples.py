@@ -185,11 +185,19 @@ def check(port):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8776)
+    parser.add_argument(
+        "--round", type=int, choices=range(1, 5), help="Save a numbered run without replacing an earlier one."
+    )
     args = parser.parse_args()
-    rows = check(args.port)
     dest = ROOT / "artifacts/national/review-examples.json"
+    if args.round:
+        dest = dest.parent / "review-repeats" / f"{args.round:02}.json"
+        if dest.exists():
+            parser.error("Existing numbered run. Use another working copy to preserve prior results.")
+    rows = check(args.port)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+    with dest.open("x" if args.round else "w", encoding="utf8", newline="\n") as output:
+        output.write(json.dumps(rows, ensure_ascii=False, indent=2) + "\n")
     passed = sum(r["passed"] for r in rows)
     print(f"{passed}/{len(rows)}", dest.name)
     if passed != len(rows):

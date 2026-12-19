@@ -12,6 +12,15 @@
 
 隔离评审库仅预置获授权再分发的样本，具体见[评审环境](online-review.md)。在该库可选 BERT 和 XLNet 体验证据夹、问答与综述。上传原件、扫描件和目录验收在本机个人版进行。
 
+### 在评审库里用同一问题查三处原文
+
+1. 打开文献问答，点“无答案问题”，确认已匹配两篇，再点“提问”。先核对句末引用，再看“补查段落”。补查给出阅读位置，不能把所有候选段都当成已采纳的证据。
+2. 在 [P18-2124](https://aclanthology.org/P18-2124/) 一行点“构造方法”，读 PDF 第 3 页的众包约束。再点“能力要求”，读第 1 页摘要中判断依据和放弃作答的条件。点版本标记，可在第 2 页核实作者给数据集使用的名称。每次检索的证据号可能改变，以文件和页码为准。
+3. 点“断词处”“可能续文”或证据栏中的相邻页按钮。跨页候选各用原页坐标，页脚、脚注和版权信息不写入合成引文。点“打开完整原文”后用阅读区的返回键回问答页。未发送的追问只在当前页面内存中保留，导出记录不包含该草稿。
+4. 新问题中把示例的版本号改为 9.7，再次提问。检查本轮原文是否找到该版本。不要将“本次摘录无法核实”解读为证明这个版本在世界上不存在。
+
+再试“引用评价”和“归一化”。前者回到 [ALCE](https://aclanthology.org/2023.emnlp-main.398/) 第 2 页，区分一级评价维度和引用质量的下属指标。后者回到 [LLaMA](https://arxiv.org/abs/2302.13971v1) 第 3 页，同时核对方法名称及其相对于子层的位置。
+
 ## 六个模块的复核点
 
 | 模块 | 操作与判据 | 对应代码或测试 |
@@ -93,7 +102,7 @@ npm run test:figures
 & $py -X utf8 tools/verify_reading.py --audit
 & $py -X utf8 tools/verify_visual.py
 & $py -X utf8 tools/verify_writing.py
-& $py -X utf8 tools/evaluate_agent.py
+& $py -X utf8 tools/evaluate_agent.py --name finalguard
 & $py -X utf8 tools/verify_discovery.py
 ```
 
@@ -124,7 +133,11 @@ node tools/check_loading.mjs split
 & $py -X utf8 tools/translate_review.py
 & $py -X utf8 tools/verify_public.py
 npm run test:review
+& $py -X utf8 tools/check_review_examples.py
+node tools/check_reader_return.mjs
 ```
+
+八个示例从 `src/review-examples.json` 读取，检查条件只在测试程序中。审核的是已显示的陈述与引用的文件指纹、页码和预期词语，另核对无依据问题的返回状态。本机分配的文档 ID 和评审凭据不会写入结果。需要逐轮保留时，在干净的工作区依次使用 `--round 1` 到 `--round 4`。未通过会返回非零退出码，失败记录也保存在 `artifacts/national/review-repeats`。浏览器测试检查键盘定位、相邻页、桌面与手机宽度的 PDF 返回、草稿和 Markdown 导出。自定义本地端口时分别用 `--port` 和环境变量 `REVIEW_PORT`。
 
 Docker 的复测使用新的命名卷，先按 [README](../README.md) 启动并安装可选权重。然后执行 `& $py -X utf8 tools/verify_container.py --port 8780 --formulas`。这个命令会实际上传两份论文。重复验证已有库时可用 `--profile rerun`。恢复包只限本机备份，需把它解压到新的短路径再测试。
 
@@ -142,14 +155,17 @@ foreach ($archive in 'qasper-train-dev-v0.3.tgz','qasper-test-and-evaluator-v0.3
 & $py -X utf8 tools/tune_retrieval.py
 & $py -X utf8 tools/qasper_bench.py dev --cross
 & $py -X utf8 tools/qasper_agent.py dev --name check
+& $py -X utf8 tools/check_comparison_scope.py
 & $py -X utf8 tools/qasper_index.py test
 & $py -X utf8 tools/qasper_bench.py test --cross
 & $py -X utf8 tools/qasper_agent.py test --name reproduce
 ```
 
-上述命令以当前版本新建 `reproduce` 运行。首次测试 `frozen` 使用提交 `fec2abe`，同题复测 `replicate` 使用 `2d1224d`。如需逐版本重演，请将对应版本分别导出到空目录，在各自的环境与索引中执行最后一行并替换运行名。运行名只指定文件，不能切换代码。两个版本的检索权重相同。开发阶段的四组结果则来自不同的调试版本。
+额外的配对检查先排除参与开发的 42 篇论文，再按语言限定、比较和最优水平等问法筛选其余开发集。每题各运行一次关闭和开启限定条件核查的完整流程，交替安排先后顺序。开关包括语言问题提示、范围与方向检查、缺失范围提示。按题目和标注绑定的正文集合比较，单列有争议或缺失正文的题目。此检查使用本地缓存，须在独立 Python 进程运行。它只能诊断这类问题，不用于估计普通问答的总体准确率。
 
-`qasper_agent.py test --preview` 可以先打印固定样本摘要。每篇最多一题，按公开标注一致性分层。初始生成、证据重查和最终显示是不同阶段。标注可回答与否不会传给系统。模型生成存在波动，原始的最终结果存于[引用诊断](benchmarks/citations.json)。若反复执行，同名运行读取本机断点且核对后端签名。需要重测时改为新名称，保留第一次结果。
+上述命令以当前版本新建 `reproduce` 运行。首次测试 `frozen` 使用提交 `fec2abe`，同题复测 `replicate` 使用 `2d1224d`，国赛复测 `finalguard` 使用 `bc1b928` 的后端。如需逐版本重演，请将对应版本分别导出到空目录，在各自的环境与索引中执行最后一行并替换运行名。运行名只指定文件，不能切换代码。三轮使用相同的检索权重。开发阶段另有六组结果，来自不同的调试版本。
 
-`tools/publish_metrics.py --build` 用于作者在完整实验工作区整理发布件，需要历次开发阶段和恢复验证的本地记录。普通复核只需 `--verify`。可见测试、数据与代码边界见[实验摘要](benchmarks/README.md)。
+`qasper_agent.py test --preview` 可以先打印固定样本摘要。每篇最多一题，按公开标注一致性分层。初始生成、证据重查和最终显示是不同阶段。标注可回答与否不会传给系统。模型生成存在波动，前两轮结果存于[引用诊断](benchmarks/citations.json)，第 3 轮和配对检查见[国赛复测记录](benchmarks/national.json)。若反复执行，同名运行读取本机断点且核对后端签名。需要重测时改为新名称，保留第一次结果。
+
+`tools/publish_metrics.py --build` 用于作者在完整实验工作区整理发布件，需要历次开发阶段和恢复验证的本地记录。`--update-national` 会先检查五个旧文件，再新增或更新本次观测，保留旧实验不变。普通复核只需 `--verify`。可见测试、数据与代码边界见[实验摘要](benchmarks/README.md)。
 

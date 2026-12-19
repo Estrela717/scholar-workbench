@@ -229,7 +229,14 @@ def browser_receipt():
     }
 
 
-FILES = ("retrieval.json", "retrieval-items.jsonl", "citations.json", "public-samples.json", "graph.json")
+HISTORICAL = (
+    "retrieval.json",
+    "retrieval-items.jsonl",
+    "citations.json",
+    "public-samples.json",
+    "graph.json",
+)
+FILES = (*HISTORICAL, "national.json")
 UNSAFE = re.compile(
     r"(?:[a-z]:[\\/]|/users/|/home/|@[\w.-]+\.[a-z]+|(?:^|[^a-z])(?:bearer\s|sk-[a-z0-9_-]{16,}|ghp_\w+)|"
     r'"(?:password|user|token|access_token|api_key|cookie|session|notes|text|quote|prompt|query|answer|run_id|doc_id)"\s*:\s*")',
@@ -241,9 +248,6 @@ def validate(header, rows, verdict, samples):
     for filename, sha in header["retrieval_sha256"].items():
         ensure(filename in {"rerank.py", "retrieval.py"}, "Unexpected retrieval source")
         ensure(digest((ROOT / "app" / filename).read_bytes()) == sha, f"Retrieval code changed: {filename}")
-    app_sha = digest(b"".join(f.read_bytes() for f in sorted((ROOT / "app").glob("*.py"))))
-    if app_sha != verdict["replication"]["python_sha256"]:
-        print("WARNING: current backend differs from the replication. Use the recorded revision to rerun.")
     ensure(header["columns"] == METRICS and header["methods"] == METHODS, "Unexpected evaluation protocol")
     ensure(header["seed"] == 20261219 and header["replicates"] == 2000, "Different bootstrap plan")
     ensure(len({r["id"] for r in rows}) == len(rows), "Duplicate question IDs")
@@ -336,12 +340,191 @@ def validate_public(samples):
     )
 
 
+def current_release():
+    """Allowlist numerical fields. Never export a raw answer, PDF passage, run ID or cookie."""
+    test = diagnostic("finalguard")
+    dev = {}
+    for label in ["sections", "finalguard"]:
+        row = local("qasper-agent-dev-" + label)
+        dev[label] = {
+            **pick(row, "selection source_sha256 split subset_sha256 python_sha256 model embedding summary"),
+            "items": [
+                pick(
+                    item,
+                    "question_id paper stratum mode seconds has_claim has_supported explicit_abstention "
+                    "withdrawn retrieved_gold cited_gold all_citations_in_gold n_citations n_hit",
+                )
+                for item in row["items"]
+            ],
+        }
+    matched = local("qasper-qualifiers")
+    paired_rows = []
+    for item in matched["items"]:
+        row = pick(item, "paper question_id group annotations")
+        for k in ("off", "on"):
+            labels = "mode has_claim has_supported abstained withdrawn passes"
+            # Missing or disputed reference sets have no headline citation measure.
+            if row["group"] == "text":
+                labels += " cited_gold all_citations_in_gold"
+            row[k] = pick(item[k], labels)
+        paired_rows.append(row)
+
+    def prompts(rows):
+        return [
+            {
+                **pick(r, "example mode accepted_claims references_intact passed"),
+                "fields": [pick(g, "paper page match") for g in r["fields"]],
+            }
+            for r in rows
+        ]
+
+    review = prompts(local("review-repeats/01"))
+    repeats = [prompts(local(f"review-repeats/{i:02}")) for i in range(2, 5)]
+    reader = read(ROOT / "output/national-qa/reader-return/guide-checks.json")
+    ensure(not reader["errors"] and reader["blockedExternal"] == 0, "Reader test failed")
+    return {
+        "backend": "bc1b928",
+        "test": test,
+        "dev": dev,
+        "paired": {
+            **pick(matched, "python_sha256 subset_sha256 source_sha256 model embedding"),
+            "items": paired_rows,
+        },
+        "review": review,
+        "review_repeats": repeats,
+        "scenarios": [
+            traces("qa-finalguard/" + p.stem) for p in sorted((LOCAL / "qa-finalguard").glob("*.json"))
+        ],
+        "reader": pick(reader, "views links trips pairedPages markdown phoneHighlight mobileSwitch logout"),
+    }
+
+
+def validate_release(header, original, public, final):
+    app_sha = digest(b"".join(f.read_bytes() for f in sorted((ROOT / "app").glob("*.py"))))
+    if app_sha != final["test"]["python_sha256"]:
+        print("WARNING: backend differs from national run. Use the recorded revision to reproduce.")
+    test = final["test"]
+    ensure(test["subset_sha256"] == original["subset_sha256"], "Final sample mismatch")
+    ensure(
+        (test["model"], test["embedding"]) == (original["model"], original["embedding"]), "Different models"
+    )
+    validate_diagnostic(header, test)
+    after = final["dev"]["finalguard"]
+    for record in final["dev"].values():
+        ensure(
+            record["split"] == "dev"
+            and record["subset_sha256"] == original["dev"]["repair"]["subset_sha256"],
+            "Dev set mismatch",
+        )
+        ensure(
+            dict(Counter(x["stratum"] for x in record["items"])) == COUNTS["dev"],
+            "Incorrect development group sizes",
+        )
+        ensure(summarize(record["items"]) == record["summary"], "Incorrect development totals")
+        ensure(
+            digest("\n".join(x["question_id"] for x in record["items"]).encode()) == record["subset_sha256"],
+            "Development IDs differ",
+        )
+    pairs = final["paired"]
+    ensure(
+        after["python_sha256"] == test["python_sha256"] == pairs["python_sha256"],
+        "Backend changed between final runs",
+    )
+    ensure(after["source_sha256"] == pairs["source_sha256"], "Unexpected split")
+    data = pairs["items"]
+    ensure(len({x["question_id"] for x in data}) == len(data), "Duplicate paired question")
+    ensure(
+        digest("\n".join(x["question_id"] for x in data).encode()) == pairs["subset_sha256"],
+        "Paired IDs differ",
+    )
+    papers = {x["paper"] for x in data}
+    ensure(
+        papers.isdisjoint(x["paper"] for x in after["items"]), "Paired papers overlap the development sample"
+    )
+    text = [x for x in data if x["group"] == "text"]
+    for x in data:
+        for arm in ("off", "on"):
+            status = x[arm]
+            ensure(sum(status[k] for k in ["has_claim", "abstained", "withdrawn"]) == 1, "Unaccounted result")
+            ensure(not status.get("cited_gold") or status["has_claim"], "Implied citation without a claim")
+    transitions = Counter((x["off"]["cited_gold"], x["on"]["cited_gold"]) for x in text)
+    print(
+        "PASS paired comparison:",
+        len(data),
+        "questions on",
+        len(papers),
+        "additional papers,",
+        len(text),
+        "mapped, hits off/on",
+        *[sum(x[k]["cited_gold"] for x in text) for k in ["off", "on"]],
+        "gained/lost",
+        transitions[(False, True)],
+        transitions[(True, False)],
+    )
+    scenarios = final["scenarios"]
+    ensure(
+        len(scenarios) == len(public["probes"])
+        and {x["case"] for x in scenarios} == {x["case"] for x in public["probes"]},
+        "Changed scenarios",
+    )
+    examples = read(ROOT / "src/review-examples.json")
+    rounds = [final["review"], *final["review_repeats"]]
+    ensure(len(rounds) == 4, "Unexpected review round count")
+    for index, rows in enumerate(rounds):
+        ensure([x["example"] for x in rows] == [k[0] for k in examples], "Changed review prompts")
+        for base, row in zip(final["review"], rows, strict=True):
+            ensure(
+                [(g["paper"], g["page"]) for g in row["fields"]]
+                == [(g["paper"], g["page"]) for g in base["fields"]],
+                "Changed expected prompt pages",
+            )
+            if not row["passed"]:
+                continue
+            ensure(
+                row["references_intact"] and all(g["match"] for g in row["fields"]), "Review anchor failed"
+            )
+            ensure(
+                (
+                    row["accepted_claims"] > 0
+                    if row["fields"]
+                    else row["mode"] == "insufficient" and not row["accepted_claims"]
+                ),
+                "Review result differs",
+            )
+        print("Review prompt round", index + 1, sum(x["passed"] for x in rows), "/", len(rows))
+    reader = final["reader"]
+    ensure(
+        all(reader[k] for k in ["mobileSwitch", "markdown", "pairedPages", "logout"]),
+        "Reading navigation failed",
+    )
+    ensure(
+        len(reader["trips"]) == 2 and all(abs(t["top"] - t["after"]) <= 8 for t in reader["trips"]),
+        "Return location lost",
+    )
+    ensure(
+        all(v["guideOverflow"] <= 1 and v["pageOverflow"] <= 1 for v in reader["views"].values()),
+        "Guide overflow",
+    )
+    print(
+        "PASS national receipts: scenario checks",
+        sum(x["pass"] for x in scenarios),
+        "/",
+        len(scenarios),
+        "review prompts (same examples repeated)",
+        sum(x["passed"] for rows in rounds for x in rows),
+        "/",
+        sum(len(rows) for rows in rounds),
+    )
+
+
 def generate():
     header, rows = retrieval()
     verdict, samples = citations(), public_tests()
     validate(header, rows, verdict, samples)
     encoded = {}
-    for name, content in zip(FILES, (header, rows, verdict, samples, read(OUT / "graph.json")), strict=True):
+    for name, content in zip(
+        HISTORICAL, (header, rows, verdict, samples, read(OUT / "graph.json")), strict=True
+    ):
         if name.endswith(".jsonl"):
             data = "".join(json.dumps(r, separators=(",", ":"), allow_nan=False) + "\n" for r in content)
         else:
@@ -352,8 +535,26 @@ def generate():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, binary in encoded.items():
         (OUT / name).write_bytes(binary)
+    update_release(check_history=False)
+
+
+def update_release(check_history=True):
+    if check_history:
+        # Preserve the original observations byte-for-byte. Re-running the
+        # experiments on the current version should not rewrite history.
+        manifest = (OUT / "SHA256SUMS").read_text().splitlines()
+        for i, name in enumerate(HISTORICAL):
+            ensure(
+                manifest[i] == f"{digest((OUT / name).read_bytes())}  {name}",
+                "Historic record changed: " + name,
+            )
+    obj = current_release()
+    validate_release(read(OUT / HISTORICAL[0]), read(OUT / HISTORICAL[2]), read(OUT / HISTORICAL[3]), obj)
+    data = json.dumps(obj, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+    ensure(not UNSAFE.search(data), "Private fields found in national run")
+    (OUT / FILES[-1]).write_bytes(data.encode("utf8"))
     (OUT / "SHA256SUMS").write_bytes(
-        "".join(f"{digest(data)}  {name}\n" for name, data in encoded.items()).encode()
+        "".join(f"{digest((OUT / name).read_bytes())}  {name}\n" for name in FILES).encode()
     )
 
 
@@ -362,13 +563,14 @@ def verify():
     ensure(len(lines) == len(FILES), "Manifest length")
     for line, name in zip(lines, FILES, strict=True):
         ensure(line == f"{digest((OUT / name).read_bytes())}  {name}", f"Changed receipt: {name}")
-    header, rows, verdict, samples, graph_path = (OUT / name for name in FILES)
+    header, rows, verdict, samples, graph_path, current = (OUT / name for name in FILES)
     validate(
         read(header),
         [json.loads(s) for s in rows.read_text(encoding="utf8").splitlines()],
         read(verdict),
         read(samples),
     )
+    validate_release(read(header), read(verdict), read(samples), read(current))
     from check_influence import main as check_graph
 
     ensure(len(read(graph_path)["edges"]) == read(samples)["graph"]["edges"], "Graph edge count differs")
@@ -384,6 +586,14 @@ if __name__ == "__main__":
     mode.add_argument(
         "--build", action="store_true", help="Rebuild after running all the experiments on this machine"
     )
-    if cli.parse_args().build:
+    mode.add_argument(
+        "--update-national",
+        action="store_true",
+        help="Refresh final results without changing earlier records",
+    )
+    args = cli.parse_args()
+    if args.build:
         generate()
+    elif args.update_national:
+        update_release()
     verify()
