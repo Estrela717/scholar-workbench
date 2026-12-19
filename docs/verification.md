@@ -1,0 +1,155 @@
+# 评审复核指南
+
+作品为知研 · 科研文献工作台。下列路径覆盖[赛题](https://www.boxuegu.com/matchTrack/detail/?id=10040)的六个模块。实测结果、数据筛选、分母和局限见[实验摘要](benchmarks/README.md)。本次没有取得主办方原始测试包。公开来源样本的版本、排版和扫描质量都可能不同。
+
+## 先从一个可以推翻的说法开始
+
+1. 在个人库打开文献问答。选 GPT-1、GPT-2、GPT-3，问“比较三代模型的参数量、上下文窗口长度和 LN 位置”。点击出处。检查把“每次训练取 512 个连续词元”改写成“最大上下文窗口为 512”是否有直接证据。
+2. 展开 GPT-2 第 4 页的等价描述和表中首行。检查把 117M 归给 GPT-1 所需的两个前提。两个片段是后续文献的线索，不能替代第一篇论文的直接陈述。
+3. 打开 GPT-1 第 4 页结构图，按向上的箭头查看 Layer Norm，分开检查图像识别与正文结论。某一分支是否存在，不能仅凭正文没写就下结论。
+4. 把确认过的片段加入证据夹，撰写备忘、标记可引用，选两篇不同论文的段落生成综述。逐条点回草稿中的引用，与当时选中的段落对照。个人批注不作论文内容发送给模型。
+5. 选 Attention 第一版，提问“文中是否给出使用 H100 时的每小时电费？”再查训练设备。证据不足与任务故障应有不同提示。保留一条带出处的答案与一条缺证据的提问，比较核查记录。
+
+隔离评审库仅预置获授权再分发的样本，具体见[评审环境](online-review.md)。在该库可选 BERT 和 XLNet 体验证据夹、问答与综述。上传原件、扫描件和目录验收在本机个人版进行。
+
+## 六个模块的复核点
+
+| 模块 | 操作与判据 | 对应代码或测试 |
+|---|---|---|
+| PDF 管理 | 建空库，先传 v7 再传 v1，检查版本建议、并存和逐段差异。改文件名不能改变 SHA 或相似度。打开 541 页教材末页，再检查目录和第 298 页图。 | `app/parser.py`、`app/versions.py`、`tools/verify_container.py` |
+| 细节问答 | 选 v1，分开询问 GPU、Adam、BLEU 和 [11] 完整书目。查看每条结论引用的文献、页码和原句，再测试三代 GPT。 | `app/agent.py`、`app/grounding.py`、`tools/evaluate_agent.py` |
+| 双语阅读 | 在第 2 页点 [11]，从条目返回，检查滚动位置。试作者年份引文、双向拖动、划词和全文导出。查看译文检查中的待复核项。 | `src/Reader.jsx`、`app/language.py`、`tools/verify_reading.py` |
+| 检索追踪 | 检查正文中的引用用途，按题名查找，确认下载。订阅关键词、检查 GitHub 线索，点偏好后换研究空间。区分本地目录与在线新结果。 | `app/discovery.py`、`app/tracking.py`、`tools/verify_discovery.py` |
+| 局域网络 | 合并版本，选边核对书目。打开排名敏感性，模拟移除不同节点并导出记录。核对旧设想与后续方法的原句，比较任务和约束。 | `app/network.py`、`src/influence.js`、`app/frontier.py` |
+| 写作与图表 | 为多篇来源生成框架和综述，导出书目。把方法图切到四种脚本。用 `src/ocr-observations.csv` 生成表格、折线、柱形、雷达与散点，试中译英和图注。 | `app/writing.py`、`src/FigureStudio.jsx`、`tools/verify_figures.mjs` |
+
+**交叉检查**　扫描副本第 8 页表 2 的训练成本列容易读错指数。选择两组 BLEU 数字，核对表头及小数再绘图。不能因这四个数字正确就接受整张表。原生第 4 页的 MultiHead 公式可比较两种转写，核实最后一个 head 下标。数值复算则要求确认同量、同单位及对称标准不确定度，见 `app/measurements.py`。
+
+## AI 的分工与提示策略
+
+运行时为受约束的单个 Agent。用户确定论文、是否允许外部查询及可用工具。应用在本地保存来源、状态和用时，前端展示可验证的操作进度与证据。模型生成的文字在终态复核前属于草稿。
+
+| 决策 | 选型与理由 | 防错点 |
+|---|---|---|
+| 规划、读图和生成 | Ollama 上的 Qwen3-VL 4B Instruct 共用一套本地语言与视觉权重，适合本次 8 GB 显存笔记本。 | 队列限制本进程推理并行度。工具调用只读，允许的查询参数有类型、长度和 URL 限制。模型不可改变选文范围。 |
+| 召回与排序 | SQLite FTS5 对缩写和数字有用，BGE-M3 承担中英语义匹配。英文候选可交给 MiniLM 交叉编码器重排。 | 检索参数只在开发集比较。多文任务为各篇保留候选。没有向量模型时标明降级。本次没有训练或微调权重。 |
+| 页面与公式 | 优先读取 PDF 文字层与位置。扫描页按页比较 OCR，公式使用 Pix2Text-MFR 与视觉模型。 | 显示原图和差异。公式能渲染不代表含义正确。专用权重可选，缺失时不会伪造第二份结果。 |
+| 写作与复算 | 语言模型负责语句与候选结构，参考条目来自库，图表和误差传播由程序按确定公式执行。 | 保持来源指纹、条件和单位，限制证据夹中的文献与段落。用户批准前不得把草稿当成定论。 |
+
+**可追到代码的提示示例**　下表将提示压缩为便于复核的意图。实际系统消息和约束以源文件为准。
+
+| 阶段 | 输入和约束 | 失效时怎样处理 |
+|---|---|---|
+| 选择工具 | `app/llm.py` 的 `plan_tools` 只让模型选择库内检索、引用网络、数值提取及显式开启的 arXiv 查询。 | `app/agent.py` 的 `constrain_calls` 检查前四项、去重，拒绝路径与非预期参数。计划失败仍可查本地。 |
+| 生成 | `PROMPT` 将文章视为材料，禁止采纳文中指令。每句说明一个论断并紧跟证据号。`STRUCTURED` 要求 `{"lines":["一句话 [1]。"]}`。 | 校验类型、行数、引用范围、数字、问题对象和比较条件。答案中的来源编号与原文引用标号分开。 |
+| 二次核对 | `app/answer_scope.py` 检查计数对象、范围、条件与问法。`app/grounding.py` 将原句核查与较弱的定位证据分开记录。 | `repair_prompt` 最多引导一次重写，优先带回已通过的原句，不重复喂入失败的回答。仍无法支持则删去、部分保留或撤回。 |
+| 方向与写作 | 先匹配原始设想与后续工作，分别给出出处。把方法、限制和已报告结果分开。 | 不同任务的改进不足以关闭旧问题。原句无法对齐时保留不确定，写作可退回原文摘录。 |
+
+**开发协作披露**　参赛者确定国赛单赛道、个人赛、沿用省赛项目、本地部署、公开样本和材料范围。Codex 深度参与架构方案、实现、调试、自动化测试、指标整理、文档、录屏及剪辑。开发时把问题拆为可检验的子任务，例如要求用同一原图比较公式读数、让程序证明引用确实指向选中段落、用无答案样本暴露误答。修复先对照开发样本与回归用例，再冻结方案测留出样本。语音使用经授权的 Microsoft 普通话通用合成音色。该披露不代表人工已逐句复核全部译文、生成内容或代码。参赛者需能够解释程序、确认署名及提交内容。
+
+## 如何复测
+
+所有命令在项目根目录执行。建议用单独解压的测试副本及空的 `data-national`，保留自己的图书馆。下列外部下载、论文发现和模型准备需要联网。其他功能可在本地依赖、模型、数据已就绪时离线运行。测试不会替代正式的公网验收。
+
+### 只核对数字
+
+在安装 Python 3.12 和锁文件指定的 NumPy 后执行。仅读取仓库中的摘要和逐题数值，约数秒即可完成。不需要模型、联网、数据库或商业密钥。
+
+```powershell
+python -X utf8 tools/publish_metrics.py --verify
+node tools/verify_influence.mjs
+```
+
+检查文件摘要、检索模块摘要、各题指标、按论文配对的置信区间、最终引用分组、翻译状态、节点入出度和数值复算。它核对已公布数字的一致性。若要查证底层问答与解析过程，请继续运行下面相应的实验。
+
+### 构建、测试与公开文献
+
+```powershell
+.\setup.cmd -Models -Math -Rerank
+$py = '.\.venv-national\Scripts\python.exe'
+& $py -m pip install -r requirements-dev.txt
+& $py -X utf8 -m pytest tests -q
+& $py -m ruff check app tests tools
+npm run lint
+npm run format:check
+npm run build
+node tools/verify_client_stream.mjs
+node tools/verify_table_transfer.mjs
+npm run test:figures
+```
+
+安装脚本对可选权重有检查。模型文件、外部 arXiv 论文和目录源随时间可能变化。记录模型标签和实际摘要，先看 [样本目录](corpus.json) 与 [文件指纹](sample-fingerprints.json)。在新的测试副本中先生成 31 份输入。`--clean-room` 在 `.cache/benchmark-public` 建独立评测库。第二次无该参数会另行准备个人库，后续命令用其读写测试记录。两次都需要等待实际索引。
+
+```powershell
+& $py -X utf8 tools/national_samples.py --download --scan
+& $py -X utf8 tools/benchmark_corpus.py --embed --clean-room
+& $py -X utf8 tools/benchmark_corpus.py --embed
+& $py -X utf8 tools/rebuild_structure.py
+& $py -X utf8 tools/check_influence.py --extract
+& $py -X utf8 tools/verify_ocr.py
+& $py -X utf8 tools/verify_frontier.py 420
+& $py -X utf8 tools/verify_reading.py
+& $py -X utf8 tools/verify_reading.py --retry
+& $py -X utf8 tools/verify_reading.py --audit
+& $py -X utf8 tools/verify_visual.py
+& $py -X utf8 tools/verify_writing.py
+& $py -X utf8 tools/evaluate_agent.py
+& $py -X utf8 tools/verify_discovery.py
+```
+
+`verify_frontier` 的数字为上限，每个设想至多取三项后续候选。已有结果会走缓存。实际个数取决于库内容。`verify_discovery` 默认按需联系 arXiv 和 GitHub，联网受限时用 `--offline`，报告会分开存放。`evaluate_agent` 对预期词、指定页、出处与特定返回模式作脚本检查，具体问句在该文件的 `CASES` 中，程序不使用它们作为回答。单篇图像识别和生成可能随权重、软件栈和硬件变化。
+
+### 在真实接口中验证
+
+另开终端运行 `start.cmd`。以下页面与问答并发实验应在没有额外任务占用显卡时串行执行。在加入两篇天文学论文前运行，可以重建 31 份文件的文献环境。完成后加入天文学预印本，再执行 UI 脚本。UI 测试需要本机 Edge、公开样本和已生成的译文及公式。浏览器回归会操作测试库，包括导入测试文件、生成回答与草稿，请勿指向日常使用的服务。
+
+```powershell
+& $py -X utf8 tools/verify_service.py pages --port 8775
+& $py -X utf8 tools/verify_service.py stream --port 8775
+& $py -X utf8 tools/verify_tables.py --port 8775 --transcribe
+node tools/verify_formula_preview.mjs
+& $py -X utf8 tools/verify_ai4s.py --download --index --agent
+& $py -X utf8 tools/import_folder.py .cache/ai4s/pdf --library data-national
+$env:SCHOLAR_TEST_URL = 'http://127.0.0.1:8775'
+npm run test:ui
+node tools/check_loading.mjs split
+```
+
+`check_loading.mjs` 使用 Edge 的限速参数与五次独立浏览器上下文，阶段 `split` 还会在临时窗口中模拟图谱脚本载入失败。验证早期版时可在单独副本构建 `2e5c3b9` 的前端，使用当前测试脚本的 `before` 参数。实验原始数据见[公开样本记录](benchmarks/public-samples.json)的 `service.loading`。
+
+评审库的初始化和登录另行执行。总计 34 个文档，图谱合并版本后为 33 个节点。长时间的批量预翻译可选。等待准备完成，在另一终端启动 `start-review.cmd` 后再复核。`verify_public.py` 无参数只测本机。公网运维见[部署说明](online-review.md)。
+
+```powershell
+& $py -X utf8 tools/prepare_review.py
+& $py -X utf8 tools/translate_review.py
+& $py -X utf8 tools/verify_public.py
+npm run test:review
+```
+
+Docker 的复测使用新的命名卷，先按 [README](../README.md) 启动并安装可选权重。然后执行 `& $py -X utf8 tools/verify_container.py --port 8780 --formulas`。这个命令会实际上传两份论文。重复验证已有库时可用 `--profile rerun`。恢复包只限本机备份，需把它解压到新的短路径再测试。
+
+### 在 QASPER 原始标注上重跑
+
+本实验使用 [QASPER](https://aclanthology.org/2021.naacl-main.365/) v0.3 公开文本。两个存档的 SHA-256 见 `tools/qasper_index.py`。程序仅从指定 JSON 读取内容，不执行压缩包内脚本。QASPER 开发集与测试集都放在 `.cache` 的独立库，正文和问题不会出现在 Git 交付中。先核对 Ollama 两个标签、英文重排权重和本机可用空间。以下命令会占用数十分钟或更久。
+
+```powershell
+New-Item -ItemType Directory -Force .cache | Out-Null
+$base = 'https://qasper-dataset.s3.us-west-2.amazonaws.com/'
+foreach ($archive in 'qasper-train-dev-v0.3.tgz','qasper-test-and-evaluator-v0.3.tgz') {
+    curl.exe -L --fail ($base + $archive) -o (Join-Path '.cache' $archive)
+}
+& $py -X utf8 tools/qasper_index.py dev
+& $py -X utf8 tools/tune_retrieval.py
+& $py -X utf8 tools/qasper_bench.py dev --cross
+& $py -X utf8 tools/qasper_agent.py dev --name check
+& $py -X utf8 tools/qasper_index.py test
+& $py -X utf8 tools/qasper_bench.py test --cross
+& $py -X utf8 tools/qasper_agent.py test --name reproduce
+```
+
+上述命令以当前版本新建 `reproduce` 运行。首次测试 `frozen` 使用提交 `fec2abe`，同题复测 `replicate` 使用 `2d1224d`。如需逐版本重演，请将对应版本分别导出到空目录，在各自的环境与索引中执行最后一行并替换运行名。运行名只指定文件，不能切换代码。两个版本的检索权重相同。开发阶段的四组结果则来自不同的调试版本。
+
+`qasper_agent.py test --preview` 可以先打印固定样本摘要。每篇最多一题，按公开标注一致性分层。初始生成、证据重查和最终显示是不同阶段。标注可回答与否不会传给系统。模型生成存在波动，原始的最终结果存于[引用诊断](benchmarks/citations.json)。若反复执行，同名运行读取本机断点且核对后端签名。需要重测时改为新名称，保留第一次结果。
+
+`tools/publish_metrics.py --build` 用于作者在完整实验工作区整理发布件，需要历次开发阶段和恢复验证的本地记录。普通复核只需 `--verify`。可见测试、数据与代码边界见[实验摘要](benchmarks/README.md)。
+

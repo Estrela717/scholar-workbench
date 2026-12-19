@@ -63,8 +63,8 @@ def retrieval():
     return header, rows
 
 
-def citations():
-    test = local("qasper-agent-test-frozen")
+def diagnostic(label):
+    test = local("qasper-agent-test-" + label)
     report = pick(
         test, "selection source_sha256 split subset_sha256 python_sha256 model embedding scope summary"
     )
@@ -76,6 +76,12 @@ def citations():
         )
         for row in test["items"]
     ]
+    return report
+
+
+def citations():
+    report = diagnostic("frozen")
+    report["replication"] = diagnostic("replicate")
     report["dev"] = {
         label: pick(local("qasper-agent-dev-" + label), "subset_sha256 python_sha256 summary")
         for label in ["baseline", "scope", "relation", "repair"]
@@ -102,6 +108,7 @@ def traces(stem):
         **pick(result, "mode validated elapsed_ms"),
         "claims": dict(Counter(c["status"] for c in result["claims"])),
         "cited": [records[k] for k in sorted(records)],
+        "page_neighbors": result["audit"].get("page_neighbors", []),
         "pass": case["check"]["probe_pass"],
         "first_text_s": case["check"]["first_text_s"],
     }
@@ -174,6 +181,9 @@ def public_tests():
             "checked": [pick(r, "repo checked_at") for r in discovery["repositories"]],
         },
         "probes": [traces("qa/" + p.stem) for p in sorted((LOCAL / "qa").glob("*.json"))],
+        "previous_probes": [
+            traces("qa-fec2abe/" + p.stem) for p in sorted((LOCAL / "qa-fec2abe").glob("*.json"))
+        ],
         "writing": writing,
         "plots": {k: pick(v, "columns rows") for k, v in local("figures/summary")["methods"].items()},
         "ai4s": {
@@ -195,12 +205,31 @@ def public_tests():
                 local("review-login"), "tested address protected library indexed pages credits"
             ),
             "docker": local("container"),
+            "docker_restart": local("rerun-check"),
             "recovered": local("restore-check"),
+            "browser": browser_receipt(),
+            "loading": {k: local("loading-" + k) for k in ("before", "split")},
         },
     }
 
 
-FILES = ("retrieval.json", "retrieval-items.jsonl", "citations.json", "public-samples.json")
+def browser_receipt():
+    path = ROOT / "output/national-qa"
+    ui = read(path / "ui/checks-all.json")
+    review = read(path / "review/checks.json")
+    ensure(not ui["errors"] and not review["errors"], "Failed browser check")
+    return {
+        "ui": pick(
+            ui, "browser cases auditJump translation clips authorLinks scrollBackDiff scrolling influence"
+        ),
+        "review": pick(
+            review,
+            "browser views library unauthenticated reported15 historyIsolation clipIsolation crossProfileDeletionStatus graphNodes draftIsolation logout",
+        ),
+    }
+
+
+FILES = ("retrieval.json", "retrieval-items.jsonl", "citations.json", "public-samples.json", "graph.json")
 UNSAFE = re.compile(
     r"(?:[a-z]:[\\/]|/users/|/home/|@[\w.-]+\.[a-z]+|(?:^|[^a-z])(?:bearer\s|sk-[a-z0-9_-]{16,}|ghp_\w+)|"
     r'"(?:password|user|token|access_token|api_key|cookie|session|notes|text|quote|prompt|query|answer|run_id|doc_id)"\s*:\s*")',
@@ -213,10 +242,8 @@ def validate(header, rows, verdict, samples):
         ensure(filename in {"rerank.py", "retrieval.py"}, "Unexpected retrieval source")
         ensure(digest((ROOT / "app" / filename).read_bytes()) == sha, f"Retrieval code changed: {filename}")
     app_sha = digest(b"".join(f.read_bytes() for f in sorted((ROOT / "app").glob("*.py"))))
-    if app_sha != verdict["python_sha256"]:
-        print(
-            "WARNING: current backend differs from the frozen diagnostic. Use the recorded revision to rerun."
-        )
+    if app_sha != verdict["replication"]["python_sha256"]:
+        print("WARNING: current backend differs from the replication. Use the recorded revision to rerun.")
     ensure(header["columns"] == METRICS and header["methods"] == METHODS, "Unexpected evaluation protocol")
     ensure(header["seed"] == 20261219 and header["replicates"] == 2000, "Different bootstrap plan")
     ensure(len({r["id"] for r in rows}) == len(rows), "Duplicate question IDs")
@@ -229,6 +256,18 @@ def validate(header, rows, verdict, samples):
     for key, selected in [("primary", rows), ("fully_textual", [r for r in rows if r["complete"]])]:
         ensure(paired(selected, METHODS) == header[key], f"Bootstrap did not reproduce: {key}")
     print("PASS retrieval means and 95% paired intervals", len(rows), "questions")
+    repeated = verdict["replication"]
+    ensure(repeated["subset_sha256"] == verdict["subset_sha256"], "Different diagnostic samples")
+    ensure(
+        repeated["model"] == verdict["model"] and repeated["embedding"] == verdict["embedding"],
+        "Models changed",
+    )
+    validate_diagnostic(header, verdict)
+    validate_diagnostic(header, repeated)
+    validate_public(samples)
+
+
+def validate_diagnostic(header, verdict):
     items = verdict["items"]
     ensure(header["index"]["sha256"] == verdict["source_sha256"], "Data split mismatch")
     ensure(len({r["paper"] for r in items}) == len(items), "Diagnostic must use one question per paper")
@@ -248,6 +287,9 @@ def validate(header, rows, verdict, samples):
         )
         ensure(not row["cited_gold"] or row["retrieved_gold"], "Cited evidence missing from retrieval")
     print("PASS final citations and abstentions", len(items), "questions")
+
+
+def validate_public(samples):
     docs = samples["corpus"]
     ensure(all(r["indexed"] == r["chunks"] for r in docs.values()), "Incomplete public sample index")
     for report in [samples["translation"], *samples["review_translations"].values()]:
@@ -266,6 +308,24 @@ def validate(header, rows, verdict, samples):
             "AI4S calculation",
         )
     probes = samples["probes"]
+    ensure(
+        {p["case"] for p in probes} == {p["case"] for p in samples["previous_probes"]}, "Different scenarios"
+    )
+    ensure(len(probes) == 19, "Missing scenario checks")
+    speeds = samples["service"]["loading"]
+    ensure(speeds["before"]["profile"] == speeds["split"]["profile"], "Different link profiles")
+    for measurement in speeds.values():
+        rows = measurement["samples"]
+        ensure(
+            len(rows) == 5 and sorted(x["first_row_ms"] for x in rows)[2] == measurement["median_ms"],
+            "Loading median",
+        )
+    ensure(
+        speeds["split"]["recovery"]["returned"] and speeds["split"]["recovery"]["reloaded"], "Module recovery"
+    )
+    ui = samples["service"]["browser"]["ui"]
+    ensure(all(row["width"][0] <= row["width"][1] + 2 for row in ui["cases"]), "Viewport overflow")
+    ensure(samples["service"]["browser"]["review"]["crossProfileDeletionStatus"] == 404, "Profile isolation")
     print(
         "PASS public source counts and conditional calculations",
         len(docs),
@@ -281,7 +341,7 @@ def generate():
     verdict, samples = citations(), public_tests()
     validate(header, rows, verdict, samples)
     encoded = {}
-    for name, content in zip(FILES, (header, rows, verdict, samples), strict=True):
+    for name, content in zip(FILES, (header, rows, verdict, samples, read(OUT / "graph.json")), strict=True):
         if name.endswith(".jsonl"):
             data = "".join(json.dumps(r, separators=(",", ":"), allow_nan=False) + "\n" for r in content)
         else:
@@ -302,13 +362,17 @@ def verify():
     ensure(len(lines) == len(FILES), "Manifest length")
     for line, name in zip(lines, FILES, strict=True):
         ensure(line == f"{digest((OUT / name).read_bytes())}  {name}", f"Changed receipt: {name}")
-    header, rows, verdict, samples = (OUT / name for name in FILES)
+    header, rows, verdict, samples, graph_path = (OUT / name for name in FILES)
     validate(
         read(header),
         [json.loads(s) for s in rows.read_text(encoding="utf8").splitlines()],
         read(verdict),
         read(samples),
     )
+    from check_influence import main as check_graph
+
+    ensure(len(read(graph_path)["edges"]) == read(samples)["graph"]["edges"], "Graph edge count differs")
+    check_graph(False)
 
 
 if __name__ == "__main__":

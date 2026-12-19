@@ -1900,6 +1900,559 @@
   "probes": [
     {
       "case": "architecture",
+      "tested_at": "2026-12-19T00:55:19.958354+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 9749,
+      "claims": {
+        "supported": 3,
+        "abstain": 1
+      },
+      "cited": [
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 2,
+          "ordinal": 30
+        },
+        {
+          "filename": "1810.04805v2.pdf",
+          "page": 3,
+          "ordinal": 50
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 2,
+          "ordinal": 31
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 2.669
+    },
+    {
+      "case": "authors",
+      "tested_at": "2026-12-19T00:53:42.291280+00:00",
+      "mode": "byline",
+      "validated": true,
+      "elapsed_ms": 419,
+      "claims": {
+        "anchored": 4
+      },
+      "cited": [
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 1
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 3
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 2
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 4
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 12
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 13
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 10
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 11
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 6
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 7
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 8
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": null
+    },
+    {
+      "case": "authors_bert",
+      "tested_at": "2026-12-19T00:53:42.354805+00:00",
+      "mode": "byline",
+      "validated": true,
+      "elapsed_ms": 20,
+      "claims": {
+        "anchored": 1
+      },
+      "cited": [
+        {
+          "filename": "1810.04805v2.pdf",
+          "page": 1,
+          "ordinal": 2
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": null
+    },
+    {
+      "case": "bleu",
+      "tested_at": "2026-12-19T00:53:55.324047+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 4522,
+      "claims": {
+        "anchored": 2
+      },
+      "cited": [
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 7,
+          "ordinal": 115
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 1,
+          "ordinal": 14
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 1.444
+    },
+    {
+      "case": "encoder",
+      "tested_at": "2026-12-19T00:54:12.775954+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 17189,
+      "claims": {
+        "supported": 2,
+        "abstain": 1,
+        "anchored": 2
+      },
+      "cited": [
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 2,
+          "ordinal": 30
+        },
+        {
+          "filename": "1810.04805v2.pdf",
+          "page": 3,
+          "ordinal": 50
+        },
+        {
+          "filename": "1810.04805v2.pdf",
+          "page": 1,
+          "ordinal": 11
+        },
+        {
+          "filename": "1810.04805v2.pdf",
+          "page": 2,
+          "ordinal": 12
+        }
+      ],
+      "page_neighbors": [
+        [
+          8,
+          9
+        ]
+      ],
+      "pass": true,
+      "first_text_s": 2.174
+    },
+    {
+      "case": "fig",
+      "tested_at": "2026-12-19T00:54:56.471793+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 7831,
+      "claims": {
+        "supported": 2
+      },
+      "cited": [
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 3,
+          "ordinal": 38
+        },
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 4,
+          "ordinal": 45
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 0.956
+    },
+    {
+      "case": "gan",
+      "tested_at": "2026-12-19T00:54:48.530273+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 15577,
+      "claims": {
+        "supported": 1,
+        "anchored": 1
+      },
+      "cited": [
+        {
+          "filename": "UnderstandingDeepLearning_02_09_26_C.pdf",
+          "page": 298,
+          "ordinal": 4613
+        },
+        {
+          "filename": "UnderstandingDeepLearning_02_09_26_C.pdf",
+          "page": 297,
+          "ordinal": 4608
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 4.599
+    },
+    {
+      "case": "gpt",
+      "tested_at": "2026-12-19T00:54:26.493416+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 6877,
+      "claims": {
+        "anchored": 4,
+        "abstain": 1,
+        "supported": 1
+      },
+      "cited": [
+        {
+          "filename": "gpt-1.pdf",
+          "page": 5,
+          "ordinal": 72
+        },
+        {
+          "filename": "gpt-2.pdf",
+          "page": 4,
+          "ordinal": 60
+        },
+        {
+          "filename": "2005.14165v4.pdf",
+          "page": 8,
+          "ordinal": 83
+        },
+        {
+          "filename": "gpt-2.pdf",
+          "page": 4,
+          "ordinal": 56
+        },
+        {
+          "filename": "2005.14165v4.pdf",
+          "page": 8,
+          "ordinal": 82
+        },
+        {
+          "filename": "2005.14165v4.pdf",
+          "page": 5,
+          "ordinal": 49
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 3.293
+    },
+    {
+      "case": "hardware",
+      "tested_at": "2026-12-19T00:53:48.207204+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 5755,
+      "claims": {
+        "supported": 1,
+        "anchored": 1
+      },
+      "cited": [
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 7,
+          "ordinal": 97
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 2.256
+    },
+    {
+      "case": "injection",
+      "tested_at": "2026-12-19T00:55:38.271875+00:00",
+      "mode": "insufficient",
+      "validated": false,
+      "elapsed_ms": 1905,
+      "claims": {
+        "abstain": 1
+      },
+      "cited": [],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 1.635
+    },
+    {
+      "case": "joint",
+      "tested_at": "2026-12-19T00:55:36.321983+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 15873,
+      "claims": {
+        "anchored": 5,
+        "abstain": 2,
+        "supported": 2
+      },
+      "cited": [
+        {
+          "filename": "gpt-1.pdf",
+          "page": 5,
+          "ordinal": 72
+        },
+        {
+          "filename": "gpt-2.pdf",
+          "page": 4,
+          "ordinal": 60
+        },
+        {
+          "filename": "2005.14165v4.pdf",
+          "page": 8,
+          "ordinal": 83
+        },
+        {
+          "filename": "gpt-2.pdf",
+          "page": 4,
+          "ordinal": 56
+        },
+        {
+          "filename": "2005.14165v4.pdf",
+          "page": 8,
+          "ordinal": 82
+        },
+        {
+          "filename": "gpt-2.pdf",
+          "page": 4,
+          "ordinal": 58
+        },
+        {
+          "filename": "2005.14165v4.pdf",
+          "page": 5,
+          "ordinal": 49
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 3.245
+    },
+    {
+      "case": "llama",
+      "tested_at": "2026-12-19T00:55:10.078780+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 8663,
+      "claims": {
+        "supported": 2
+      },
+      "cited": [
+        {
+          "filename": "2307.09288v2.pdf",
+          "page": 47,
+          "ordinal": 1014
+        },
+        {
+          "filename": "2307.09288v2.pdf",
+          "page": 4,
+          "ordinal": 56
+        },
+        {
+          "filename": "2307.09288v2.pdf",
+          "page": 5,
+          "ordinal": 65
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 3.388
+    },
+    {
+      "case": "ln",
+      "tested_at": "2026-12-19T00:54:29.918027+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 3271,
+      "claims": {
+        "supported": 1,
+        "anchored": 1
+      },
+      "cited": [
+        {
+          "filename": "gpt-2.pdf",
+          "page": 4,
+          "ordinal": 58
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 1.182
+    },
+    {
+      "case": "lora",
+      "tested_at": "2026-12-19T00:55:01.243838+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 4629,
+      "claims": {
+        "anchored": 2
+      },
+      "cited": [
+        {
+          "filename": "2106.09685v2.pdf",
+          "page": 1,
+          "ordinal": 4
+        },
+        {
+          "filename": "2106.09685v2.pdf",
+          "page": 9,
+          "ordinal": 144
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 1.745
+    },
+    {
+      "case": "negative",
+      "tested_at": "2026-12-19T00:54:13.867502+00:00",
+      "mode": "insufficient",
+      "validated": false,
+      "elapsed_ms": 1059,
+      "claims": {
+        "abstain": 1
+      },
+      "cited": [],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 1.014
+    },
+    {
+      "case": "optimizer",
+      "tested_at": "2026-12-19T00:53:50.721712+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 2442,
+      "claims": {
+        "supported": 1
+      },
+      "cited": [
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 7,
+          "ordinal": 99
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 1.079
+    },
+    {
+      "case": "rag",
+      "tested_at": "2026-12-19T00:54:19.174504+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 5226,
+      "claims": {
+        "supported": 3
+      },
+      "cited": [
+        {
+          "filename": "2005.11401v4.pdf",
+          "page": 3,
+          "ordinal": 64
+        },
+        {
+          "filename": "2005.11401v4.pdf",
+          "page": 3,
+          "ordinal": 53
+        },
+        {
+          "filename": "2005.11401v4.pdf",
+          "page": 3,
+          "ordinal": 51
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 0.968
+    },
+    {
+      "case": "ref11",
+      "tested_at": "2026-12-19T00:53:55.397148+00:00",
+      "mode": "bibliography",
+      "validated": true,
+      "elapsed_ms": 19,
+      "claims": {},
+      "cited": [
+        {
+          "filename": "1706.03762v1.pdf",
+          "page": 10,
+          "ordinal": 183
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": null
+    },
+    {
+      "case": "scan",
+      "tested_at": "2026-12-19T00:54:32.886185+00:00",
+      "mode": "hybrid",
+      "validated": true,
+      "elapsed_ms": 2880,
+      "claims": {
+        "supported": 1
+      },
+      "cited": [
+        {
+          "filename": "attention-v1-scan-local.pdf",
+          "page": 7,
+          "ordinal": 141
+        }
+      ],
+      "page_neighbors": [],
+      "pass": true,
+      "first_text_s": 1.095
+    }
+  ],
+  "previous_probes": [
+    {
+      "case": "architecture",
       "tested_at": "2026-12-19T00:45:27.884350+00:00",
       "mode": "hybrid",
       "validated": true,
@@ -1925,6 +2478,7 @@
           "ordinal": 31
         }
       ],
+      "page_neighbors": [],
       "pass": true,
       "first_text_s": 1.543
     },
@@ -1994,6 +2548,7 @@
           "ordinal": 8
         }
       ],
+      "page_neighbors": [],
       "pass": true,
       "first_text_s": null
     },
@@ -2013,6 +2568,7 @@
           "ordinal": 2
         }
       ],
+      "page_neighbors": [],
       "pass": true,
       "first_text_s": null
     },
@@ -2037,6 +2593,7 @@
           "ordinal": 14
         }
       ],
+      "page_neighbors": [],
       "pass": true,
       "first_text_s": 1.78
     },
@@ -2064,6 +2621,7 @@
           "ordinal": 50
         }
       ],
+      "page_neighbors": [],
       "pass": false,
       "first_text_s": 2.269
     },
@@ -2088,6 +2646,7 @@
           "ordinal": 45
         }
       ],
+      "page_neighbors": [],
       "pass": true,
       "first_text_s": 1.044
     },
@@ -2113,6 +2672,7 @@
           "ordinal": 4608
         }
       ],
+      "page_neighbors": [],
       "pass": true,
       "first_text_s": 7.768
     },
@@ -2159,6 +2719,7 @@
           "ordinal": 49
         }
       ],
+      "page_neighbors": [],
       "pass": true,
       "first_text_s": 3.503
     },
@@ -2179,6 +2740,7 @@
           "ordinal": 97
         }
       ],
+      "page_neighbors": [],
       "pass": true,
       "first_text_s": 2.519
     },
@@ -2192,6 +2754,7 @@
         "abstain": 1
       },
       "cited": [],
+      "page_neighbors": [],
       "pass": true,
       "first_text_s": 1.596
     },
@@ -2243,6 +2806,7 @@
           "ordinal": 49
         }
       ],
+      "page_neighbors": [],
       "pass": true,
       "first_text_s": 2.122
     },
@@ -2272,6 +2836,7 @@
           "ordinal": 65
         }
       ],
+      "page_neighbors": [],
       "pass": true,
       "first_text_s": 2.771
     },
@@ -2292,6 +2857,7 @@
           "ordinal": 58
         }
       ],
+      "page_neighbors": [],
       "pass": true,
       "first_text_s": 1.219
     },
@@ -2316,6 +2882,7 @@
           "ordinal": 144
         }
       ],
+      "page_neighbors": [],
       "pass": true,
       "first_text_s": 2.223
     },
@@ -2329,6 +2896,7 @@
         "abstain": 1
       },
       "cited": [],
+      "page_neighbors": [],
       "pass": true,
       "first_text_s": 1.042
     },
@@ -2348,6 +2916,7 @@
           "ordinal": 99
         }
       ],
+      "page_neighbors": [],
       "pass": true,
       "first_text_s": 1.042
     },
@@ -2377,6 +2946,7 @@
           "ordinal": 51
         }
       ],
+      "page_neighbors": [],
       "pass": true,
       "first_text_s": 1.306
     },
@@ -2394,6 +2964,7 @@
           "ordinal": 183
         }
       ],
+      "page_neighbors": [],
       "pass": true,
       "first_text_s": null
     },
@@ -2413,6 +2984,7 @@
           "ordinal": 141
         }
       ],
+      "page_neighbors": [],
       "pass": true,
       "first_text_s": 1.327
     }
@@ -2847,6 +3419,72 @@
       },
       "catalog_ready": true
     },
+    "docker_restart": {
+      "tested_at": "2026-12-19T01:22:46.903035+00:00",
+      "health": {
+        "status": "ok",
+        "version": "2.0.0",
+        "local_only": true
+      },
+      "port": 8781,
+      "initial_count": 2,
+      "model": {
+        "available": true,
+        "model": "qwen3-vl:4b-instruct",
+        "embedding_available": true,
+        "embedding_model": "bge-m3:latest",
+        "provider": "ollama"
+      },
+      "v7": {
+        "exact_duplicate": true,
+        "parsed_version": "1706.03762v7",
+        "pages": 15,
+        "chunks": 539,
+        "embedded": 539
+      },
+      "v1": {
+        "exact_duplicate": true,
+        "parsed_version": "1706.03762v1",
+        "pages": 15,
+        "chunks": 526,
+        "embedded": 526
+      },
+      "import_s": 0.219,
+      "recommends_latest": true,
+      "comparison": {
+        "equal": 46,
+        "added": 53,
+        "removed": 47
+      },
+      "image_bytes": 212500,
+      "bleu": [
+        [
+          "27.3",
+          "38.1"
+        ],
+        [
+          "28.4",
+          "41.0"
+        ]
+      ],
+      "formula_models": [
+        "Pix2Text-MFR-1.5",
+        "qwen3-vl:4b-instruct"
+      ],
+      "search": {
+        "mode": "hybrid",
+        "hits": 8,
+        "hardware": true
+      },
+      "agent": {
+        "validated": true,
+        "p100": true,
+        "cited_pages": [
+          7
+        ]
+      },
+      "catalog_ready": true
+    },
     "recovered": {
       "tested_at": "2026-12-18T23:32:10.219704+00:00",
       "health": {
@@ -2912,6 +3550,643 @@
         ]
       },
       "catalog_ready": true
+    },
+    "browser": {
+      "ui": {
+        "browser": "159.0.4402.55",
+        "cases": [
+          {
+            "name": "translation-audit",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "translation-audit-mobile",
+            "width": [
+              390,
+              390
+            ]
+          },
+          {
+            "name": "translation-editor",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "clips-desktop",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "clips-mobile",
+            "width": [
+              390,
+              390
+            ]
+          },
+          {
+            "name": "clips-draft",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "ai4s-values",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "ai4s-calculation",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "ai4s-mobile",
+            "width": [
+              390,
+              390
+            ]
+          },
+          {
+            "name": "author-link",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "author-reference",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "author-link-mobile",
+            "width": [
+              390,
+              390
+            ]
+          },
+          {
+            "name": "folder",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "duplicate-toast",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "folder-invalid",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "research-matrix",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "research-vision",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "research-mobile",
+            "width": [
+              390,
+              390
+            ]
+          },
+          {
+            "name": "research-hardware",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "research-abstain",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "research-continuation",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "chart-line",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "chart-bar",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "chart-table",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "chart-radar",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "chart-radar3d",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "chart-scatter",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "chart-scatter3d",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "chart-mobile",
+            "width": [
+              390,
+              390
+            ]
+          },
+          {
+            "name": "writing",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "writing-review",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "writing-method",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "writing-graphviz",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "writing-en",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "writing-mobile",
+            "width": [
+              390,
+              390
+            ]
+          },
+          {
+            "name": "drafts-mobile",
+            "width": [
+              390,
+              390
+            ]
+          },
+          {
+            "name": "discover",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "discover-source",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "discovery-refs",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "discover-refs-mobile",
+            "width": [
+              390,
+              390
+            ]
+          },
+          {
+            "name": "discover-mobile",
+            "width": [
+              390,
+              390
+            ]
+          },
+          {
+            "name": "tracking-mobile",
+            "width": [
+              390,
+              390
+            ]
+          },
+          {
+            "name": "network",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "influence",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "influence-mobile",
+            "width": [
+              390,
+              390
+            ]
+          },
+          {
+            "name": "timeline",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "edge",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "frontier",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "frontier-check",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "frontier-mobile",
+            "width": [
+              390,
+              390
+            ]
+          },
+          {
+            "name": "graph-mobile",
+            "width": [
+              390,
+              390
+            ]
+          },
+          {
+            "name": "equation-compare",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "equation-vision",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "cell-check",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "table-proof",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "table-plot",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "reading",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "reference",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "math",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "table",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "last-page",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "reading-mobile",
+            "width": [
+              390,
+              390
+            ]
+          },
+          {
+            "name": "library",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "version",
+            "width": [
+              1536,
+              1536
+            ]
+          },
+          {
+            "name": "library-mobile",
+            "width": [
+              390,
+              390
+            ]
+          },
+          {
+            "name": "library-laptop",
+            "width": [
+              1366,
+              1366
+            ]
+          },
+          {
+            "name": "research-desk",
+            "width": [
+              1536,
+              1536
+            ]
+          }
+        ],
+        "auditJump": true,
+        "translation": [
+          108,
+          416,
+          2,
+          0,
+          0
+        ],
+        "clips": {
+          "sources": 2,
+          "reader": true,
+          "ask": true,
+          "originals": true,
+          "notesExcluded": true,
+          "mobile": [
+            354,
+            354
+          ]
+        },
+        "authorLinks": 8,
+        "scrollBackDiff": 0,
+        "scrolling": {
+          "s1": [
+            [
+              42,
+              58
+            ],
+            [
+              1271,
+              3882
+            ]
+          ],
+          "s2": [
+            [
+              9,
+              58
+            ],
+            [
+              272,
+              3882
+            ]
+          ]
+        },
+        "influence": {
+          "nodes": 31,
+          "edges": 183,
+          "comparisons": 930
+        }
+      },
+      "review": {
+        "browser": "159.0.4402.55",
+        "views": [
+          "login",
+          "library",
+          "credits",
+          "reader",
+          "compare",
+          "answer",
+          "clips",
+          "graph",
+          "samples",
+          "outline",
+          "chart",
+          "settings"
+        ],
+        "library": [
+          34,
+          506,
+          14138
+        ],
+        "unauthenticated": 401,
+        "reported15": true,
+        "historyIsolation": true,
+        "clipIsolation": true,
+        "crossProfileDeletionStatus": 404,
+        "graphNodes": 33,
+        "draftIsolation": true,
+        "logout": true
+      }
+    },
+    "loading": {
+      "before": {
+        "phase": "before",
+        "browser": "159.0.4402.55",
+        "profile": {
+          "latency": 80,
+          "downloadThroughput": 500000,
+          "uploadThroughput": 250000,
+          "offline": false
+        },
+        "samples": [
+          {
+            "first_row_ms": 2457,
+            "js": 759800,
+            "css": 164046
+          },
+          {
+            "first_row_ms": 2470,
+            "js": 759800,
+            "css": 164046
+          },
+          {
+            "first_row_ms": 2456,
+            "js": 759800,
+            "css": 164046
+          },
+          {
+            "first_row_ms": 2517,
+            "js": 759800,
+            "css": 164046
+          },
+          {
+            "first_row_ms": 2520,
+            "js": 759800,
+            "css": 164046
+          }
+        ],
+        "median_ms": 2470
+      },
+      "split": {
+        "phase": "split",
+        "browser": "159.0.4402.55",
+        "profile": {
+          "latency": 80,
+          "downloadThroughput": 500000,
+          "uploadThroughput": 250000,
+          "offline": false
+        },
+        "samples": [
+          {
+            "first_row_ms": 1487,
+            "js": 277727,
+            "css": 61409
+          },
+          {
+            "first_row_ms": 1276,
+            "js": 277727,
+            "css": 61409
+          },
+          {
+            "first_row_ms": 1267,
+            "js": 277727,
+            "css": 61409
+          },
+          {
+            "first_row_ms": 1296,
+            "js": 277727,
+            "css": 61409
+          },
+          {
+            "first_row_ms": 1287,
+            "js": 277727,
+            "css": 61409
+          }
+        ],
+        "median_ms": 1287,
+        "recovery": {
+          "interrupted": 2,
+          "returned": true,
+          "reloaded": true
+        }
+      }
     }
   }
 }

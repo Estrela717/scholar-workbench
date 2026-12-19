@@ -104,6 +104,10 @@ try {
   await shot(page, "compare");
   await page.keyboard.press("Escape");
   await nav(page, "文献问答");
+  await page
+    .locator(".desk-examples button")
+    .first()
+    .waitFor({ timeout: 18000 });
   assert.equal(
     await page.locator(".desk-examples button", { hasText: "已匹配" }).count(),
     8,
