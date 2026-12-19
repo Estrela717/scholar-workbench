@@ -58,6 +58,7 @@ const actions = {
   visual: "读图",
   caption: "图文核对",
   crossread: "对读",
+  continuation: "跨页补查",
   extract: "单篇核对",
   decompose: "问题拆分",
   compare: "逐篇对照",
@@ -242,6 +243,11 @@ function exportRun(item) {
       "段落序号 " + (s.ordinal + 1) + " · PDF 坐标 " + JSON.stringify(s.bbox),
     ),
   );
+  for (const [a, b] of item.audit?.page_neighbors || [])
+    lines.push(
+      "",
+      "可能跨页接续的原文 [" + a + "] → [" + b + "]。请逐页核对。",
+    );
   lines.push("", "## 核验情况");
   for (const c of item.claims || [])
     lines.push(
@@ -264,6 +270,15 @@ function exportRun(item) {
       ...(item.audit.review_sha256
         ? ["复核模板 " + item.audit.review_sha256]
         : []),
+      ...(item.audit.comparison_prompts || []).map(
+        (p) =>
+          "第 " +
+          p.pass +
+          " 轮单篇提示 · 原文 " +
+          p.refs.join("、") +
+          " · SHA-256 " +
+          p.sha256,
+      ),
       ...(item.audit.withheld_parts
         ? [
             "证据不足，未作肯定回答的部分共 " +
@@ -553,6 +568,11 @@ function EvidenceRail({ item, index, setIndex, openSource, notify }) {
       </aside>
     );
   const quote = claim?.quote;
+  const pair = item.audit?.page_neighbors?.find((refs) =>
+    refs.includes(index + 1),
+  );
+  const neighbor = pair?.find((ref) => ref !== index + 1);
+  const other = sources[neighbor - 1];
   return (
     <aside className="evidence-rail">
       <div className="rail-head">
@@ -579,6 +599,19 @@ function EvidenceRail({ item, index, setIndex, openSource, notify }) {
       <p className="s-meta">
         PDF 第 {current.page} 页 · 段落 {current.ordinal + 1}
       </p>
+      {other && other.doc_id === current.doc_id && (
+        <button
+          className="neighbor-link"
+          onClick={() => setIndex(neighbor - 1)}
+        >
+          <BookOpen size={15} aria-hidden="true" />
+          <span>
+            可能跨页 · {other.page > current.page ? "续读" : "回看"}第{" "}
+            {other.page} 页
+          </span>
+          <b>[{neighbor}]</b>
+        </button>
+      )}
       {current.archived ? (
         <p className="soft-warn">文献已移除或重建索引，只显示保存的摘录。</p>
       ) : (

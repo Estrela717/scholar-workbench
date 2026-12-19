@@ -104,6 +104,68 @@ def add(sources, p):
     return len(sources)
 
 
+def likely_split(first, second):
+    """Recognize a sentence broken at a PDF page boundary, never splice its text."""
+    if not first.get("sha256") or first.get("kind") != "paragraph" or second.get("kind") != "paragraph":
+        return False
+    if any(first.get(k) != second.get(k) for k in ("doc_id", "sha256", "heading")):
+        return False
+    if first["page"] < 1 or second["page"] != first["page"] + 1 or second["ordinal"] != first["ordinal"] + 1:
+        return False
+    left, right = first["text"].strip(), second["text"].strip()
+    # Conservative on formulae, numbered lists, headings and OCR pages.
+    if min(len(left), len(right)) < 30:
+        return False
+    if re.search(r"[a-z]{2,}[-‐]?$", left) and re.match(r"[a-z]{2,}\b", right):
+        return True
+    return bool(re.search(r"[\u4e00-\u9fff][，、]?$", left) and re.match(r"[\u4e00-\u9fff]", right))
+
+
+def expand_page_breaks(sources, budget=2400):
+    """At most one extra page fragment per compared work, with its own original anchor."""
+    seen = {(s.get("doc_id"), s.get("ordinal")) for s in sources}
+    extended = set()
+    links = []
+    for i, hit in enumerate(list(sources), 1):
+        if (
+            hit.get("kind") != "paragraph"
+            or not hit.get("sha256")
+            or hit.get("ordinal") is None
+            or not hit.get("page")
+            or hit["doc_id"] in extended
+        ):
+            continue
+        clean = hit["text"].strip()
+        candidates = []
+        if re.search(r"[a-z]{2,}[-‐]?$|[\u4e00-\u9fff][，、]?$", clean):
+            candidates.append(1)
+        if hit["page"] > 1 and re.match(r"[a-z]{2,}\b|[\u4e00-\u9fff]", clean):
+            candidates.append(-1)
+        for step in candidates:
+            key = (hit["doc_id"], hit["ordinal"] + step)
+            if key in seen:
+                continue
+            with connect() as db:
+                row = db.execute(
+                    FIELDS
+                    + " WHERE c.doc_id=? AND c.ordinal=? AND d.sha256=? AND c.page=? AND c.kind='paragraph'",
+                    (*key, hit["sha256"], hit["page"] + step),
+                ).fetchone()
+            if row is None:
+                continue
+            neighbor = source(row)
+            first, second = (hit, neighbor) if step == 1 else (neighbor, hit)
+            if not likely_split(first, second) or len(neighbor["text"]) > min(budget, 1450):
+                continue
+            budget -= len(neighbor["text"])
+            seen.add(key)
+            extended.add(hit["doc_id"])
+            sources.append({**neighbor, "signals": {"page_neighbor": i}})
+            links.append([i, len(sources)] if step == 1 else [len(sources), i])
+            break
+    return links
+
+
 def preserve_measurements(query, ids, sources, rows):
     """Bind before/after values and strict extrema before using free-form paraphrases.
 
@@ -176,7 +238,7 @@ def preserve_measurements(query, ids, sources, rows):
             }
         )
     if focus.NORM.search(query) and not any(focus.NORM_POSITION.search(t) for t in body):
-        rows = [r for r in rows if not focus.NORM.search(r["claim"])]
+        rows = [r for r in rows if not focus.NORM.search(r["claim"]) and "归一化层的位置" not in r["claim"]]
         rows.append(
             {
                 "claim": "所引文字未明确归一化层的位置。",

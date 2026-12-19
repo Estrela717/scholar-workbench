@@ -113,7 +113,7 @@ def repair_prompt(query, previous, claims, warnings):
     )
 
 
-def compare_parts(query, groups, sources, send, push, feedback):
+def compare_parts(query, groups, sources, send, push, feedback, audit=None):
     """Isolate documents at generation time. A claim cannot borrow a number from a different paper."""
     results = []
     for group in groups:
@@ -126,6 +126,14 @@ def compare_parts(query, groups, sources, send, push, feedback):
         if push and results:
             push({"type": "delta", "text": "\n"})
         prompt, allowed, body = focus.paper_prompt(query, ids, sources)
+        if audit is not None:
+            audit.setdefault("comparison_prompts", []).append(
+                {
+                    "pass": audit["passes"],
+                    "refs": allowed,
+                    "sha256": hashlib.sha256((prompt + feedback).encode()).hexdigest(),
+                }
+            )
         text = generate_part(STRUCTURED, prompt + feedback, True, push)
         rows = grounding.inspect_claims(text, sources, query)
         rows = crossread.preserve_measurements(query, allowed, sources, rows)
@@ -513,6 +521,14 @@ def run(
         )
     )
     if compare:
+        limited = measurements.ABSTRACT_ONLY.search(query) or re.search(
+            r"第\s*\d+\s*页|只(?:看|用|依据)|\b(?:page|pp?\.?)\s*\d+", query, re.I
+        )
+        links = [] if limited else crossread.expand_page_breaks(sources)
+        if links:
+            audit["page_neighbors"] = links
+            send("continuation", f"补查 {len(links)} 处跨页断句，保留每页独立的出处")
+            push({"type": "sources", "sources": sources})
         groups = grounding.coverage([], sources, scope)
         send("compare", f"分别核查 {len(scope)} 篇原文，并检查最终结论的实际引用")
     warnings = []
@@ -524,7 +540,7 @@ def run(
                 push({"type": "reset"})
             if compare:
                 feedback = "\n重点复核：" + "。".join(warnings[:5]) if warnings else ""
-                claims = compare_parts(query, groups, sources, send, push if emit else None, feedback)
+                claims = compare_parts(query, groups, sources, send, push if emit else None, feedback, audit)
             else:
                 audit.setdefault("prompt_sha256", []).append(hashlib.sha256(prompt.encode()).hexdigest())
                 text = generate_part(instructions, prompt, agent, push if emit else None)

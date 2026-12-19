@@ -110,11 +110,24 @@ def paper_prompt(query, ids, sources):
         )
     elif ENCODER.search(query) and re.search(r"承袭|继承|抛弃|双向|掩码", query):
         task = (
-            "先用一句概括本文自身的编码器结构，再用一句说明本文明确提出的训练目标或上下文方向。"
+            "原问题为 " + query + "。先用一句概括本文自身的编码器结构。"
+            "如果问到如何学习上下文，请单独说明本文作者采用的具体训练目标和它如何利用上下文，分别引用原句。"
+            "优先使用作者介绍自己方法的段落，不把消融变体或其他论文的背景描述当作主方案。"
             "只提该论文实际介绍的模型，不推断后来工作。原文没有的内容无需描述。"
         )
     else:
         task = query
+    # Keep the retrieval reference numbers fixed even if the second page
+    # was the first hit. Do not collapse a split sentence into a false quote.
+    by_ref = dict(lines)
+    links = []
+    for i, _ in lines:
+        parent = sources[i - 1].get("signals", {}).get("page_neighbor")
+        if parent in by_ref:
+            refs = sorted([i, parent], key=lambda n: sources[n - 1]["ordinal"])
+            links.append(f"[{refs[0]}] 和 [{refs[1]}]")
+    if links:
+        task += " 以下摘录可能跨页接续：" + "、".join(links) + "。需要两处才能支持结论时同时引用两个编号。"
     snippets = []
     for i, s in lines:
         cleaned = re.sub(r"\[([\d,\s–-]+)\]", r"（文内引文 \1）", s)

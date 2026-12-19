@@ -400,6 +400,26 @@ h1,
 .s-meta {
   margin: 6px 0 15px;
 }
+.evidence-rail .neighbor-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 13px;
+  border: 1px solid #c6dfd8;
+  border-radius: 7px;
+  color: #115f51;
+  background: #f0f8f5;
+  font-size: 13px;
+}
+.neighbor-link b {
+  margin-left: auto;
+}
+.evidence-rail .neighbor-link:hover {
+  background: #deefe9;
+}
 .crop-preview {
   width: 100%;
   overflow: hidden;

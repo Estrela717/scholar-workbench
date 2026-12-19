@@ -381,6 +381,31 @@ const scenarios = {
       /不足|未找到/,
     );
     await shot("research-abstain");
+    await button("新问题").click();
+    await example("跨文比较", ".study-comparison");
+    assert.match(
+      await page.locator(".study-comparison").innerText(),
+      /MLM|掩码|mask|遮蔽/i,
+    );
+    const continuation = page.locator(".neighbor-link");
+    const dots = page.locator(".source-dots button");
+    for (const dot of await dots.all()) {
+      if (!(await dot.getAttribute("title")).includes("BERT")) continue;
+      await dot.click();
+      if (await continuation.count()) break;
+    }
+    await continuation.waitFor({ timeout: 5000 });
+    const anchor = await page.locator(".source-dots .chosen").innerText();
+    const oldPosition = await page.locator(".s-meta").innerText();
+    await continuation.click();
+    assert.notEqual(await page.locator(".s-meta").innerText(), oldPosition);
+    await continuation.click();
+    assert.equal(
+      await page.locator(".source-dots .chosen").innerText(),
+      anchor,
+    );
+    await page.locator(".study-comparison").scrollIntoViewIfNeeded();
+    await shot("research-continuation");
   },
   async figures() {
     page.setDefaultTimeout(55000);
