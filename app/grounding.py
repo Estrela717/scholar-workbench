@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from decimal import Decimal, localcontext
 
 from . import answer_scope, llm, measurements
 
@@ -17,28 +18,33 @@ UNKNOWN = re.compile(
     r"not (?:explicitly |directly |clearly )?(?:found|reported|provided|stated|mentioned|specified)|insufficient",
     re.I,
 )
-NUM = re.compile(r"(?<![A-Za-z\d_.])(?:\d+(?:,\d{3})*(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?(?![\d])")
+NUM = re.compile(r"(?<![A-Za-z\d_.])[+-]?(?:\d+(?:,\d{3})*(?:\.\d+)?|\.\d+)(?:e[+-]?\d{1,4}(?!\d))?(?!\d)")
 WORDS = {
     w: str(i)
     for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())
 }
 WORD_NUM = re.compile(r"\b(" + "|".join(WORDS) + r")\b", re.I)
-UNIT = re.compile(r"\s*(million|billion|trillion|[mbtk]\b|万亿|亿|万|千|百万|十亿|%)", re.I)
-FACTORS = {
-    "m": 1e6,
-    "million": 1e6,
-    "b": 1e9,
-    "billion": 1e9,
-    "t": 1e12,
-    "trillion": 1e12,
-    "k": 1e3,
-    "千": 1e3,
-    "万": 1e4,
-    "亿": 1e8,
-    "百万": 1e6,
-    "十亿": 1e9,
-    "万亿": 1e12,
-    "%": 0.01,
+# Unicode word boundaries do not separate "95K" and "个". A scale suffix
+# must not consume the initial letter of "km", "ms" or another unit.
+UNIT = re.compile(
+    r"\s*((?:thousand|million|billion|trillion|[mbtk])(?![a-z0-9_])|万亿|亿|万|千|百万|十亿|%)", re.I
+)
+POWERS = {
+    "m": 6,
+    "million": 6,
+    "b": 9,
+    "billion": 9,
+    "t": 12,
+    "trillion": 12,
+    "k": 3,
+    "thousand": 3,
+    "千": 3,
+    "万": 4,
+    "亿": 8,
+    "百万": 6,
+    "十亿": 9,
+    "万亿": 12,
+    "%": -2,
 }
 VALUE = r"(\d+(?:,\d{3})*)"
 CONTEXT_CHANGE = re.compile(
@@ -57,7 +63,7 @@ def normalize(text):
 
 
 def numbers(text):
-    text = normalize(CITE.sub("", text))
+    text = normalize(CITE.sub("", text)).replace("−", "-")
     text = WORD_NUM.sub(lambda m: WORDS[m[0]], text)
     # Numeric suffixes in model names, enumerators and beta subscripts are not measurements.
     text = re.sub(
@@ -66,11 +72,15 @@ def numbers(text):
         text,
     )
     result = []
-    for match in NUM.finditer(text):
-        v = float(match[0].replace(",", ""))
-        suffix = UNIT.match(text, match.end())
-        name = suffix[1].lower() if suffix else ""
-        result.append((round(v * FACTORS.get(name, 1), 10), match[0] + name))
+    # Do not collapse tiny nonzero experimental measurements to the same
+    # rounded float. Keep the sign, exponent and exact decimal scale.
+    with localcontext() as ctx:
+        ctx.prec = max(ctx.prec, len(text))
+        for match in NUM.finditer(text):
+            v = Decimal(match[0].replace(",", ""))
+            suffix = UNIT.match(text, match.end())
+            name = suffix[1].lower() if suffix else ""
+            result.append((v.scaleb(POWERS.get(name, 0)), match[0] + name))
     return result
 
 
@@ -81,10 +91,10 @@ def quantity_gaps(claim, passages):
         for v, n in numbers(raw):
             values.add(v)
             if n.endswith("%"):
-                values.add(round(v * 100, 10))
+                values.add(Decimal(n[:-1].replace(",", "")))
         # A percentage may be written as "91.2 percent" in English.
-        for val in re.findall(r"(\d+(?:\.\d+)?)\s*percent\b", raw, re.I):
-            values.add(round(float(val) / 100, 10))
+        for val in re.findall(r"(?<![\d.])([+−-]?\d+(?:\.\d+)?)\s*percent\b", raw, re.I):
+            values.add(Decimal(val.replace("−", "-") + "e-2"))
     return [n for v, n in numbers(claim) if v not in values]
 
 
