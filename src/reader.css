@@ -929,3 +929,15 @@
   display: inline-block;
   width: max-content;
 }
+
+.original-pane > header .evidence-zoom {
+  margin-left: auto;
+  background: transparent;
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

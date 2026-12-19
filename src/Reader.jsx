@@ -727,7 +727,14 @@ export function Reader({
     [view, changeView] = useState("text"),
     [tree, showTree] = useState(() => window.innerWidth > 1280),
     [paired, pair] = useState(true),
-    [zoom, scale] = useState(100),
+    [manualZoom, scale] = useState(null),
+    [entry] = useState(() =>
+      highlight &&
+      prior === "ask" &&
+      window.matchMedia("(max-width: 600px)").matches
+        ? { id: highlight, active, page }
+        : null,
+    ),
     [ratio, setRatio] = useState(51),
     [anchor, select] = useState(null),
     [hover, setHover] = useState(null),
@@ -737,7 +744,9 @@ export function Reader({
     [job, setJob] = useState(null),
     [revision, reload] = useState(0),
     [comparison, compare] = useState(null),
-    [section, focusSection] = useState("text"),
+    [section, focusSection] = useState(() =>
+      highlight && prior === "ask" ? "original" : "text",
+    ),
     [trail, remember] = useState([]),
     [focusRef, setFocusRef] = useState(null),
     [place, editPlace] = useState(String(page)),
@@ -771,6 +780,21 @@ export function Reader({
     [detail],
   );
   const focus = highlight || anchor;
+  // In a narrow viewport, start on the relevant column rather than
+  // shrinking both columns to phone width. Keep normal page zoom elsewhere.
+  const entryBox =
+    entry &&
+    active === entry.active &&
+    page === entry.page &&
+    data?.page === page
+      ? data.chunks.find((c) => c.id === entry.id)?.bbox
+      : null;
+  const fraction = entryBox ? (entryBox[2] - entryBox[0]) / data.size[0] : 1;
+  const columnZoom =
+    fraction > 0 && fraction < 0.62
+      ? clamp(Math.floor(10 / fraction) * 10, 100, 220)
+      : 100;
+  const zoom = manualZoom ?? columnZoom;
   function mode(key) {
     changeView(key);
     focusSection("text");
@@ -849,10 +873,9 @@ export function Reader({
     const canvas = paper.current;
     const [w, h] = data.size;
     sync.current = { target: el, until: performance.now() + 220 };
-    el.scrollTop =
-      canvas.offsetTop +
-      ((bbox[1] + bbox[3]) / 2 / h) * canvas.clientHeight -
-      el.clientHeight * 0.42;
+    const start = canvas.offsetTop + (bbox[1] / h) * canvas.clientHeight;
+    const height = ((bbox[3] - bbox[1]) / h) * canvas.clientHeight;
+    el.scrollTop = start - Math.max(10, el.clientHeight * 0.42 - height / 2);
     el.scrollLeft =
       canvas.offsetLeft +
       ((bbox[0] + bbox[2]) / 2 / w) * canvas.clientWidth -
@@ -1056,8 +1079,8 @@ export function Reader({
       if (highlight) {
         const c = data.chunks.find((r) => r.id === highlight);
         if (c) {
-          locate(c.bbox);
-          if (view === "text") scrollText(highlight);
+          if (el.clientWidth) locate(c.bbox);
+          if (view === "text" && col.clientWidth) scrollText(highlight);
         }
       } else if (!restored.current) {
         el.scrollTop = 0;
@@ -1067,7 +1090,17 @@ export function Reader({
       restored.current = true;
     });
     return () => cancelAnimationFrame(a);
-  }, [active, page, data?.page, detail?.id, highlight, view, trail.length]);
+  }, [
+    active,
+    page,
+    data?.page,
+    detail?.id,
+    highlight,
+    view,
+    trail.length,
+    section,
+    zoom,
+  ]);
   useEffect(() => {
     const onKey = (e) => {
       if (
@@ -1311,7 +1344,7 @@ export function Reader({
         <div className="zoom-control">
           <button
             title="缩小原文"
-            onClick={() => scale((n) => Math.max(70, n - 10))}
+            onClick={() => scale(Math.max(70, zoom - 10))}
           >
             <Minus size={14} />
           </button>
@@ -1320,7 +1353,7 @@ export function Reader({
           </button>
           <button
             title="放大原文"
-            onClick={() => scale((n) => Math.min(220, n + 10))}
+            onClick={() => scale(Math.min(220, zoom + 10))}
           >
             <Plus size={14} />
           </button>
@@ -1405,12 +1438,14 @@ export function Reader({
           )}
           <div className="mobile-reader-switch">
             <button
+              aria-pressed={section === "original"}
               className={section === "original" ? "chosen" : ""}
               onClick={() => focusSection("original")}
             >
               原始页面
             </button>
             <button
+              aria-pressed={section === "text"}
               className={section === "text" ? "chosen" : ""}
               onClick={() => focusSection("text")}
             >
@@ -1440,6 +1475,18 @@ export function Reader({
                     原文
                   </b>
                   <span>第 {page} 页</span>
+                  {columnZoom > 100 && (
+                    <button
+                      type="button"
+                      className="evidence-zoom"
+                      onClick={() => {
+                        setHighlight(entry.id);
+                        scale(zoom === columnZoom ? 100 : null);
+                      }}
+                    >
+                      {zoom === columnZoom ? "查看整页" : "放大本段"}
+                    </button>
+                  )}
                   <span>
                     {data.words?.length
                       ? "可划词翻译"

@@ -808,3 +808,39 @@ h1,
     display: inline-flex;
   }
 }
+
+.research-result h2 {
+  text-wrap: balance;
+}
+@media (max-width: 630px) {
+  .topbar .breadcrumb > span,
+  .topbar .breadcrumb > svg {
+    display: none;
+  }
+  .topbar .breadcrumb b,
+  .topbar .local-chip {
+    white-space: nowrap;
+  }
+  .topbar .breadcrumb b {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .topbar .local-chip {
+    color: #44685d;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .topbar .review-logout {
+    padding: 10px 2px;
+  }
+}
+@media (max-width: 370px) {
+  .topbar {
+    padding-inline: 8px;
+  }
+  .topbar .top-actions,
+  .topbar .breadcrumb {
+    gap: 3px;
+  }
+}

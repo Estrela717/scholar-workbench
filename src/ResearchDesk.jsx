@@ -745,10 +745,19 @@ function restore() {
     return null;
   }
 }
+
+function firstCitation(result) {
+  const first = result.claims?.find(
+    (c) => c.quote_ref || (c.refs?.length && c.claim),
+  );
+  return (first?.quote_ref || first?.refs?.[0] || 1) - 1;
+}
+
 export function ResearchDesk({
   ready,
   notify,
-  openSource,
+  openSource: goToPage,
+  backState,
   onWrite,
   seed,
   consumeSeed,
@@ -769,16 +778,63 @@ export function ResearchDesk({
   const canceller = useRef(),
     input = useRef(),
     rail = useRef();
+  // The unsent follow-up belongs to this navigation only. Keep it in
+  // memory, outside the saved research run and the browser's storage.
+  const [resume] = useState(() => !seed && backState.current.ask);
+  const returnTo = useRef(resume);
+  function openSource(source) {
+    if (!work && !measure) {
+      const selected = item?.sources?.findIndex(
+        (s) => s.id === source.id && s.sha256 === source.sha256,
+      );
+      backState.current.ask = {
+        run: item?.run_id,
+        transient: item?.run_id ? null : item,
+        scope,
+        question,
+        mode,
+        network,
+        index: selected >= 0 ? selected : index,
+        top: window.scrollY,
+      };
+    }
+    goToPage(source);
+  }
+  function resumeForm(saved) {
+    setQuestion(saved.question);
+    setScope(saved.scope);
+    setMode(saved.mode);
+    setNetwork(saved.network);
+  }
+  useEffect(() => {
+    const saved = returnTo.current;
+    if (
+      !saved ||
+      (saved.run ? saved.run !== item?.run_id : saved.transient !== item)
+    )
+      return;
+    const id = requestAnimationFrame(() => {
+      window.scrollTo({ top: saved.top, behavior: "instant" });
+      returnTo.current = null;
+      if (backState.current.ask === saved) delete backState.current.ask;
+    });
+    return () => cancelAnimationFrame(id);
+  }, [item, backState]);
   const refresh = () =>
     api("/runs")
       .then(setHistory)
       .catch((e) => notify(e.message, true));
-  async function load(id) {
+  async function load(id, saved) {
     try {
       const r = await api("/runs/" + id);
       setItem(r);
-      setScope(r.scope || []);
-      setIndex(0);
+      if (saved?.run === r.run_id) resumeForm(saved);
+      else setScope(r.scope || []);
+      setIndex(
+        saved?.run === r.run_id && r.sources?.[saved.index]
+          ? saved.index
+          : firstCitation(r),
+      );
       setShowHistory(false);
       sessionStorage.setItem("open-research", JSON.stringify(id));
     } catch {
@@ -791,7 +847,11 @@ export function ResearchDesk({
       setScope(seed.docs || []);
       setQuestion(seed.query || "");
       consumeSeed();
-    } else if (restore()) load(restore());
+    } else if (resume && !resume.run) {
+      setItem(resume.transient);
+      setIndex(resume.index);
+      resumeForm(resume);
+    } else if (resume?.run || restore()) load(resume?.run || restore(), resume);
     return () => canceller.current?.abort();
   }, []);
 
@@ -835,10 +895,7 @@ export function ResearchDesk({
             });
       if (controller.signal.aborted) return;
       setItem({ ...result, question: q });
-      const first = result.claims?.find(
-        (c) => c.quote_ref || (c.refs?.length && c.claim),
-      );
-      setIndex((first?.quote_ref || first?.refs?.[0] || 1) - 1);
+      setIndex(firstCitation(result));
       if (result.run_id)
         sessionStorage.setItem("open-research", JSON.stringify(result.run_id));
       else sessionStorage.removeItem("open-research");

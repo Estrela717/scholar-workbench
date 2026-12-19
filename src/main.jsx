@@ -297,6 +297,7 @@ function App() {
     onAsk: (docs, query = "") => {
       if (docs.length > 30)
         return notify("联合问答一次最多选择 30 篇文献", true);
+      delete backState.current.ask;
       setSeed({ docs, query });
       goto("ask");
     },
