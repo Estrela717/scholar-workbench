@@ -283,6 +283,28 @@ def figures(mask, scale, captions):
     return output[:12]
 
 
+def prefer_grid(previous, proposal):
+    """Watch for a PDF extractor splitting decimal points off onto their own line.
+
+    A spanning heading can also create a phantom column. Only override the
+    shape check if the replacement recovers the lost decimal cells.
+    """
+
+    def quality(table):
+        vals = [str(s or "").strip() for row in table["rows"] for s in row]
+        broken = sum(bool(re.fullmatch(r"[+-]?\d+\s*\n\s*[.,]|\.\s*\n\s*\d+", v)) for v in vals)
+        intact = sum(bool(re.fullmatch(r"[+-]?\d+[.,]\d+%?", v)) for v in vals)
+        return intact, broken
+
+    old, bad = quality(previous)
+    new, broken = quality(proposal)
+    if broken > bad:
+        return False
+    if bad and not broken and new >= old + bad and proposal["row_count"] >= previous["row_count"]:
+        return True
+    return proposal["row_count"] >= previous["row_count"] and proposal["col_count"] >= previous["col_count"]
+
+
 def recover(page, rows, captions, scanned, original):
     """Run only when numbered captions or known tables warrant image analysis."""
     scan_fig = scanned and any(FIGURE_TITLE.match(c["text"]) for c in captions)
@@ -317,7 +339,7 @@ def recover(page, rows, captions, scanned, original):
                 None,
             )
             if prev:
-                if proposal["row_count"] < prev["row_count"] or proposal["col_count"] < prev["col_count"]:
+                if not prefer_grid(prev, proposal):
                     continue
                 tables.remove(prev)
             tables.append(proposal)

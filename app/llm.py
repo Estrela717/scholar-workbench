@@ -52,7 +52,7 @@ def clean_content(text):
     return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
 
 
-def generate(system, prompt, max_tokens=1600, json_mode=False):
+def generate(system, prompt, max_tokens=1600, json_mode=False, *, timeout=None):
     try:
         with MODEL_LOCK:
             if API_BASE:
@@ -66,7 +66,7 @@ def generate(system, prompt, max_tokens=1600, json_mode=False):
                 if json_mode:
                     payload["response_format"] = {"type": "json_object"}
                 response = httpx.post(
-                    f"{API_BASE}/chat/completions", headers=headers, json=payload, timeout=240
+                    f"{API_BASE}/chat/completions", headers=headers, json=payload, timeout=timeout or 240
                 )
                 response.raise_for_status()
                 choice = response.json()["choices"][0]
@@ -94,7 +94,9 @@ def generate(system, prompt, max_tokens=1600, json_mode=False):
                 if json_mode:
                     payload["format"] = json_mode if isinstance(json_mode, dict) else "json"
                     payload["options"]["temperature"] = 0
-                response = _LOCAL_CLIENT.post(f"{OLLAMA}/api/chat", json=payload)
+                response = _LOCAL_CLIENT.post(
+                    f"{OLLAMA}/api/chat", json=payload, **({"timeout": timeout} if timeout else {})
+                )
                 response.raise_for_status()
                 result = response.json()
                 text = result["message"]["content"]

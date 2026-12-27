@@ -25,9 +25,12 @@ import { Calculator } from "lucide-react";
 import { MeasurementPanel, priorMeasurements } from "./MeasurementPanel";
 import { ClipShelf, SavePassage } from "./ClipShelf";
 import reviewExamples from "./review-examples.json";
+import { ScoreEvidence } from "./ScoreEvidence";
 import "./proofs.css";
 
 const states = {
+  table_evidence: "表格与原文核验",
+  text_evidence: "限定原文核验",
   hybrid: "混合检索",
   keyword: "关键词检索",
   keyword_fallback: "关键词回退",
@@ -53,6 +56,7 @@ const verdicts = {
   uncertain: "证据不充分",
 };
 const actions = {
+  table: "表格定位",
   rerank: "英文重排",
   measure: "测量值",
   byline: "署名",
@@ -78,6 +82,11 @@ const actions = {
   model: "模型服务",
 };
 const examples = [
+  [
+    "表格与正文核对",
+    "请比较第 8 页表 2 和同页正文报告的 Transformer (big) 英译法 BLEU，分别给出原文依据。",
+    ["1706.03762v7"],
+  ],
   [
     "跨学科复算",
     "比较这两篇论文摘要给出的哈勃常数 H0 的基准测量值及其不确定度，列出数值与单位。",
@@ -219,6 +228,58 @@ function exportRun(item) {
       "段落序号 " + (s.ordinal + 1) + " · PDF 坐标 " + JSON.stringify(s.bbox),
     ),
   );
+  if (item.table_evidence?.cells?.length) {
+    lines.push("", "## 表格读数与原页坐标", "");
+    for (const cell of item.table_evidence.cells) {
+      lines.push(
+        "### " + cell.filename + " · 第 " + cell.page + " 页表 " + cell.table,
+        "",
+        "网格第 " +
+          cell.row +
+          " 行第 " +
+          cell.column +
+          " 列。" +
+          cell.name +
+          " / " +
+          cell.headers.join(" / ") +
+          " = " +
+          cell.value,
+        "",
+      );
+      [cell.value, cell.name, ...cell.headers].forEach((s, i) =>
+        lines.push(
+          "- " +
+            s +
+            " [" +
+            cell.anchor_refs[i] +
+            "] · PDF 坐标 " +
+            JSON.stringify(cell.boxes[i]),
+        ),
+      );
+      for (const note of cell.notes)
+        lines.push(
+          "- 第 " +
+            note.page +
+            " 页" +
+            (note.kind === "body" ? "正文" : "摘要") +
+            " [" +
+            note.ref +
+            "] " +
+            note.value +
+            (note.same ? "，与表中数值一致" : "，与表中数值不一致") +
+            (note.unspecified ? "，未注明模型规模" : ""),
+        );
+      lines.push("");
+    }
+    if (item.audit?.model_review)
+      lines.push(
+        "模型复读 " +
+          item.audit.model_review.model +
+          " · " +
+          item.audit.model_review.state,
+        "输入 SHA-256 " + item.audit.model_review.input_sha256,
+      );
+  }
   for (const [a, b] of pagePairs(item))
     lines.push(
       "",
@@ -921,7 +982,7 @@ export function ResearchDesk({
     ? reviewExamples
     : examples.filter(
         ([, , ids], i) =>
-          i >= 2 ||
+          i >= 3 ||
           ids.every((name) =>
             ready.some(
               (p) => p.arxiv_id === name || p.filename === name + ".pdf",
@@ -1188,6 +1249,7 @@ export function ResearchDesk({
                         : "没有检索到相关段落，请调整关键词。"}
                     </p>
                   )}
+                  <ScoreEvidence {...{ item, index, select, openSource }} />
                   <ReadingGuide {...{ item, index, select }} />
                   <ExtraEvidence {...{ item, select, openSource }} />
                   {item.measurements_available === 2 &&
@@ -1250,13 +1312,15 @@ export function ResearchDesk({
                           className={"claim-row " + c.status}
                         >
                           <span>
-                            {c.extraction === "direction"
-                              ? "前后值提取"
-                              : c.extraction === "maximum"
-                                ? "表格极值提取"
-                                : c.extraction === "sequence"
-                                  ? "训练序列提取"
-                                  : verdicts[c.status]}
+                            {c.extraction === "table_cell"
+                              ? "表格行列已核对"
+                              : c.extraction === "direction"
+                                ? "前后值提取"
+                                : c.extraction === "maximum"
+                                  ? "表格极值提取"
+                                  : c.extraction === "sequence"
+                                    ? "训练序列提取"
+                                    : verdicts[c.status]}
                           </span>
                           <p>{brief(c.claim || c.reason, 88)}</p>
                           {c.claim && c.refs.length > 0 && (

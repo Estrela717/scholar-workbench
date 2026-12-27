@@ -134,6 +134,9 @@ def structures(current, rows):
                     {
                         "bbox": list(t.bbox),
                         "rows": t.extract()[:160],
+                        "cell_boxes": [
+                            [list(box) if box else None for box in row.cells] for row in t.rows[:160]
+                        ],
                         "row_count": t.row_count,
                         "col_count": t.col_count,
                         "mode": "vector",
@@ -162,6 +165,7 @@ def structures(current, rows):
     hits = []
     for index, table in enumerate(tables):
         x, y, r, b = table["bbox"]
+        table["region_bbox"] = list(fitz.Rect(x - 5, y - 5, r + 5, b + 5) & current.rect)
         for item in captions:
             m = re.match(r"^\s*(?:Table|表)\s*(\d+(?:\.\d+)*)\s*[:.：]", item["text"], re.I)
             if not m:

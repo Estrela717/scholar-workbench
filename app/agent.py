@@ -20,6 +20,7 @@ from . import (
     llm,
     measurements,
     qualifiers,
+    reported_scores,
     streaming,
     visual,
 )
@@ -436,6 +437,19 @@ def run(
         }
         trace.append(entry)
         push({"type": "step", "step": entry})
+
+    scores = reported_scores.resolve(query, scope, agent, send, push, history)
+    if scores is not None:
+        scores["audit"]["version"] = VERSION
+        scores.update(
+            trace=trace,
+            scope=scope,
+            run_id=uuid.uuid4().hex,
+            elapsed_ms=round((time.perf_counter() - start) * 1000),
+        )
+        if not cancelled or not cancelled.is_set():
+            persist(scores, query, scope, owner)
+        return scores
 
     sources, mode, extras = evidence_text(query, scope, agent, allow_external, send, trace, history)
     probes = []
