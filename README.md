@@ -2,15 +2,15 @@
 
 **2026 全国总决赛 · [AI 大模型创新应用挑战赛（个人赛）](https://www.boxuegu.com/matchTrack/detail/?id=10040) · A 组**
 
-一篇论文说“训练时使用 512 个连续词元”，能直接把 512 填进“最大上下文窗口”吗？知研让读者先查看原句、指标口径和页码，再决定能否把这一行写进综述。它把文献管理、证据问答、双语阅读、论文发现、引用图谱和学术写作放在同一个本地工作台。
+在《Attention Is All You Need》第七版中，表 2 给出的英译法 BLEU 是 41.8，同一页正文却写着 41.0。知研按论文版本、表头和模型行定位数值，保留两条独立引文。读者可以点击查看原页，选取核准的材料写综述或绘图。工作台还提供双语对读、跨篇问答、论文发现、引用图谱和测量差异复算。
 
 **参赛者**　曲珈莹，云南大学人工智能专业，2025 级。个人作品。省赛版本获本届同赛道三等奖，源码曾在 GitHub 公开。国赛分支为 `national/2026-research-agent`。迭代范围见[版本说明](docs/publication-status.json)，参赛信息见[项目资料](docs/participant.json)。
 
-[功能与复测](docs/verification.md) · [评审环境](docs/online-review.md) · [实验摘要](docs/benchmarks/README.md) · [国赛复测数据](docs/benchmarks/national.json) · [视频制作记录](media/README.md)
+[功能与复测](docs/verification.md) · [评审环境](docs/online-review.md) · [实验摘要](docs/benchmarks/README.md) · [表格核验记录](docs/benchmarks/table-evidence.json) · [修订后复测](docs/benchmarks/regression.json) · [视频制作记录](media/README.md)
 
-**如何检查回答**　在 1,309 道可对齐的 QASPER 题目中，前八段检索命中 1,137 题。另按固定规则抽取 120 题观察生成后的引用，国赛版本有 52/80 道可回答题的引文命中标注，31/40 道无答案题明确拒答。与首轮相比，分别少 2 题、多 3 题。两项实验有重叠，使用公开样本。核对出处时仍需判断原句是否支持整条陈述。详情见[逐轮对比](docs/benchmarks/README.md#国赛复测)。
+**检索与引文评测**　在 QASPER 的 1,309 道英文题中，1,137 道在前八段检索结果中命中标注证据。另取固定的 120 题检查回答。修订后的两轮测试均有 51/80 道可回答题的最终引文命中标注，30/40 道无答案题明确拒答。两组指标均比第三轮少 1 题。两项实验使用的公开样本有重叠，引文命中仅反映证据重合。各轮复核口径见[引文命中与拒答实验](docs/benchmarks/README.md#国赛复测)。
 
-## 从这里开始
+## 运行环境与启动方式
 
 已配置完成的 Windows 工作区直接运行 `start.cmd`，访问 [本机工作台](http://127.0.0.1:8775/)。默认无需商业 API 密钥。浏览器表格、原文、草稿及模型文件都在本机。关闭服务窗口会停止应用。在此仓库的其他分支或旧目录中运行可能打开不同版本。
 
@@ -60,7 +60,10 @@ docker compose exec -T scholar python tools/install_reranker.py
 
 本地前端开发时运行 `npm run dev`，Vite 将 `/api` 转发到 8775，可用 `SCHOLAR_DEV_API` 更改。后端也可运行 `python -m uvicorn app.main:app --host 127.0.0.1 --port 8775`。使用虚拟环境中的 Python，避免加载到其他项目的包。
 
-## 评审建议路线
+## 评审操作与验证步骤
+
+**表格与正文核对**　在已安装演示样本的个人版中打开“文献问答”，选择同名示例，确认只选中了 1706.03762v7.pdf。点击 41.8 核对表 2 的 BLEU、EN-FR 列与 Transformer (big) 行，再点击 41.0 核对同页正文。改选第一版并重复提问，两处均应为 41.0。范围切换、拒答与换列实验见[表格读数与正文差异核验](docs/verification.md#表格读数与正文差异核验)。
+
 
 | 环节 | 可以实际检查什么 |
 |---|---|

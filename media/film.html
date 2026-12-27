@@ -72,7 +72,7 @@ h1 b{font-weight:600;color:#86dec1}
   <div class="identity"><img src="../public/favicon.svg"><span>知研</span><small>SCHOLAR WORKBENCH</small></div>
   <div class="lead"><div class="eyebrow">AI 大模型创新应用挑战赛 · A 组个人赛</div>
     <h1>知研<span style="font-weight:300;color:#68baa5"> / </span><br><b>科研文献工作台</b></h1>
-    <p>从两篇论文出发，核对同一个物理量。</p>
+    <p>科研文献中的证据检索与数值核验</p>
   </div>
   <div class="who"><strong>曲珈莹</strong><i></i><span>云南大学</span><span>人工智能 · 2025 级</span></div>
   <div class="figure"><div class="fh"><h2>哈勃常数 H₀</h2><small>km s⁻¹ Mpc⁻¹</small></div>
@@ -94,7 +94,7 @@ h1 b{font-weight:600;color:#86dec1}
     <div class="attribution">Planck Collaboration · arXiv 1807.06209v4 · 摘要<br>Riess et al. · arXiv 2112.04510v3 · 摘要</div>
   </div>
   <div class="finish"><div class="ring"></div><div class="ring s"></div><div class="ring t"></div><img src="../public/favicon.svg"></div>
-  <section class="flow"><h2>一条回答，经过哪些检查？</h2>
+  <section class="flow"><h2>文献问答的处理流程与证据核验</h2>
     <div class="flow-row">
       <div class="step"><em>01　PLAN</em><h3>任务规划</h3><p>Qwen3-VL 4B<br>受限的只读工具调用</p></div>
       <div class="step"><em>02　RETRIEVE</em><h3>检索原文</h3><p>BGE-M3 ＋ BM25<br>按文献分配上下文</p></div>
@@ -104,11 +104,11 @@ h1 b{font-weight:600;color:#86dec1}
     <div class="stats">
       <div class="stat"><b>公开复现实验</b><p>30 份公开 PDF 与 1 份本机扫描样本<br>另用 2 篇天文学预印本复核跨学科案例</p></div>
       <div class="stat"><b>运行方式</b><p>本机推理，按需联网检索<br>扫描件及模型结论仍需人工复核</p></div>
-      <div class="stat"><b>AI 协同说明</b><p>Codex 辅助设计、编程、测试与整理<br>合成配音，画面取自本机操作</p></div>
+      <div class="stat"><b>AI 协同说明</b><p>Codex 深度参与设计、编程及测试<br>合成配音，画面取自本机操作</p></div>
     </div>
   </section>
   <section class="evaluation">
-    <h2>前八个段落中，有没有标注的证据？</h2>
+    <h2>不同检索方法的前八段证据命中率</h2>
     <p>QASPER 测试集 · 408 篇论文 · 1,309 道可匹配文本证据的英文题 · 单篇检索</p>
     <div class="results">
       <div class="bars">
@@ -137,8 +137,8 @@ for(let val=67;val<=75;val+=2){
  ticks.innerHTML+='<path d="M'+x+' 23V280" stroke="#ccdad5" stroke-dasharray="5 6"/><text x="'+x+'" y="315" font-size="21" fill="#527077" text-anchor="middle">'+val+'</text>';
 }
 if(kind==="outro"){
- document.querySelector("h1").innerHTML="回到原文，<br><b>让每一步都可复核。</b>";
- document.querySelector(".lead p").innerText="知研 · 科研文献工作台";
+ document.querySelector("h1").innerHTML="知研<span style=\"font-weight:300;color:#68baa5\"> / </span><br><b>科研文献工作台</b>";
+ document.querySelector(".lead p").innerText="文献检索、引文核验与科研数据分析";
 }
 window.step=(i)=>{
  document.querySelector(".bars").classList.toggle("visible",i>=0);

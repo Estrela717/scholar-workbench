@@ -1,0 +1,3294 @@
+{
+  "started_at": "2026-12-27T02:53:15.551703+00:00",
+  "model": "qwen3-vl:4b-instruct",
+  "python_sha256": "918582920618ac7bcf348bf9f27cd2f1626e888073778bd85344be3235e59b57",
+  "files": {
+    "1706.03762v1": "0a9bff1be3575cf9fe26a4a3d3a9175bc791ecec90de8b9deba4cff75d2b9476",
+    "1706.03762v7": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+    "attention-v1-scan-local": "23cb1c843f1f86b845a25d2b0aed2a9e560cac5daf9d001f72150c9e2410aeab"
+  },
+  "scan": true,
+  "rounds": 3,
+  "cases": {
+    "q1-v1": {
+      "query": "在 WMT 2014 英译法任务上，Transformer (big) 的 BLEU 是多少？",
+      "scope": [
+        "1706.03762v1"
+      ],
+      "runs": [
+        {
+          "mode": "table_evidence",
+          "region": "auto",
+          "validated": true,
+          "elapsed_ms": 3899,
+          "source_ms": 3076,
+          "review": {
+            "input_sha256": "7f88baadd3f06807243ab9676618ca7436ceafaec9038a298ba668b0a3a68d0b",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true,
+                "body_match": true
+              }
+            ],
+            "elapsed_ms": 818
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-FR 列的读数为 41.0（第 8 页表 2）[1][2][3]。\n第 8 页正文记为 41.0，与表中一致 [4]。\n第 1 页摘要记为 41.0，与表中一致，该句没有注明具体模型规模 [5]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.0",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.16,
+                  353.66,
+                  240.13
+                ],
+                [
+                  136.67,
+                  230.25,
+                  207.97,
+                  240.22
+                ],
+                [
+                  311.02,
+                  97.79,
+                  337.03,
+                  107.75
+                ],
+                [
+                  330.55,
+                  113.5,
+                  359.33,
+                  123.46
+                ]
+              ],
+              "filename": "1706.03762v1.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": false,
+              "notes": [
+                {
+                  "ref": 4,
+                  "value": "41.0",
+                  "kind": "body",
+                  "page": 8,
+                  "same": true,
+                  "unspecified": false
+                },
+                {
+                  "ref": 5,
+                  "value": "41.0",
+                  "kind": "abstract",
+                  "page": 1,
+                  "same": true,
+                  "unspecified": true
+                }
+              ]
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v1.pdf",
+              8,
+              129
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              120
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              121
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              130
+            ],
+            [
+              "1706.03762v1.pdf",
+              1,
+              15
+            ]
+          ]
+        },
+        {
+          "mode": "table_evidence",
+          "region": "auto",
+          "validated": true,
+          "elapsed_ms": 684,
+          "source_ms": 98,
+          "review": {
+            "input_sha256": "7f88baadd3f06807243ab9676618ca7436ceafaec9038a298ba668b0a3a68d0b",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true,
+                "body_match": true
+              }
+            ],
+            "elapsed_ms": 586
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-FR 列的读数为 41.0（第 8 页表 2）[1][2][3]。\n第 8 页正文记为 41.0，与表中一致 [4]。\n第 1 页摘要记为 41.0，与表中一致，该句没有注明具体模型规模 [5]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.0",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.16,
+                  353.66,
+                  240.13
+                ],
+                [
+                  136.67,
+                  230.25,
+                  207.97,
+                  240.22
+                ],
+                [
+                  311.02,
+                  97.79,
+                  337.03,
+                  107.75
+                ],
+                [
+                  330.55,
+                  113.5,
+                  359.33,
+                  123.46
+                ]
+              ],
+              "filename": "1706.03762v1.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": false,
+              "notes": [
+                {
+                  "ref": 4,
+                  "value": "41.0",
+                  "kind": "body",
+                  "page": 8,
+                  "same": true,
+                  "unspecified": false
+                },
+                {
+                  "ref": 5,
+                  "value": "41.0",
+                  "kind": "abstract",
+                  "page": 1,
+                  "same": true,
+                  "unspecified": true
+                }
+              ]
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v1.pdf",
+              8,
+              129
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              120
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              121
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              130
+            ],
+            [
+              "1706.03762v1.pdf",
+              1,
+              15
+            ]
+          ]
+        },
+        {
+          "mode": "table_evidence",
+          "region": "auto",
+          "validated": true,
+          "elapsed_ms": 698,
+          "source_ms": 102,
+          "review": {
+            "input_sha256": "7f88baadd3f06807243ab9676618ca7436ceafaec9038a298ba668b0a3a68d0b",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true,
+                "body_match": true
+              }
+            ],
+            "elapsed_ms": 596
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-FR 列的读数为 41.0（第 8 页表 2）[1][2][3]。\n第 8 页正文记为 41.0，与表中一致 [4]。\n第 1 页摘要记为 41.0，与表中一致，该句没有注明具体模型规模 [5]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.0",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.16,
+                  353.66,
+                  240.13
+                ],
+                [
+                  136.67,
+                  230.25,
+                  207.97,
+                  240.22
+                ],
+                [
+                  311.02,
+                  97.79,
+                  337.03,
+                  107.75
+                ],
+                [
+                  330.55,
+                  113.5,
+                  359.33,
+                  123.46
+                ]
+              ],
+              "filename": "1706.03762v1.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": false,
+              "notes": [
+                {
+                  "ref": 4,
+                  "value": "41.0",
+                  "kind": "body",
+                  "page": 8,
+                  "same": true,
+                  "unspecified": false
+                },
+                {
+                  "ref": 5,
+                  "value": "41.0",
+                  "kind": "abstract",
+                  "page": 1,
+                  "same": true,
+                  "unspecified": true
+                }
+              ]
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v1.pdf",
+              8,
+              129
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              120
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              121
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              130
+            ],
+            [
+              "1706.03762v1.pdf",
+              1,
+              15
+            ]
+          ]
+        }
+      ],
+      "before": {
+        "time": "2026-12-27T02:20:15.789466+00:00",
+        "model": "qwen3-vl:4b-instruct",
+        "elapsed_ms": 16548,
+        "mode": "hybrid",
+        "answer": "在 WMT 2014 英译法任务上，Transformer (big) 的 BLEU 分数为 41.0 [1]。",
+        "claims": [
+          {
+            "refs": [
+              1
+            ],
+            "status": "anchored"
+          }
+        ],
+        "blocks": [
+          [
+            1,
+            8,
+            130
+          ],
+          [
+            2,
+            7,
+            116
+          ],
+          [
+            3,
+            8,
+            118
+          ],
+          [
+            4,
+            10,
+            161
+          ],
+          [
+            5,
+            1,
+            15
+          ],
+          [
+            6,
+            8,
+            129
+          ],
+          [
+            7,
+            9,
+            152
+          ],
+          [
+            8,
+            6,
+            94
+          ]
+        ]
+      }
+    },
+    "q1-v7": {
+      "query": "在 WMT 2014 英译法任务上，Transformer (big) 的 BLEU 是多少？",
+      "scope": [
+        "1706.03762v7"
+      ],
+      "runs": [
+        {
+          "mode": "table_evidence",
+          "region": "auto",
+          "validated": true,
+          "elapsed_ms": 1417,
+          "source_ms": 882,
+          "review": {
+            "input_sha256": "152290e0d9f4114a54e44deb52fbf93396b25f697f8b519bf4cfd9ae05f9138c",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true,
+                "body_match": true
+              }
+            ],
+            "elapsed_ms": 534
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-FR 列的读数为 41.8（第 8 页表 2）[1][2][3]。\n第 8 页正文记为 41.0，与表中数值不一致 [4]。\n第 1 页摘要记为 41.8，与表中一致，该句没有注明具体模型规模 [5]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.8",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.49,
+                  353.66,
+                  240.46
+                ],
+                [
+                  136.67,
+                  230.59,
+                  207.97,
+                  240.55
+                ],
+                [
+                  311.02,
+                  97.91,
+                  337.03,
+                  107.88
+                ],
+                [
+                  330.55,
+                  113.83,
+                  359.33,
+                  123.79
+                ]
+              ],
+              "filename": "1706.03762v7.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": true,
+              "notes": [
+                {
+                  "ref": 4,
+                  "value": "41.0",
+                  "kind": "body",
+                  "page": 8,
+                  "same": false,
+                  "unspecified": false
+                },
+                {
+                  "ref": 5,
+                  "value": "41.8",
+                  "kind": "abstract",
+                  "page": 1,
+                  "same": true,
+                  "unspecified": true
+                }
+              ]
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v7.pdf",
+              8,
+              126
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              117
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              118
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              132
+            ],
+            [
+              "1706.03762v7.pdf",
+              1,
+              17
+            ]
+          ]
+        },
+        {
+          "mode": "table_evidence",
+          "region": "auto",
+          "validated": true,
+          "elapsed_ms": 693,
+          "source_ms": 99,
+          "review": {
+            "input_sha256": "152290e0d9f4114a54e44deb52fbf93396b25f697f8b519bf4cfd9ae05f9138c",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true,
+                "body_match": true
+              }
+            ],
+            "elapsed_ms": 594
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-FR 列的读数为 41.8（第 8 页表 2）[1][2][3]。\n第 8 页正文记为 41.0，与表中数值不一致 [4]。\n第 1 页摘要记为 41.8，与表中一致，该句没有注明具体模型规模 [5]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.8",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.49,
+                  353.66,
+                  240.46
+                ],
+                [
+                  136.67,
+                  230.59,
+                  207.97,
+                  240.55
+                ],
+                [
+                  311.02,
+                  97.91,
+                  337.03,
+                  107.88
+                ],
+                [
+                  330.55,
+                  113.83,
+                  359.33,
+                  123.79
+                ]
+              ],
+              "filename": "1706.03762v7.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": true,
+              "notes": [
+                {
+                  "ref": 4,
+                  "value": "41.0",
+                  "kind": "body",
+                  "page": 8,
+                  "same": false,
+                  "unspecified": false
+                },
+                {
+                  "ref": 5,
+                  "value": "41.8",
+                  "kind": "abstract",
+                  "page": 1,
+                  "same": true,
+                  "unspecified": true
+                }
+              ]
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v7.pdf",
+              8,
+              126
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              117
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              118
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              132
+            ],
+            [
+              "1706.03762v7.pdf",
+              1,
+              17
+            ]
+          ]
+        },
+        {
+          "mode": "table_evidence",
+          "region": "auto",
+          "validated": true,
+          "elapsed_ms": 724,
+          "source_ms": 97,
+          "review": {
+            "input_sha256": "152290e0d9f4114a54e44deb52fbf93396b25f697f8b519bf4cfd9ae05f9138c",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true,
+                "body_match": true
+              }
+            ],
+            "elapsed_ms": 627
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-FR 列的读数为 41.8（第 8 页表 2）[1][2][3]。\n第 8 页正文记为 41.0，与表中数值不一致 [4]。\n第 1 页摘要记为 41.8，与表中一致，该句没有注明具体模型规模 [5]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.8",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.49,
+                  353.66,
+                  240.46
+                ],
+                [
+                  136.67,
+                  230.59,
+                  207.97,
+                  240.55
+                ],
+                [
+                  311.02,
+                  97.91,
+                  337.03,
+                  107.88
+                ],
+                [
+                  330.55,
+                  113.83,
+                  359.33,
+                  123.79
+                ]
+              ],
+              "filename": "1706.03762v7.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": true,
+              "notes": [
+                {
+                  "ref": 4,
+                  "value": "41.0",
+                  "kind": "body",
+                  "page": 8,
+                  "same": false,
+                  "unspecified": false
+                },
+                {
+                  "ref": 5,
+                  "value": "41.8",
+                  "kind": "abstract",
+                  "page": 1,
+                  "same": true,
+                  "unspecified": true
+                }
+              ]
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v7.pdf",
+              8,
+              126
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              117
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              118
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              132
+            ],
+            [
+              "1706.03762v7.pdf",
+              1,
+              17
+            ]
+          ]
+        }
+      ],
+      "before": {
+        "time": "2026-12-27T02:20:19.044005+00:00",
+        "model": "qwen3-vl:4b-instruct",
+        "elapsed_ms": 3252,
+        "mode": "hybrid",
+        "answer": "在 WMT 2014 英译法任务上，Transformer (big) 的 BLEU 分数为 41.8 [5]。",
+        "claims": [
+          {
+            "refs": [
+              5
+            ],
+            "status": "anchored"
+          }
+        ],
+        "blocks": [
+          [
+            1,
+            8,
+            132
+          ],
+          [
+            2,
+            8,
+            131
+          ],
+          [
+            3,
+            8,
+            115
+          ],
+          [
+            4,
+            10,
+            164
+          ],
+          [
+            5,
+            1,
+            17
+          ],
+          [
+            6,
+            8,
+            126
+          ],
+          [
+            7,
+            10,
+            157
+          ],
+          [
+            8,
+            9,
+            139
+          ]
+        ]
+      }
+    },
+    "q2-v1": {
+      "query": "只看第 8 页表 2，Transformer (big) 的英译法 BLEU 是多少？",
+      "scope": [
+        "1706.03762v1"
+      ],
+      "runs": [
+        {
+          "mode": "table_evidence",
+          "region": "table",
+          "validated": true,
+          "elapsed_ms": 359,
+          "source_ms": 75,
+          "review": {
+            "input_sha256": "23c46dcb4b41a4635ef2ed44b527d1f3c59e3013bf9143fdf09077bf60341d72",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true
+              }
+            ],
+            "elapsed_ms": 283
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-FR 列的读数为 41.0（第 8 页表 2）[1][2][3]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.0",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.16,
+                  353.66,
+                  240.13
+                ],
+                [
+                  136.67,
+                  230.25,
+                  207.97,
+                  240.22
+                ],
+                [
+                  311.02,
+                  97.79,
+                  337.03,
+                  107.75
+                ],
+                [
+                  330.55,
+                  113.5,
+                  359.33,
+                  123.46
+                ]
+              ],
+              "filename": "1706.03762v1.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": false,
+              "notes": []
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v1.pdf",
+              8,
+              129
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              120
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              121
+            ]
+          ]
+        },
+        {
+          "mode": "table_evidence",
+          "region": "table",
+          "validated": true,
+          "elapsed_ms": 419,
+          "source_ms": 76,
+          "review": {
+            "input_sha256": "23c46dcb4b41a4635ef2ed44b527d1f3c59e3013bf9143fdf09077bf60341d72",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true
+              }
+            ],
+            "elapsed_ms": 343
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-FR 列的读数为 41.0（第 8 页表 2）[1][2][3]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.0",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.16,
+                  353.66,
+                  240.13
+                ],
+                [
+                  136.67,
+                  230.25,
+                  207.97,
+                  240.22
+                ],
+                [
+                  311.02,
+                  97.79,
+                  337.03,
+                  107.75
+                ],
+                [
+                  330.55,
+                  113.5,
+                  359.33,
+                  123.46
+                ]
+              ],
+              "filename": "1706.03762v1.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": false,
+              "notes": []
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v1.pdf",
+              8,
+              129
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              120
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              121
+            ]
+          ]
+        },
+        {
+          "mode": "table_evidence",
+          "region": "table",
+          "validated": true,
+          "elapsed_ms": 410,
+          "source_ms": 77,
+          "review": {
+            "input_sha256": "23c46dcb4b41a4635ef2ed44b527d1f3c59e3013bf9143fdf09077bf60341d72",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true
+              }
+            ],
+            "elapsed_ms": 333
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-FR 列的读数为 41.0（第 8 页表 2）[1][2][3]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.0",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.16,
+                  353.66,
+                  240.13
+                ],
+                [
+                  136.67,
+                  230.25,
+                  207.97,
+                  240.22
+                ],
+                [
+                  311.02,
+                  97.79,
+                  337.03,
+                  107.75
+                ],
+                [
+                  330.55,
+                  113.5,
+                  359.33,
+                  123.46
+                ]
+              ],
+              "filename": "1706.03762v1.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": false,
+              "notes": []
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v1.pdf",
+              8,
+              129
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              120
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              121
+            ]
+          ]
+        }
+      ],
+      "before": {
+        "time": "2026-12-27T02:20:49.796683+00:00",
+        "model": "qwen3-vl:4b-instruct",
+        "elapsed_ms": 12448,
+        "mode": "hybrid",
+        "answer": "Transformer (big) 的英译法 BLEU 为 28.4 [4]。",
+        "claims": [
+          {
+            "refs": [
+              4
+            ],
+            "status": "anchored"
+          }
+        ],
+        "blocks": [
+          [
+            1,
+            7,
+            116
+          ],
+          [
+            2,
+            8,
+            118
+          ],
+          [
+            3,
+            8,
+            130
+          ],
+          [
+            4,
+            8,
+            129
+          ],
+          [
+            5,
+            1,
+            15
+          ],
+          [
+            6,
+            9,
+            152
+          ],
+          [
+            7,
+            9,
+            142
+          ],
+          [
+            8,
+            8,
+            134
+          ]
+        ]
+      }
+    },
+    "q2-v7": {
+      "query": "只看第 8 页表 2，Transformer (big) 的英译法 BLEU 是多少？",
+      "scope": [
+        "1706.03762v7"
+      ],
+      "runs": [
+        {
+          "mode": "table_evidence",
+          "region": "table",
+          "validated": true,
+          "elapsed_ms": 307,
+          "source_ms": 77,
+          "review": {
+            "input_sha256": "d86bacdf58b9e4728ddc192f22ca0a49a250b5cf7bf742f9bba79e2805f1104c",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true
+              }
+            ],
+            "elapsed_ms": 230
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-FR 列的读数为 41.8（第 8 页表 2）[1][2][3]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.8",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.49,
+                  353.66,
+                  240.46
+                ],
+                [
+                  136.67,
+                  230.59,
+                  207.97,
+                  240.55
+                ],
+                [
+                  311.02,
+                  97.91,
+                  337.03,
+                  107.88
+                ],
+                [
+                  330.55,
+                  113.83,
+                  359.33,
+                  123.79
+                ]
+              ],
+              "filename": "1706.03762v7.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": false,
+              "notes": []
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v7.pdf",
+              8,
+              126
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              117
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              118
+            ]
+          ]
+        },
+        {
+          "mode": "table_evidence",
+          "region": "table",
+          "validated": true,
+          "elapsed_ms": 359,
+          "source_ms": 97,
+          "review": {
+            "input_sha256": "d86bacdf58b9e4728ddc192f22ca0a49a250b5cf7bf742f9bba79e2805f1104c",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true
+              }
+            ],
+            "elapsed_ms": 262
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-FR 列的读数为 41.8（第 8 页表 2）[1][2][3]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.8",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.49,
+                  353.66,
+                  240.46
+                ],
+                [
+                  136.67,
+                  230.59,
+                  207.97,
+                  240.55
+                ],
+                [
+                  311.02,
+                  97.91,
+                  337.03,
+                  107.88
+                ],
+                [
+                  330.55,
+                  113.83,
+                  359.33,
+                  123.79
+                ]
+              ],
+              "filename": "1706.03762v7.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": false,
+              "notes": []
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v7.pdf",
+              8,
+              126
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              117
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              118
+            ]
+          ]
+        },
+        {
+          "mode": "table_evidence",
+          "region": "table",
+          "validated": true,
+          "elapsed_ms": 345,
+          "source_ms": 80,
+          "review": {
+            "input_sha256": "d86bacdf58b9e4728ddc192f22ca0a49a250b5cf7bf742f9bba79e2805f1104c",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true
+              }
+            ],
+            "elapsed_ms": 265
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-FR 列的读数为 41.8（第 8 页表 2）[1][2][3]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.8",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.49,
+                  353.66,
+                  240.46
+                ],
+                [
+                  136.67,
+                  230.59,
+                  207.97,
+                  240.55
+                ],
+                [
+                  311.02,
+                  97.91,
+                  337.03,
+                  107.88
+                ],
+                [
+                  330.55,
+                  113.83,
+                  359.33,
+                  123.79
+                ]
+              ],
+              "filename": "1706.03762v7.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": false,
+              "notes": []
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v7.pdf",
+              8,
+              126
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              117
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              118
+            ]
+          ]
+        }
+      ],
+      "before": {
+        "time": "2026-12-27T02:20:37.346204+00:00",
+        "model": "qwen3-vl:4b-instruct",
+        "elapsed_ms": 18300,
+        "mode": "hybrid",
+        "answer": "Transformer (big) 的英译法 BLEU 为 28.4 [1]。",
+        "claims": [
+          {
+            "refs": [
+              1
+            ],
+            "status": "supported"
+          }
+        ],
+        "blocks": [
+          [
+            1,
+            8,
+            131
+          ],
+          [
+            2,
+            8,
+            115
+          ],
+          [
+            3,
+            8,
+            132
+          ],
+          [
+            4,
+            8,
+            126
+          ],
+          [
+            5,
+            1,
+            17
+          ],
+          [
+            6,
+            10,
+            157
+          ],
+          [
+            7,
+            9,
+            139
+          ],
+          [
+            8,
+            10,
+            164
+          ]
+        ]
+      }
+    },
+    "q3-v1": {
+      "query": "请比较第 8 页表 2 和同页正文报告的 Transformer (big) 英译法 BLEU，分别给出原文依据。",
+      "scope": [
+        "1706.03762v1"
+      ],
+      "runs": [
+        {
+          "mode": "table_evidence",
+          "region": "compare",
+          "validated": true,
+          "elapsed_ms": 619,
+          "source_ms": 88,
+          "review": {
+            "input_sha256": "5991323183c390c36fa2ed44f982512dccb45c70cdacafecf587ed09c06e584f",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true,
+                "body_match": true
+              }
+            ],
+            "elapsed_ms": 531
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-FR 列的读数为 41.0（第 8 页表 2）[1][2][3]。\n第 8 页正文记为 41.0，与表中一致 [4]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.0",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.16,
+                  353.66,
+                  240.13
+                ],
+                [
+                  136.67,
+                  230.25,
+                  207.97,
+                  240.22
+                ],
+                [
+                  311.02,
+                  97.79,
+                  337.03,
+                  107.75
+                ],
+                [
+                  330.55,
+                  113.5,
+                  359.33,
+                  123.46
+                ]
+              ],
+              "filename": "1706.03762v1.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": false,
+              "notes": [
+                {
+                  "ref": 4,
+                  "value": "41.0",
+                  "kind": "body",
+                  "page": 8,
+                  "same": true,
+                  "unspecified": false
+                }
+              ]
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v1.pdf",
+              8,
+              129
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              120
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              121
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              130
+            ]
+          ]
+        },
+        {
+          "mode": "table_evidence",
+          "region": "compare",
+          "validated": true,
+          "elapsed_ms": 600,
+          "source_ms": 90,
+          "review": {
+            "input_sha256": "5991323183c390c36fa2ed44f982512dccb45c70cdacafecf587ed09c06e584f",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true,
+                "body_match": true
+              }
+            ],
+            "elapsed_ms": 510
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-FR 列的读数为 41.0（第 8 页表 2）[1][2][3]。\n第 8 页正文记为 41.0，与表中一致 [4]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.0",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.16,
+                  353.66,
+                  240.13
+                ],
+                [
+                  136.67,
+                  230.25,
+                  207.97,
+                  240.22
+                ],
+                [
+                  311.02,
+                  97.79,
+                  337.03,
+                  107.75
+                ],
+                [
+                  330.55,
+                  113.5,
+                  359.33,
+                  123.46
+                ]
+              ],
+              "filename": "1706.03762v1.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": false,
+              "notes": [
+                {
+                  "ref": 4,
+                  "value": "41.0",
+                  "kind": "body",
+                  "page": 8,
+                  "same": true,
+                  "unspecified": false
+                }
+              ]
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v1.pdf",
+              8,
+              129
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              120
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              121
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              130
+            ]
+          ]
+        },
+        {
+          "mode": "table_evidence",
+          "region": "compare",
+          "validated": true,
+          "elapsed_ms": 640,
+          "source_ms": 94,
+          "review": {
+            "input_sha256": "5991323183c390c36fa2ed44f982512dccb45c70cdacafecf587ed09c06e584f",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true,
+                "body_match": true
+              }
+            ],
+            "elapsed_ms": 545
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-FR 列的读数为 41.0（第 8 页表 2）[1][2][3]。\n第 8 页正文记为 41.0，与表中一致 [4]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.0",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.16,
+                  353.66,
+                  240.13
+                ],
+                [
+                  136.67,
+                  230.25,
+                  207.97,
+                  240.22
+                ],
+                [
+                  311.02,
+                  97.79,
+                  337.03,
+                  107.75
+                ],
+                [
+                  330.55,
+                  113.5,
+                  359.33,
+                  123.46
+                ]
+              ],
+              "filename": "1706.03762v1.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": false,
+              "notes": [
+                {
+                  "ref": 4,
+                  "value": "41.0",
+                  "kind": "body",
+                  "page": 8,
+                  "same": true,
+                  "unspecified": false
+                }
+              ]
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v1.pdf",
+              8,
+              129
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              120
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              121
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              130
+            ]
+          ]
+        }
+      ],
+      "before": {
+        "time": "2026-12-27T02:21:02.300929+00:00",
+        "model": "qwen3-vl:4b-instruct",
+        "elapsed_ms": 12502,
+        "mode": "hybrid",
+        "answer": "表 2 中 Transformer (big) 在英译德任务上的 BLEU 得分为 28.4 [2]。\n同页正文报告 Transformer (big) 在英译法任务上的 BLEU 得分为 41.0 [6]。",
+        "claims": [
+          {
+            "refs": [
+              2
+            ],
+            "status": "supported"
+          },
+          {
+            "refs": [
+              6
+            ],
+            "status": "anchored"
+          }
+        ],
+        "blocks": [
+          [
+            1,
+            8,
+            118
+          ],
+          [
+            2,
+            7,
+            116
+          ],
+          [
+            3,
+            8,
+            130
+          ],
+          [
+            4,
+            8,
+            129
+          ],
+          [
+            5,
+            9,
+            152
+          ],
+          [
+            6,
+            1,
+            15
+          ],
+          [
+            7,
+            10,
+            161
+          ],
+          [
+            8,
+            9,
+            142
+          ]
+        ]
+      }
+    },
+    "q3-v7": {
+      "query": "请比较第 8 页表 2 和同页正文报告的 Transformer (big) 英译法 BLEU，分别给出原文依据。",
+      "scope": [
+        "1706.03762v7"
+      ],
+      "runs": [
+        {
+          "mode": "table_evidence",
+          "region": "compare",
+          "validated": true,
+          "elapsed_ms": 642,
+          "source_ms": 89,
+          "review": {
+            "input_sha256": "7c89195032d8cb4b1c6fbe39204e28972178f718996d42528aef44c617801bc5",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true,
+                "body_match": true
+              }
+            ],
+            "elapsed_ms": 553
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-FR 列的读数为 41.8（第 8 页表 2）[1][2][3]。\n第 8 页正文记为 41.0，与表中数值不一致 [4]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.8",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.49,
+                  353.66,
+                  240.46
+                ],
+                [
+                  136.67,
+                  230.59,
+                  207.97,
+                  240.55
+                ],
+                [
+                  311.02,
+                  97.91,
+                  337.03,
+                  107.88
+                ],
+                [
+                  330.55,
+                  113.83,
+                  359.33,
+                  123.79
+                ]
+              ],
+              "filename": "1706.03762v7.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": true,
+              "notes": [
+                {
+                  "ref": 4,
+                  "value": "41.0",
+                  "kind": "body",
+                  "page": 8,
+                  "same": false,
+                  "unspecified": false
+                }
+              ]
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v7.pdf",
+              8,
+              126
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              117
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              118
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              132
+            ]
+          ]
+        },
+        {
+          "mode": "table_evidence",
+          "region": "compare",
+          "validated": true,
+          "elapsed_ms": 654,
+          "source_ms": 93,
+          "review": {
+            "input_sha256": "7c89195032d8cb4b1c6fbe39204e28972178f718996d42528aef44c617801bc5",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true,
+                "body_match": true
+              }
+            ],
+            "elapsed_ms": 561
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-FR 列的读数为 41.8（第 8 页表 2）[1][2][3]。\n第 8 页正文记为 41.0，与表中数值不一致 [4]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.8",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.49,
+                  353.66,
+                  240.46
+                ],
+                [
+                  136.67,
+                  230.59,
+                  207.97,
+                  240.55
+                ],
+                [
+                  311.02,
+                  97.91,
+                  337.03,
+                  107.88
+                ],
+                [
+                  330.55,
+                  113.83,
+                  359.33,
+                  123.79
+                ]
+              ],
+              "filename": "1706.03762v7.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": true,
+              "notes": [
+                {
+                  "ref": 4,
+                  "value": "41.0",
+                  "kind": "body",
+                  "page": 8,
+                  "same": false,
+                  "unspecified": false
+                }
+              ]
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v7.pdf",
+              8,
+              126
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              117
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              118
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              132
+            ]
+          ]
+        },
+        {
+          "mode": "table_evidence",
+          "region": "compare",
+          "validated": true,
+          "elapsed_ms": 639,
+          "source_ms": 91,
+          "review": {
+            "input_sha256": "7c89195032d8cb4b1c6fbe39204e28972178f718996d42528aef44c617801bc5",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true,
+                "body_match": true
+              }
+            ],
+            "elapsed_ms": 548
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-FR 列的读数为 41.8（第 8 页表 2）[1][2][3]。\n第 8 页正文记为 41.0，与表中数值不一致 [4]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.8",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.49,
+                  353.66,
+                  240.46
+                ],
+                [
+                  136.67,
+                  230.59,
+                  207.97,
+                  240.55
+                ],
+                [
+                  311.02,
+                  97.91,
+                  337.03,
+                  107.88
+                ],
+                [
+                  330.55,
+                  113.83,
+                  359.33,
+                  123.79
+                ]
+              ],
+              "filename": "1706.03762v7.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": true,
+              "notes": [
+                {
+                  "ref": 4,
+                  "value": "41.0",
+                  "kind": "body",
+                  "page": 8,
+                  "same": false,
+                  "unspecified": false
+                }
+              ]
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v7.pdf",
+              8,
+              126
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              117
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              118
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              132
+            ]
+          ]
+        }
+      ],
+      "before": {
+        "time": "2026-12-27T02:21:10.555947+00:00",
+        "model": "qwen3-vl:4b-instruct",
+        "elapsed_ms": 8251,
+        "mode": "hybrid",
+        "answer": "表 2 中 Transformer (big) 在英译德任务上的 BLEU 得分为 28.4 [2][3]。\n同页正文报告 Transformer (big) 在英译德任务上 BLEU 为 28.4，优于此前所有模型 [6]。",
+        "claims": [
+          {
+            "refs": [
+              2,
+              3
+            ],
+            "status": "supported"
+          },
+          {
+            "refs": [
+              6
+            ],
+            "status": "anchored"
+          }
+        ],
+        "blocks": [
+          [
+            1,
+            8,
+            115
+          ],
+          [
+            2,
+            8,
+            131
+          ],
+          [
+            3,
+            8,
+            126
+          ],
+          [
+            4,
+            8,
+            132
+          ],
+          [
+            5,
+            10,
+            157
+          ],
+          [
+            6,
+            1,
+            17
+          ],
+          [
+            7,
+            9,
+            139
+          ],
+          [
+            8,
+            10,
+            164
+          ]
+        ]
+      }
+    },
+    "joint": {
+      "query": "在 WMT 2014 英译法任务上，Transformer (big) 的 BLEU 是多少？",
+      "scope": [
+        "1706.03762v1",
+        "1706.03762v7"
+      ],
+      "runs": [
+        {
+          "mode": "table_evidence",
+          "region": "auto",
+          "validated": true,
+          "elapsed_ms": 1435,
+          "source_ms": 223,
+          "review": {
+            "state": "agrees",
+            "model": "qwen3-vl:4b-instruct",
+            "checks": [
+              {
+                "value_match": true,
+                "body_match": true
+              },
+              {
+                "value_match": true,
+                "body_match": true
+              }
+            ],
+            "documents": [
+              {
+                "input_sha256": "7f88baadd3f06807243ab9676618ca7436ceafaec9038a298ba668b0a3a68d0b",
+                "model": "qwen3-vl:4b-instruct",
+                "state": "agrees",
+                "checks": [
+                  {
+                    "value_match": true,
+                    "body_match": true
+                  }
+                ]
+              },
+              {
+                "input_sha256": "152290e0d9f4114a54e44deb52fbf93396b25f697f8b519bf4cfd9ae05f9138c",
+                "model": "qwen3-vl:4b-instruct",
+                "state": "agrees",
+                "checks": [
+                  {
+                    "value_match": true,
+                    "body_match": true
+                  }
+                ]
+              }
+            ],
+            "input_sha256": "77a961c8694e0efd8b82cf02454ad7fc40eed01776b1ddd347f987214d58e03d",
+            "elapsed_ms": 1212
+          },
+          "answer": "【1706.03762v1.pdf】Transformer (big) 在 BLEU / EN-FR 列的读数为 41.0（第 8 页表 2）[1][2][3]。\n第 8 页正文记为 41.0，与表中一致 [4]。\n第 1 页摘要记为 41.0，与表中一致，该句没有注明具体模型规模 [5]。\n【1706.03762v7.pdf】Transformer (big) 在 BLEU / EN-FR 列的读数为 41.8（第 8 页表 2）[6][7][8]。\n第 8 页正文记为 41.0，与表中数值不一致 [9]。\n第 1 页摘要记为 41.8，与表中一致，该句没有注明具体模型规模 [10]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.0",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.16,
+                  353.66,
+                  240.13
+                ],
+                [
+                  136.67,
+                  230.25,
+                  207.97,
+                  240.22
+                ],
+                [
+                  311.02,
+                  97.79,
+                  337.03,
+                  107.75
+                ],
+                [
+                  330.55,
+                  113.5,
+                  359.33,
+                  123.46
+                ]
+              ],
+              "filename": "1706.03762v1.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": false,
+              "notes": [
+                {
+                  "ref": 4,
+                  "value": "41.0",
+                  "kind": "body",
+                  "page": 8,
+                  "same": true,
+                  "unspecified": false
+                },
+                {
+                  "ref": 5,
+                  "value": "41.0",
+                  "kind": "abstract",
+                  "page": 1,
+                  "same": true,
+                  "unspecified": true
+                }
+              ]
+            },
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.8",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.49,
+                  353.66,
+                  240.46
+                ],
+                [
+                  136.67,
+                  230.59,
+                  207.97,
+                  240.55
+                ],
+                [
+                  311.02,
+                  97.91,
+                  337.03,
+                  107.88
+                ],
+                [
+                  330.55,
+                  113.83,
+                  359.33,
+                  123.79
+                ]
+              ],
+              "filename": "1706.03762v7.pdf",
+              "refs": [
+                6,
+                7,
+                8
+              ],
+              "anchor_refs": [
+                6,
+                6,
+                7,
+                8
+              ],
+              "conflict": true,
+              "notes": [
+                {
+                  "ref": 9,
+                  "value": "41.0",
+                  "kind": "body",
+                  "page": 8,
+                  "same": false,
+                  "unspecified": false
+                },
+                {
+                  "ref": 10,
+                  "value": "41.8",
+                  "kind": "abstract",
+                  "page": 1,
+                  "same": true,
+                  "unspecified": true
+                }
+              ]
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v1.pdf",
+              8,
+              129
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              120
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              121
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              130
+            ],
+            [
+              "1706.03762v1.pdf",
+              1,
+              15
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              126
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              117
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              118
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              132
+            ],
+            [
+              "1706.03762v7.pdf",
+              1,
+              17
+            ]
+          ]
+        }
+      ]
+    },
+    "scan": {
+      "query": "请比较第 8 页表 2 和同页正文报告的 Transformer (big) 英译法 BLEU，分别给出原文依据。",
+      "scope": [
+        "attention-v1-scan-local"
+      ],
+      "runs": [
+        {
+          "mode": "table_evidence",
+          "region": "compare",
+          "validated": true,
+          "elapsed_ms": 1754,
+          "source_ms": 1005,
+          "review": {
+            "input_sha256": "cc63b6a3fdd2eeaa075aef9f6aaa4142568f5d4dec684c4b940fdfd73375eca3",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true,
+                "body_match": true
+              }
+            ],
+            "elapsed_ms": 749
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-FR 列的读数为 41.0（第 8 页表 2）[1][2][3]。\n第 8 页正文记为 41.0，与表中一致 [4]。\n读数来自扫描页，请复核高亮单元格。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.0",
+              "table": "2",
+              "page": 8,
+              "mode": "ocr_grid",
+              "boxes": [
+                [
+                  336.25,
+                  229.75,
+                  353.45,
+                  240.51
+                ],
+                [
+                  136.75,
+                  229.75,
+                  207.27,
+                  240.51
+                ],
+                [
+                  311.5,
+                  98.75,
+                  336.47,
+                  108.01
+                ],
+                [
+                  330.75,
+                  114.5,
+                  359.1,
+                  121.26
+                ]
+              ],
+              "filename": "attention-v1-scan-local.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": false,
+              "notes": [
+                {
+                  "ref": 4,
+                  "value": "41.0",
+                  "kind": "body",
+                  "page": 8,
+                  "same": true,
+                  "unspecified": false
+                }
+              ]
+            }
+          ],
+          "refs": [
+            [
+              "attention-v1-scan-local.pdf",
+              8,
+              163
+            ],
+            [
+              "attention-v1-scan-local.pdf",
+              8,
+              161
+            ],
+            [
+              "attention-v1-scan-local.pdf",
+              8,
+              162
+            ],
+            [
+              "attention-v1-scan-local.pdf",
+              8,
+              164
+            ]
+          ]
+        }
+      ]
+    },
+    "base": {
+      "query": "只看第 8 页表 2，Transformer (base model) 的英译法 BLEU 是多少？",
+      "scope": [
+        "1706.03762v7"
+      ],
+      "runs": [
+        {
+          "mode": "table_evidence",
+          "region": "table",
+          "validated": true,
+          "elapsed_ms": 416,
+          "source_ms": 73,
+          "review": {
+            "input_sha256": "f7b81249f82cf808674f5b8f8dca4b904bd6f1c4204ecf013e23e1f1e84d5549",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true
+              }
+            ],
+            "elapsed_ms": 343
+          },
+          "answer": "Transformer (base model) 在 BLEU / EN-FR 列的读数为 38.1（第 8 页表 2）[1][2][3]。",
+          "cells": [
+            {
+              "row": 12,
+              "column": 3,
+              "name": "Transformer (base model)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "38.1",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.22,
+                  219.2,
+                  353.66,
+                  229.17
+                ],
+                [
+                  136.67,
+                  219.2,
+                  240.34,
+                  229.17
+                ],
+                [
+                  311.02,
+                  97.91,
+                  337.03,
+                  107.88
+                ],
+                [
+                  330.55,
+                  113.83,
+                  359.33,
+                  123.79
+                ]
+              ],
+              "filename": "1706.03762v7.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": false,
+              "notes": []
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v7.pdf",
+              8,
+              125
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              117
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              118
+            ]
+          ]
+        }
+      ]
+    },
+    "english": {
+      "query": "What BLEU score did Transformer (big) obtain on English-to-French in Table 2 on page 8?",
+      "scope": [
+        "1706.03762v7"
+      ],
+      "runs": [
+        {
+          "mode": "table_evidence",
+          "region": "table",
+          "validated": true,
+          "elapsed_ms": 315,
+          "source_ms": 73,
+          "review": {
+            "input_sha256": "dc0d7680e88eddc120b86528e577239344cadd0f4fd01ba4b83f24adc2b2f0c8",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true
+              }
+            ],
+            "elapsed_ms": 242
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-FR 列的读数为 41.8（第 8 页表 2）[1][2][3]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.8",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.49,
+                  353.66,
+                  240.46
+                ],
+                [
+                  136.67,
+                  230.59,
+                  207.97,
+                  240.55
+                ],
+                [
+                  311.02,
+                  97.91,
+                  337.03,
+                  107.88
+                ],
+                [
+                  330.55,
+                  113.83,
+                  359.33,
+                  123.79
+                ]
+              ],
+              "filename": "1706.03762v7.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": false,
+              "notes": []
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v7.pdf",
+              8,
+              126
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              117
+            ],
+            [
+              "1706.03762v7.pdf",
+              8,
+              118
+            ]
+          ]
+        }
+      ]
+    },
+    "bilingual": {
+      "query": "WMT 2014 英德和英法两项翻译中，Transformer big 的 BLEU 分数各是多少？",
+      "scope": [
+        "1706.03762v1"
+      ],
+      "runs": [
+        {
+          "mode": "table_evidence",
+          "region": "auto",
+          "validated": true,
+          "elapsed_ms": 993,
+          "source_ms": 99,
+          "review": {
+            "input_sha256": "066cad840cc5dc9e8a64a6a43e88fae111a682c6b81a5d19d7dc4c9423ffe921",
+            "model": "qwen3-vl:4b-instruct",
+            "state": "agrees",
+            "checks": [
+              {
+                "value_match": true,
+                "body_match": true
+              },
+              {
+                "value_match": true,
+                "body_match": true
+              }
+            ],
+            "elapsed_ms": 893
+          },
+          "answer": "Transformer (big) 在 BLEU / EN-DE 列的读数为 28.4（第 8 页表 2）[1][2][3]。\n第 7 页正文记为 28.4，与表中一致 [4]。\n第 1 页摘要记为 28.4，与表中一致，该句没有注明具体模型规模 [5]。\nTransformer (big) 在 BLEU / EN-FR 列的读数为 41.0（第 8 页表 2）[1][2][3]。\n第 8 页正文记为 41.0，与表中一致 [6]。\n第 1 页摘要记为 41.0，与表中一致，该句没有注明具体模型规模 [5]。",
+          "cells": [
+            {
+              "row": 13,
+              "column": 2,
+              "name": "Transformer (big)",
+              "axis": "EN-DE",
+              "headers": [
+                "BLEU",
+                "EN-DE"
+              ],
+              "value": "28.4",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  294.94,
+                  230.16,
+                  312.38,
+                  240.13
+                ],
+                [
+                  136.67,
+                  230.25,
+                  207.97,
+                  240.22
+                ],
+                [
+                  311.02,
+                  97.79,
+                  337.03,
+                  107.75
+                ],
+                [
+                  288.72,
+                  113.5,
+                  318.6,
+                  123.46
+                ]
+              ],
+              "filename": "1706.03762v1.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": false,
+              "notes": [
+                {
+                  "ref": 4,
+                  "value": "28.4",
+                  "kind": "body",
+                  "page": 7,
+                  "same": true,
+                  "unspecified": false
+                },
+                {
+                  "ref": 5,
+                  "value": "28.4",
+                  "kind": "abstract",
+                  "page": 1,
+                  "same": true,
+                  "unspecified": true
+                }
+              ]
+            },
+            {
+              "row": 13,
+              "column": 3,
+              "name": "Transformer (big)",
+              "axis": "EN-FR",
+              "headers": [
+                "BLEU",
+                "EN-FR"
+              ],
+              "value": "41.0",
+              "table": "2",
+              "page": 8,
+              "mode": "text_grid",
+              "boxes": [
+                [
+                  336.23,
+                  230.16,
+                  353.66,
+                  240.13
+                ],
+                [
+                  136.67,
+                  230.25,
+                  207.97,
+                  240.22
+                ],
+                [
+                  311.02,
+                  97.79,
+                  337.03,
+                  107.75
+                ],
+                [
+                  330.55,
+                  113.5,
+                  359.33,
+                  123.46
+                ]
+              ],
+              "filename": "1706.03762v1.pdf",
+              "refs": [
+                1,
+                2,
+                3
+              ],
+              "anchor_refs": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "conflict": false,
+              "notes": [
+                {
+                  "ref": 6,
+                  "value": "41.0",
+                  "kind": "body",
+                  "page": 8,
+                  "same": true,
+                  "unspecified": false
+                },
+                {
+                  "ref": 5,
+                  "value": "41.0",
+                  "kind": "abstract",
+                  "page": 1,
+                  "same": true,
+                  "unspecified": true
+                }
+              ]
+            }
+          ],
+          "refs": [
+            [
+              "1706.03762v1.pdf",
+              8,
+              129
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              120
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              121
+            ],
+            [
+              "1706.03762v1.pdf",
+              7,
+              116
+            ],
+            [
+              "1706.03762v1.pdf",
+              1,
+              15
+            ],
+            [
+              "1706.03762v1.pdf",
+              8,
+              130
+            ]
+          ]
+        }
+      ]
+    },
+    "paragraph": {
+      "query": "只看第八页正文，Transformer (big) 的英译法 BLEU 是多少？",
+      "scope": [
+        "1706.03762v7"
+      ],
+      "runs": [
+        {
+          "mode": "text_evidence",
+          "region": "body",
+          "validated": true,
+          "elapsed_ms": 88,
+          "source_ms": 88,
+          "review": null,
+          "answer": "第 8 页正文的 BLEU / EN-FR 读数为 41.0（Transformer (big)）[1]。",
+          "cells": [],
+          "refs": [
+            [
+              "1706.03762v7.pdf",
+              8,
+              132
+            ]
+          ]
+        }
+      ]
+    },
+    "reject_page": {
+      "query": "只看第 9 页表 2，Transformer (big) 的英译法 BLEU 是多少？",
+      "scope": [
+        "1706.03762v7"
+      ],
+      "runs": [
+        {
+          "mode": "insufficient",
+          "region": "table",
+          "validated": false,
+          "elapsed_ms": 12,
+          "source_ms": 12,
+          "review": null,
+          "answer": "证据不足。指定范围内没有找到带编号的表格。",
+          "cells": [],
+          "refs": []
+        }
+      ]
+    },
+    "reject_table": {
+      "query": "只看第 8 页表 3，Transformer (big) 的英译法 BLEU 是多少？",
+      "scope": [
+        "1706.03762v1"
+      ],
+      "runs": [
+        {
+          "mode": "insufficient",
+          "region": "table",
+          "validated": false,
+          "elapsed_ms": 13,
+          "source_ms": 13,
+          "review": null,
+          "answer": "证据不足。指定范围内没有找到带编号的表格。",
+          "cells": [],
+          "refs": []
+        }
+      ]
+    },
+    "reject_task": {
+      "query": "只看第 8 页表 2，Transformer (big) 的法译英 BLEU 是多少？",
+      "scope": [
+        "1706.03762v7"
+      ],
+      "runs": [
+        {
+          "mode": "insufficient",
+          "region": "table",
+          "validated": false,
+          "elapsed_ms": 76,
+          "source_ms": 75,
+          "review": null,
+          "answer": "证据不足。FR-EN 的指标列缺失或不唯一。",
+          "cells": [],
+          "refs": []
+        }
+      ]
+    },
+    "reject_year": {
+      "query": "在 WMT 2016 英译法任务上，Transformer (big) 的 BLEU 是多少？",
+      "scope": [
+        "1706.03762v7"
+      ],
+      "runs": [
+        {
+          "mode": "insufficient",
+          "region": "auto",
+          "validated": false,
+          "elapsed_ms": 2470,
+          "source_ms": 2469,
+          "review": null,
+          "answer": "证据不足。表题没有确认指定的数据集年份。",
+          "cells": [],
+          "refs": []
+        }
+      ]
+    }
+  },
+  "finished_at": "2026-12-27T02:53:37.257805+00:00",
+  "code": "8471e6a24f7606c15016fb1910990f64b98b3ded",
+  "before_code": "e91272801ff58a4b221c1a8110ca0fe2552247e4",
+  "column_order": {
+    "input_sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+    "python_sha256": "918582920618ac7bcf348bf9f27cd2f1626e888073778bd85344be3235e59b57",
+    "model": false,
+    "checks": [
+      {
+        "mode": "original",
+        "header": [
+          "BLEU",
+          "EN-FR"
+        ],
+        "column": 3,
+        "value": "41.8",
+        "body": "41.0"
+      },
+      {
+        "mode": "swapped",
+        "header": [
+          "BLEU",
+          "EN-FR"
+        ],
+        "column": 2,
+        "value": "41.8",
+        "body": "41.0"
+      },
+      {
+        "mode": "headers",
+        "header": [
+          "BLEU",
+          "EN-FR"
+        ],
+        "column": 2,
+        "value": "28.4",
+        "body": "41.0"
+      },
+      {
+        "mode": "values",
+        "header": [
+          "BLEU",
+          "EN-FR"
+        ],
+        "column": 3,
+        "value": "28.4",
+        "body": "41.0"
+      }
+    ]
+  },
+  "browser": {
+    "browser": "159.0.4402.78",
+    "errors": [],
+    "widths": [
+      {
+        "document": 1536,
+        "viewport": 1536,
+        "overflow": 0,
+        "left": 0.5837394080510814,
+        "top": 0.8843109617261194
+      },
+      {
+        "document": 390,
+        "viewport": 390,
+        "overflow": 0,
+        "left": 0.5837127483443708,
+        "top": 0.8842019163355924
+      },
+      {
+        "document": 320,
+        "viewport": 320,
+        "overflow": 0,
+        "left": 0.5837149784482759,
+        "top": 0.8842409491937937
+      },
+      {
+        "document": 768,
+        "viewport": 768,
+        "overflow": 0,
+        "left": 0.5837259615384616,
+        "top": 0.8843105320304018
+      }
+    ],
+    "model": "agrees",
+    "ok": true
+  }
+}

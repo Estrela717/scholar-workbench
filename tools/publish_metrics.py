@@ -236,7 +236,7 @@ HISTORICAL = (
     "public-samples.json",
     "graph.json",
 )
-FILES = (*HISTORICAL, "national.json")
+FILES = (*HISTORICAL, "national.json", "table-evidence.json", "regression.json")
 UNSAFE = re.compile(
     r"(?:[a-z]:[\\/]|/users/|/home/|@[\w.-]+\.[a-z]+|(?:^|[^a-z])(?:bearer\s|sk-[a-z0-9_-]{16,}|ghp_\w+)|"
     r'"(?:password|user|token|access_token|api_key|cookie|session|notes|text|quote|prompt|query|answer|run_id|doc_id)"\s*:\s*")',
@@ -402,7 +402,7 @@ def current_release():
 def validate_release(header, original, public, final):
     app_sha = digest(b"".join(f.read_bytes() for f in sorted((ROOT / "app").glob("*.py"))))
     if app_sha != final["test"]["python_sha256"]:
-        print("WARNING: backend differs from national run. Use the recorded revision to reproduce.")
+        print("INFO: national.json preserves the earlier run. The later backend is checked separately.")
     test = final["test"]
     ensure(test["subset_sha256"] == original["subset_sha256"], "Final sample mismatch")
     ensure(
@@ -552,9 +552,90 @@ def update_release(check_history=True):
     validate_release(read(OUT / HISTORICAL[0]), read(OUT / HISTORICAL[2]), read(OUT / HISTORICAL[3]), obj)
     data = json.dumps(obj, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
     ensure(not UNSAFE.search(data), "Private fields found in national run")
-    (OUT / FILES[-1]).write_bytes(data.encode("utf8"))
+    (OUT / "national.json").write_bytes(data.encode("utf8"))
     (OUT / "SHA256SUMS").write_bytes(
         "".join(f"{digest((OUT / name).read_bytes())}  {name}\n" for name in FILES).encode()
+    )
+
+
+def validate_regression(header, prior, tables, checks):
+    from verify_table_evidence import CASES, V7, backend
+    from verify_table_evidence import verify as verify_tables
+
+    verify_tables(tables)
+    ensure(
+        tables["python_sha256"] == checks["test"]["python_sha256"] == checks["dev"]["python_sha256"],
+        "Different backend in table and text checks",
+    )
+    ensure(tables["code"] == checks["code"], "Wrong code identifier")
+    if tables["python_sha256"] != backend():
+        print("WARNING: source differs from the recorded regression backend")
+    for k in CASES:
+        base = tables["cases"][k]["before"]
+        ensure(
+            len(base["blocks"]) == 8 and base["model"] == tables["model"] and base["elapsed_ms"] > 0,
+            "Wrong baseline model or missing block list",
+        )
+        ensure(all(1 <= r <= 8 for claim in base["claims"] for r in claim["refs"]), "Bad baseline reference")
+        if k.startswith(("q2-", "q3-")):
+            ensure("28.4" in base["answer"], "Expected baseline error missing")
+    cols = tables["column_order"]
+    ensure(
+        cols["python_sha256"] == tables["python_sha256"] and cols["input_sha256"] == tables["files"][V7],
+        "Column-order experiment used different inputs",
+    )
+    ensure(
+        not cols["model"]
+        and [(r["mode"], r["column"], r["value"]) for r in cols["checks"]]
+        == [("original", 3, "41.8"), ("swapped", 2, "41.8"), ("headers", 2, "28.4"), ("values", 3, "28.4")],
+        "Column-order results changed",
+    )
+    ensure(
+        all(r["header"] == ["BLEU", "EN-FR"] and r["body"] == "41.0" for r in cols["checks"]),
+        "Wrong translation direction or modified body",
+    )
+    ui = tables["browser"]
+    ensure(
+        ui["ok"] and not ui["errors"] and {r["viewport"] for r in ui["widths"]} == {320, 390, 768, 1536},
+        "Browser checks missing",
+    )
+    ensure(
+        all(r["overflow"] <= 1 and r["document"] <= r["viewport"] + 1 for r in ui["widths"]), "UI overflow"
+    )
+    validate_diagnostic(header, checks["test"])
+    validate_diagnostic(header, checks["repeat"])
+    ensure(
+        checks["repeat"]["python_sha256"] == checks["test"]["python_sha256"],
+        "Repeated diagnostic must use the same backend",
+    )
+    for split, earlier in [
+        ("dev", prior["dev"]["finalguard"]),
+        ("test", prior["test"]),
+        ("repeat", checks["test"]),
+    ]:
+        run = checks[split]
+        ensure(
+            run["split"] == earlier["split"] and run["source_sha256"] == earlier["source_sha256"],
+            "Changed split",
+        )
+        ensure(run["subset_sha256"] == earlier["subset_sha256"], "Changed question split")
+        for field in ("model", "embedding"):
+            ensure(run[field] == prior["test"][field], f"Changed {field} in regression test")
+        ensure(
+            [(x["question_id"], x["paper"], x["stratum"]) for x in run["items"]]
+            == [(x["question_id"], x["paper"], x["stratum"]) for x in earlier["items"]],
+            "Question order changed",
+        )
+        ensure(summarize(run["items"]) == run["summary"], "Regression totals do not reproduce")
+    ensure(
+        sorted(x["case"] for x in prior["scenarios"]) == sorted(x["case"] for x in checks["scenarios"]),
+        "Different scenario set",
+    )
+    print(
+        "PASS column variants, browser widths, dev/test/repeat diagnostics and scenario records:",
+        sum(x["pass"] for x in checks["scenarios"]),
+        "/",
+        len(checks["scenarios"]),
     )
 
 
@@ -563,7 +644,7 @@ def verify():
     ensure(len(lines) == len(FILES), "Manifest length")
     for line, name in zip(lines, FILES, strict=True):
         ensure(line == f"{digest((OUT / name).read_bytes())}  {name}", f"Changed receipt: {name}")
-    header, rows, verdict, samples, graph_path, current = (OUT / name for name in FILES)
+    header, rows, verdict, samples, graph_path, current, tables, regression = (OUT / name for name in FILES)
     validate(
         read(header),
         [json.loads(s) for s in rows.read_text(encoding="utf8").splitlines()],
@@ -571,6 +652,7 @@ def verify():
         read(samples),
     )
     validate_release(read(header), read(verdict), read(samples), read(current))
+    validate_regression(read(header), read(current), read(tables), read(regression))
     from check_influence import main as check_graph
 
     ensure(len(read(graph_path)["edges"]) == read(samples)["graph"]["edges"], "Graph edge count differs")
