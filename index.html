@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>知研 · 科研文献工作台｜全国总决赛作品介绍</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"></head>
+<body><a class="skip" href="#main">跳至正文</a>
+<header><div class="shell nav"><a href="./" class="brand"><img src="mark.svg" alt="" width="34" height="34">知研 <span>科研文献工作台</span></a><nav><a href="#how">使用方法</a><a href="#test">测试与技术</a><a href="#about">作品沿革</a><a href="https://github.com/Estrela717/scholar-workbench/tree/national/2026-research-agent" rel="noreferrer">国赛源码 ↗</a></nav></div></header>
+<main id="main">
+<div class="hero"><div class="shell cols">
+<div><p class="eyebrow">第九届传智杯　 /　 全国总决赛 · 个人赛</p>
+<h1>知研<span>科研文献工作台</span></h1>
+<p class="lead">同一篇论文里，表格写着 41.8，正文却是 41.0。写综述时，该用哪一个？</p>
+<p class="soft">知研把回答中的数字连回论文版本、表头和原句。读者能从答案回到证据，决定哪些内容可以引用。</p>
+<div class="buttons"><a class="cta" href="review.html#table-check">在线核对这组数据 <b>→</b></a><a class="plain" href="#how">查看操作说明 ↓</a></div></div>
+<figure class="paper"><figcaption><b>同一实验，两处记录</b><small>第 8 页　/　英译法 BLEU</small></figcaption>
+<table><thead><tr><th scope="col">论文版本</th><th scope="col">表 2 · big</th><th scope="col">正文 §6.1</th></tr></thead>
+<tbody><tr><th scope="row">第一版</th><td>41.0</td><td>41.0</td></tr><tr><th scope="row">第七版</th><td><mark>41.8</mark></td><td>41.0</td></tr></tbody></table>
+<p>表格修订了 0.8 分，同页文字仍保留原值。引用时需写明版本和位置。</p><div class="source"><i>Attention Is All You Need</i> <a href="https://arxiv.org/pdf/1706.03762v7#page=8" rel="noreferrer">原文 ↗</a></div></figure>
+</div></div>
+<div class="shell body">
+<section id="how"><div class="label">01　使用方法</div><div>
+<h2>从一个问题回到原文</h2>
+<p>知研面向阅读论文、整理证据和撰写综述的学生与研究人员。个人版导入 PDF 后保留文件指纹和修订记录。提问时选定文献，点开回答中的编号，就能在原页检查上下文。核对过的段落可放入证据夹，供综述引用。</p>
+<div class="pair"><div class="card"><h3>在线复核 · 免登录</h3><p>打开“表格核验”，选择第一版和第七版，再切换问题范围。对照修复前后的回答，检查 28.4 属于哪一列。六项交互实验都使用已有记录，由浏览器重算。</p><a href="review.html">打开实验复核 →</a></div>
+<div class="card"><h3>模型问答 · 受限访问</h3><p>完整推理由参赛电脑提供。已有授权的使用者可选“预训练策略”并点击引文，核对 BERT 第 4 页。服务使用 34 篇授权样本，关闭导入和原件替换。请勿输入隐私信息。</p><a href="https://fit-snowboard-powell-rounds.trycloudflare.com/review" rel="noreferrer" target="_blank">打开评审工作台 ↗</a></div></div>
+<p class="note">模型服务需要主机在线及独立登录。在线复核始终可以单独运行。完整安装步骤见 <a href="https://github.com/Estrela717/scholar-workbench/tree/national/2026-research-agent#readme">国赛版 README</a>，技术报告和源代码也已随作品包提供。</p></div></section>
+<section><div class="label">02　项目亮点</div><div>
+<h2>把差异留给读者核实</h2>
+<p>模型曾把英译德列的 28.4 填给英译法。现在程序先识别多级表头，再找模型所在行，最后检查目标列和正文。如果表、文给出不同数值，知研保留两条引文，供读者分别检查。</p>
+<figure class="shot"><a href="evidence.png" aria-label="放大工作台实际截图"><img src="evidence.png" width="1029" height="738" loading="lazy" alt="知研在第七版论文中分别展示表 2 的 41.8 与同页正文的 41.0，并提供原文定位"></a><figcaption>图 1　工作台实际运行截图。第七版表 2 与同页正文提供了不同的英译法分数。</figcaption></figure>
+<p>跨论文比较还需要核对测量条件。在哈勃常数案例中，程序保留 67.4 ± 0.5 与 73.04 ± 1.04 的方法和来源。在两项误差按一个标准差且不相关的前提下，差值约为合成标准不确定度的 4.9 倍。<a href="review.html#science">改变相关系数，重新计算 →</a></p>
+</div></section>
+<section id="test"><div class="label">03　测试与技术</div><div><h2>怎样判断回答有据可查</h2>
+<h3>AI 测试的实际用法</h3>
+<p>每次调整检索或提示词后，分别检查“有没有找到证据”“最终用了哪一段”和“证据不足时有没有继续作答”。例如，限定单篇文献后，对 1,309 道 QASPER 公开英文题测试，调权并重排后，前八段中找到标注证据的题目比原方案多 67 道。这一指标只衡量检索。</p>
+<p>另选 120 道题核验最终引文和拒答。表格补测用两版论文、三种提问范围，各做三轮。预设问题用于回归检查，不能代表未知问题的正确率。测试使用公开样本及自制扫描副本，未使用组委会原始测试包。</p>
+<div class="links"><a href="review.html#retrieval">重算检索命中</a><a href="review.html#citation">查阅最终引文</a><a href="review.html#graph">查看引用网络</a><a href="review.html#scan">检查扫描页</a></div>
+<h3>关键技术与使用边界</h3>
+<p>Qwen3-VL 在本机参与任务规划、读图与回答生成。检索结合 BM25 关键词匹配和 BGE-M3 语义向量，按文献分配候选段落。工具返回页码和内容块编号，程序检查引文与数值。低清扫描、复杂公式、交叉连线仍需对照原图。引用网络中的排名仅描述当前文献库。</p>
+<p class="note">开发、测试、报告与演示制作中使用了 Codex。视频采用实际录屏和 Microsoft 普通话合成配音，部分等待时间经过剪辑。实验条件与限制详见完整作品包内的技术报告。</p></div></section>
+<section id="about"><div class="label">04　作品沿革</div><div><h2>从省赛到全国总决赛</h2>
+<p>本作品在本人省赛项目基础上继续开发。省赛版获第九届传智杯 AI 大模型创新应用挑战赛（个人赛）省赛三等奖，源码曾在 GitHub 公开。除本届赛事和项目源码公开外，无其他发表、参赛或获奖记录。</p>
+<p>国赛版增加跨页取证、不同版本表文核验、测量差异复算及实验记录复核，改进了移动端引文定位、证据筛选和排名计算。省赛与国赛的提交历史分开保留。</p>
+<div class="links"><a href="https://github.com/Estrela717/scholar-workbench/tree/national/2026-research-agent" rel="noreferrer">国赛代码与文档 ↗</a><a href="https://github.com/Estrela717/scholar-workbench/tree/main" rel="noreferrer">省赛版本 ↗</a></div></div></section>
+</div></main>
+<footer><div class="shell">知研　/　科研文献工作台 <a href="#main">回到顶部 ↑</a></div></footer></body></html>
